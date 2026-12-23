@@ -1,0 +1,13 @@
+# Lo que Godot vuelve a crear solo
+.godot/
+
+# Archivos del Mac y de herramientas locales
+.DS_Store
+.claude/
+
+# Resultados intermedios del estudio de fotos
+arte/estudio/mallas
+arte/estudio/web/
+arte/estudio/*.png
+arte/estudio/*.json
+arte/estudio/hecho.txt

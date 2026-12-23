@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diario de ScaryNight</title>
+<meta name="claude:search" content="Diario creativo de ScaryNight, un juego de terror cómico: la historia sala a sala, los doce personajes de la Mansión Malasombra en 3D, las reglas de estilo y lo que cambió. Cada figura se puede girar y ver en silueta, en gris, en color o de noche con linterna. Fondo berenjena y figuras de plastilina. También conocido como arte conceptual, biblia de personajes o cómo se hizo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--noche:#1e1029;--beren:#351d4b;--viol:#65468c;--ecto:#b7d3b6;--pizza:#ffc145;--hueso:#f7eefc;--suave:#d6c4e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noche);color:var(--hueso);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Caprasimo,"Cooper Black",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.6vw,52px)}
+h2{font-size:clamp(30px,4.4vw,46px);max-width:24ch}
+h3{font-size:28px}
+p{margin:0;max-width:64ch;text-wrap:pretty}
+img{display:block;max-width:100%;height:auto}
+figure{margin:0}
+.band{display:grid;grid-template-columns:minmax(0,1240px);justify-content:center;padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.band>h2+p{margin-top:14px}
+.scroll{overflow-x:auto}
+
+/* portada */
+#foto{display:block}
+#foto img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 88%;max-height:min(68vh,900px)}
+#entrada{padding-block:clamp(22px,3vw,40px) clamp(28px,4vw,52px)}
+#entrada .dos{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px clamp(20px,4vw,56px);align-items:end}
+nav{display:flex;gap:6px;margin-top:24px}
+nav a{flex:none;color:var(--hueso);font-weight:600;text-decoration:none;padding:10px 14px;min-height:44px;border-radius:99px;background:var(--beren)}
+nav a:hover{background:var(--viol)}
+
+/* historia: la mansión en corte, una sala por hora */
+#historia{padding-top:clamp(16px,2vw,28px)}
+#historia>h2+p{margin-bottom:0}
+.mansion{margin-top:clamp(84px,9vw,112px)}
+.mansion+p{margin-top:24px}
+.tejado{position:relative;height:clamp(52px,7vw,86px);margin-inline:-10px}
+.tejado::before{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,7% 0,93% 0,100% 100%);background:radial-gradient(circle at 50% 0,#4b2b69 66%,#2b173e 69%) 0 0/34px 21px}
+.tejado::after{content:"";position:absolute;left:calc(50% - 23px);top:calc(50% - 23px);width:46px;height:46px;border-radius:50%;background:linear-gradient(#2b173e,#2b173e) 50%/4px 100% no-repeat,linear-gradient(#2b173e,#2b173e) 50%/100% 4px no-repeat,var(--pizza);box-shadow:0 0 0 5px #2b173e,0 0 40px 6px #ffc14559}
+.tejado img{position:absolute;right:13%;bottom:calc(100% - 4px);width:clamp(64px,8vw,92px)}
+.mansion ol{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:0;padding:9px;list-style:none;background:#0f0617}
+.mansion li{--pared:#513073;position:relative;grid-column:span 3;grid-row:1;display:flex;align-items:flex-end;height:264px;overflow:hidden;background:linear-gradient(0deg,#0000006b 13px,transparent 13px),radial-gradient(circle at 76% 46%,#ffffff3d,transparent 190px),repeating-linear-gradient(90deg,#ffffff0b 0 17px,transparent 17px 34px),var(--pared)}
+.mansion li>div{flex:1;align-self:flex-start;padding:16px 0 0 18px;position:relative}
+.mansion li>img{position:relative;flex:none;height:100%;width:auto;margin:0 -10px 0 -34px}
+.mansion h3{font-size:25px;margin:6px 0}
+.mansion li p{font-size:16px;line-height:1.4;max-width:30ch}
+.mansion b{display:flex;align-items:center;gap:8px;color:var(--pizza);font-size:16px}
+.mansion b::before{content:"";width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 3px currentColor;background:linear-gradient(currentColor,currentColor) 50% 5px/3px 8px no-repeat;transform:rotate(calc(var(--h)*30deg))}
+.mansion .s0{grid-row:3;grid-column:span 2;flex-direction:column;align-items:stretch}
+.mansion .s0>div{flex:none;padding-right:12px}
+.cuatro{display:flex;justify-content:center;margin-top:auto;padding-bottom:4px}
+.cuatro img{flex:none;max-width:none;width:auto;height:152px}
+.cuatro img+img{margin-left:-38px}
+.mueble{position:absolute;left:18px;bottom:13px;width:min(44%,262px);height:auto;fill:#08030f;opacity:.34}
+.s6 .mueble{fill:#fff;opacity:.1}
+.mansion .s1{--pared:#34507a;grid-row:3;grid-column:span 2}
+.mansion .s2{--pared:#2f5a4c;grid-row:3;grid-column:span 2}
+.mansion .s3{--pared:#4a2f74;grid-row:2}
+.mansion .s4{--pared:#63345f;grid-row:2}
+.mansion .s5{--pared:#2b5a66}
+.mansion .s6{--pared:#231450;background:linear-gradient(0deg,#0000006b 13px,transparent 13px),radial-gradient(circle at 80% 44%,var(--ecto) 104px,transparent 106px),repeating-linear-gradient(90deg,#ffffff0b 0 17px,transparent 17px 34px),var(--pared)}
+.mansion .s6>img{margin:0 24px 0 0}
+
+/* reparto */
+.reparto{display:grid;gap:44px 28px;margin-top:clamp(20px,3vw,36px)}
+#vivos{background:var(--viol)}
+#vivos .reparto{grid-template-columns:repeat(4,minmax(0,1fr))}
+#casa{background:var(--ecto);color:var(--noche)}
+#casa .reparto{grid-template-columns:repeat(3,minmax(0,1fr))}
+article figure{position:relative;cursor:grab;touch-action:pan-y;border-radius:22px;transition:background-color .35s}
+article figure img{width:100%;position:relative}
+article figure::before{content:"";position:absolute;left:17%;right:17%;bottom:3.4%;height:6.5%;border-radius:50%;background:#150720;opacity:.34;filter:blur(7px)}
+article canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:22px;outline-offset:-3px}
+article.vivo figure img{visibility:hidden}
+article.noche figure{background:#0c0514}
+article.noche figure::before{opacity:0}
+article h3{margin-top:14px}
+.rol{font-weight:700;margin:4px 0 8px}
+#vivos .rol,#condesa .rol,#pato .rol{color:var(--pizza)}
+#casa .rol{color:#5b2a86}
+.mandos{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px;min-height:44px}
+button{font:600 15px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:99px;cursor:pointer;background:var(--noche);color:var(--hueso);position:relative;overflow:hidden}
+button:hover{background:#000}
+#condesa button,#pato button{background:var(--viol)}
+#condesa button:hover,#pato button:hover{background:#7a58a4}
+button[aria-pressed=true],#condesa button[aria-pressed=true],#pato button[aria-pressed=true]{background:var(--pizza);color:var(--noche)}
+article{container-type:inline-size}
+article.vivo .mandos{gap:3px;flex-wrap:nowrap}
+article.vivo .mandos button{padding:0 7px;font-size:13px}
+@container(min-width:290px){article.vivo .mandos button{padding:0 13px;font-size:15px}}
+button.quita{position:absolute;top:6px;right:6px;width:44px;padding:0;font-size:24px}
+button i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--pizza)}
+:focus-visible{outline:3px solid var(--pizza);outline-offset:3px}
+#casa :focus-visible{outline-color:#5b2a86}
+
+/* la condesa y el pato */
+#condesa{overflow:clip;padding-bottom:0}
+#condesa article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px clamp(20px,5vw,72px);align-items:center}
+#condesa .lado{grid-column:2;grid-row:1}
+#condesa .lado p:not(.rol){font-size:19px}
+#condesa .cuadro{grid-column:1;grid-row:1;position:relative}
+#condesa .cuadro::before{content:"";position:absolute;width:86%;aspect-ratio:1;left:7%;top:5%;border-radius:50%;background:var(--ecto)}
+#condesa article.noche .cuadro::before{background:#2b1b3a}
+#condesa article.noche figure{background:none}
+#condesa .rol{margin:10px 0 14px}
+#condesa .mandos{justify-content:flex-start;margin-top:20px}
+#pato{background:var(--noche);padding-top:0}
+#pato article{display:grid;grid-template-columns:clamp(130px,22vw,230px) minmax(0,1fr);gap:4px 24px;align-items:center}
+#pato .mandos{justify-content:flex-start}
+
+/* reglas */
+#reglas{background:var(--beren)}
+.filas{display:grid;gap:26px;margin-top:30px;--x:46%}
+.fila{position:relative}
+.fila .pila{position:relative}
+.fila .pila img{width:100%}
+.fila .pila img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.fila .pila img:first-child{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.piso{display:flex;height:clamp(12px,1.8vw,22px)}
+.piso b{flex:1}
+.junto{display:grid;grid-template-columns:minmax(0,55.7%) minmax(0,1fr);gap:20px clamp(20px,4vw,56px);align-items:end}
+label{display:block;font-weight:600}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:6px 0 0;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--noche) var(--x),var(--pizza) var(--x))}
+input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--noche) var(--x),var(--pizza) var(--x))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:var(--hueso);border:0}
+input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:var(--hueso);border:0}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px clamp(20px,3vw,44px);margin-top:36px}
+.tres h3{font-size:24px;margin-bottom:8px}
+
+/* proceso */
+#proceso{background:var(--viol)}
+.pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px;margin-top:28px;padding:0;list-style:none}
+.pasos img{width:100%;border-radius:18px}
+.pasos h3{font-size:24px;margin:14px 0 6px}
+#proceso>p:last-child{margin-top:32px;font-size:19px}
+
+/* cambios */
+.pares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px clamp(20px,4vw,56px);margin-top:32px}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.par figcaption{grid-column:1/-1;margin-top:8px}
+.par h3{font-size:24px;margin-bottom:6px}
+.par div{position:relative}
+.par img{width:100%;aspect-ratio:1;object-fit:cover}
+.par div:first-child img{border-radius:18px 0 0 18px}
+.par div:nth-child(2) img{border-radius:0 18px 18px 0}
+.par span{position:absolute;left:10px;bottom:10px;background:var(--noche);color:var(--hueso);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
+.par div:nth-child(2) span{background:var(--pizza);color:var(--noche)}
+
+/* decisiones */
+#decide{background:var(--pizza);color:var(--noche)}
+#decide .tres{margin-top:30px}
+#decide .tres p{font-size:18px}
+#decide :focus-visible{outline-color:var(--noche)}
+.ruta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:44px;margin-bottom:0;padding:0;list-style:none}
+.ruta li{background:#f0a92f;padding:14px 16px;font-weight:600}
+.ruta li:first-child{background:var(--noche);color:var(--hueso);border-radius:16px 0 0 16px}
+.ruta li:last-child{border-radius:0 16px 16px 0}
+.ruta small{display:block;font-size:14px;font-weight:400}
+footer.band{padding-block:28px}
+footer p{color:var(--suave);font-size:15px;max-width:90ch}
+
+@media(max-width:1000px){
+ .mansion li.s0{grid-column:1/-1;grid-row:auto;height:auto}
+ .cuatro img{height:190px}
+ .mansion li:not(.s0){grid-column:span 3;grid-row:auto}
+ #vivos .reparto,#casa .reparto,.pasos{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ #entrada .dos,.junto,.tres{grid-template-columns:minmax(0,1fr)}
+ .pares{grid-template-columns:minmax(0,1fr)}
+ .ruta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ruta li:first-child{border-radius:16px 0 0 0}.ruta li:nth-child(2){border-radius:0 16px 0 0}.ruta li:nth-child(3){border-radius:0 0 0 16px}.ruta li:last-child{border-radius:0 0 16px 0}
+}
+@media(max-width:560px){
+ .mansion li:not(.s0){grid-column:1/-1;height:204px}
+ .cuatro img{height:140px}
+ #foto img{aspect-ratio:4/5;max-height:62vh;object-position:50% 60%}
+ #vivos .reparto,#casa .reparto{grid-template-columns:minmax(0,1fr)}
+ #vivos figure{width:min(100%,300px);margin-inline:auto}
+ #condesa article{grid-template-columns:minmax(0,1fr)}
+ #condesa .lado,#condesa .cuadro{grid-column:1;grid-row:auto}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+ <picture id="foto">
+  <source media="(max-width:560px)" srcset="img/grupo-alto.webp">
+  <img src="img/grupo.webp" width="2400" height="1200" alt="Foto de grupo en el vestíbulo de la mansión: delante, los cuatro visitantes con colores cálidos; detrás, los monstruos; en lo alto de la escalera, la Condesa.">
+ </picture>
+ <div class="band" id="entrada">
+  <div class="dos">
+   <h1>Diario de ScaryNight</h1>
+   <p>Primera entrega, 23 de diciembre de 2026. Ya hay una historia y doce personajes en 3D. Todavía no se mueven ni hay juego: son los diseños, para que digas qué te gusta y qué cambiamos.</p>
+  </div>
+  <nav class="scroll" aria-label="Secciones">
+   <a href="#historia">La historia</a><a href="#vivos">Los vivos</a><a href="#casa">Los monstruos</a><a href="#condesa">La Condesa</a><a href="#reglas">Las reglas</a><a href="#proceso">Cómo se hacen</a><a href="#cambios">Qué cambió</a><a href="#decide">Te toca</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<section class="band" id="historia">
+ <h2>Entrar es fácil. Para salir hay que hacerlos reír</h2>
+ <p>A medianoche, alguien de la Mansión Malasombra pide una pizza. Beto la trae, Ramírez llega por el wifi, y Vane y Doña Pura entran por pura curiosidad. La puerta se cierra y nadie reconoce el pedido.</p>
+ <div class="mansion">
+  <div class="tejado" aria-hidden="true"><img src="img/pato.webp" width="600" height="600" alt=""></div>
+  <ol>
+   <li class="s0" style="--h:0"><div><b>12:00</b><h3>Entrada</h3><p style="max-width:none">Tío Abelardo les da la bienvenida.</p></div><span class="cuatro"><img src="img/repartidor.webp" width="960" height="1200" alt=""><img src="img/influencer.webp" width="960" height="1200" alt=""><img src="img/abuela.webp" width="960" height="1200" alt=""><img src="img/tecnico.webp" width="960" height="1200" alt=""></span></li>
+   <li class="s1" style="--h:1"><svg class="mueble" viewBox="0 0 170 130" aria-hidden="true"><path transform="rotate(-13 85 66)" fill-rule="evenodd" d="M18 18h124v44h14v18h-10v36h-13V88H31v28H18zM26 66h8v9h-8zM37 66h8v9h-8zM48 66h8v9h-8zM59 66h8v9h-8zM70 66h8v9h-8zM81 66h8v9h-8zM92 66h8v9h-8zM103 66h8v9h-8zM114 66h8v9h-8zM125 66h8v9h-8zM136 66h8v9h-8zM30 30h100v20H30z"/></svg><div><b>1:00</b><h3>Pasillo</h3><p>Saltar los muebles que lanza Trasto.</p></div><img src="img/trasto.webp" width="1000" height="1000" alt=""></li>
+   <li class="s2" style="--h:2"><svg class="mueble" viewBox="0 0 170 130" aria-hidden="true"><path fill-rule="evenodd" d="M20 38h130a7 7 0 0 1 0 14H20a7 7 0 0 1 0-14zM27 57h116q14 42-18 58l8 15h-13l-8-12H58l-8 12H37l8-15Q13 99 27 57zM104 24a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z"/></svg><div><b>2:00</b><h3>Cocina</h3><p>Cantar en el coro de sapos de Remedios.</p></div><img src="img/bruja.webp" width="1000" height="1000" alt=""></li>
+   <li class="s3" style="--h:3"><svg class="mueble" viewBox="0 0 300 130" aria-hidden="true"><path fill-rule="evenodd" d="M10 130V72h176v58h-13V86H23v44zM22 66h64v-8H22zM108 66h64v-8h-64zM30 53h48v-5H30zM116 53h48v-5h-48zM206 12h78v118h-78zM230 42a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM218 92a27 27 0 1 0 54 0a27 27 0 1 0 -54 0z"/></svg><div><b>3:00</b><h3>Salón de baile</h3><p>Bailar la Macabrena con Don Evaristo.</p></div><img src="img/evaristo.webp" width="1000" height="1000" alt=""></li>
+   <li class="s4" style="--h:4"><svg class="mueble" viewBox="0 0 300 150" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h8v150H0zM292 0h8v150h-8zM8 70h284v5H8zM8 144h284v6H8zM13 70v-38h13v38zM35 70v-36h9v36zM46 70v-52h13v52zM61 70v-35h11v35zM74 70v-47h16v47zM92 70v-36h11v36zM112 70v-52h9v52zM123 70v-54h11v54zM136 70v-35h16v35zM154 70v-51h9v51zM165 70v-47h13v47zM180 70v-52h9v52zM191 70v-37h11v37zM204 70v-37h13v37zM219 70v-53h9v53zM230 70v-51h16v51zM255 70v-48h13v48zM13 144v-43h13v43zM28 144v-41h11v41zM41 144v-50h13v50zM63 144v-48h13v48zM78 144v-37h9v37zM96 144v-44h11v44zM109 144v-47h16v47zM127 144v-51h9v51zM138 144v-45h13v45zM160 144v-36h16v36zM178 144v-49h13v49zM193 144v-43h9v43zM211 144v-46h13v46zM226 144v-48h9v48zM237 144v-53h11v53zM250 144v-35h16v35zM268 144v-38h13v38z"/></svg><div><b>4:00</b><h3>Biblioteca</h3><p>No dejar de mirar al Conde Colmillo.</p></div><img src="img/colmillo.webp" width="1000" height="1000" alt=""></li>
+   <li class="s5" style="--h:5"><svg class="mueble" viewBox="0 0 300 120" aria-hidden="true"><path fill-rule="evenodd" d="M4 120V22Q4 8 18 8h8q14 0 14 14v36h210q24 0 24 24v18H40v20zM50 52q0-20 22-20h40q20 0 20 20zM274 120V54q0-9 10-9t10 9v66z"/></svg><div><b>5:00</b><h3>Dormitorio</h3><p>Encontrar a Paquito a oscuras.</p></div><img src="img/paquito.webp" width="1000" height="1000" alt=""></li>
+   <li class="s6" style="--h:6"><svg class="mueble" viewBox="0 0 300 92" aria-hidden="true"><path fill-rule="evenodd" d="M0 92V30Q0 6 24 6h16q24 0 24 24v62zM78 92V30Q78 6 102 6h16q24 0 24 24v62zM156 92V30Q156 6 180 6h16q24 0 24 24v62zM234 92V30Q234 6 258 6h16q24 0 24 24v62z"/></svg><div><b>6:00</b><h3>Gran teatro</h3><p>Hacer reír a la Condesa, que guarda la llave de la calle.</p></div><img src="img/condesa.webp" width="1200" height="1600" alt=""></li>
+  </ol>
+ </div>
+ <p>Cada monstruo guarda una puerta y solo la abre si se ríe. Quien siga dentro al amanecer se queda de perchero. Quién pidió la pizza se sabe en el teatro, y aquí no lo cuento por si enseñas esta página a los que van a jugar.</p>
+</section>
+
+<section class="band" id="vivos">
+ <h2>Cuatro desconocidos llaman al mismo timbre</h2>
+ <p>Cada amigo elige uno. Todos juegan igual: cambian el aspecto, la voz y las frases. Pulsa «Girar» y arrástralos para verlos por todos lados.</p>
+ <div class="reparto">
+  <article data-id="repartidor" data-peso="823404" data-vista=".1,1.05,2.42,10" data-n="Beto">
+   <figure><img src="img/repartidor.webp" width="960" height="1200" alt="Beto: chaqueta y gorra rojas, ojeras, una caja de pizza en alto y un recibo que llega hasta el suelo."></figure>
+   <div class="mandos"></div>
+   <h3>Beto</h3><p class="rol">Repartidor de pizza</p>
+   <p>Solo quiere que le firmen el recibo, que ya llega hasta el suelo. Carga una mochila casi más grande que él y la cara de quien lleva doce horas de turno.</p>
+  </article>
+  <article data-id="influencer" data-peso="738284" data-vista=".2,1.05,2.42,-4" data-n="Vane">
+   <figure><img src="img/influencer.webp" width="960" height="1200" alt="Vane: abrigo amarillo inflado, dos rodetes, palo selfi con aro de luz y sonrisa forzada."></figure>
+   <div class="mandos"></div>
+   <h3>Vane</h3><p class="rol">Influencer cazafantasmas</p>
+   <p>La boca sonríe para la cámara y los ojos piden ayuda. Lo graba todo, incluso cuando huye. El aro de luz puede servirle de linterna.</p>
+  </article>
+  <article data-id="abuela" data-peso="934827" data-vista=".04,1.05,2.42,8" data-n="Doña Pura">
+   <figure><img src="img/abuela.webp" width="960" height="1200" alt="Doña Pura: chaqueta rosa, gafas enormes, plumero, bolso y un dedo levantado con una pelusa."></figure>
+   <div class="mandos"></div>
+   <h3>Doña Pura</h3><p class="rol">La vecina de enfrente</p>
+   <p>Lleva cuarenta años queriendo ver la casa por dentro. Lo del dedo es una pelusa, y te la está enseñando. No le asustan los fantasmas. Le asusta que nadie limpie.</p>
+  </article>
+  <article data-id="tecnico" data-peso="1124146" data-vista="-.04,1.05,2.42,8" data-n="Ramírez">
+   <figure><img src="img/tecnico.webp" width="960" height="1200" alt="Ramírez: chaleco naranja, bigotazo, casco con antena parabólica y un router en la mano."></figure>
+   <div class="mandos"></div>
+   <h3>Ramírez</h3><p class="rol">Técnico de internet</p>
+   <p>Viene a instalar el wifi que la casa pidió en 1987. Lleva una antena en el casco, un router en la mano y sigue sin cobertura.</p>
+  </article>
+ </div>
+</section>
+
+<section class="band" id="casa">
+ <h2>Y dentro les esperan los que llevan 300 años sin reírse</h2>
+ <p>Se lo toman todo muy en serio. Por eso hacen gracia. Cada uno guarda una puerta y pone un reto.</p>
+ <div class="reparto">
+  <article data-id="abelardo" data-peso="1083940" data-vista="0,1.13,2.35,8" data-n="Tío Abelardo">
+   <figure><img src="img/abelardo.webp" width="1000" height="1000" loading="lazy" alt="Tío Abelardo: caballero de nariz enorme y monóculo que se sale de un cuadro dorado con una copa en la mano."></figure>
+   <div class="mandos"></div>
+   <h3>Tío Abelardo</h3><p class="rol">El guía, en todas las salas</p>
+   <p>Vive en un cuadro y no cabe: saca los codos, la copa y la nariz. Explica cada reto en una frase y se burla del grupo.</p>
+  </article>
+  <article data-id="trasto" data-peso="1098987" data-vista=".07,1.27,2.6,8" data-n="Trasto">
+   <figure><img src="img/trasto.webp" width="1000" height="1000" loading="lazy" alt="Trasto: fantasma adolescente con sudadera verde azulada, peluca blanca con flequillo y muebles flotando a su alrededor."></figure>
+   <div class="mandos"></div>
+   <h3>Trasto</h3><p class="rol">Reto de saltar, en el pasillo</p>
+   <p>Poltergeist adolescente, castigado desde 1743. La peluca es de su época y el flequillo, de la nuestra. Te lanza los muebles de su madre.</p>
+  </article>
+  <article data-id="bruja" data-peso="1391184" data-vista=".06,1.19,2.84,-6" data-n="Remedios">
+   <figure><img src="img/bruja.webp" width="1000" height="1000" loading="lazy" alt="Remedios: bruja verde con túnica de coro violeta, cucharón de madera y un sapo en el sombrero."></figure>
+   <div class="mandos"></div>
+   <h3>Remedios</h3><p class="rol">Reto de cantar, en la cocina</p>
+   <p>Bruja y directora de un coro de sapos. Usa un cucharón como batuta y lleva al tenor subido al sombrero.</p>
+  </article>
+  <article data-id="evaristo" data-peso="952020" data-vista=".08,1.12,2.45,4" data-n="Don Evaristo">
+   <figure><img src="img/evaristo.webp" width="1000" height="1000" loading="lazy" alt="Don Evaristo: fantasma con traje celeste de volantes, bigote, auriculares y los brazos separados del cuerpo."></figure>
+   <div class="mandos"></div>
+   <h3>Don Evaristo</h3><p class="rol">Reto de bailar, en el salón</p>
+   <p>DJ de bodas que murió a mitad de una canción. Se le sueltan los brazos y siguen bailando la Macabrena sin él.</p>
+  </article>
+  <article data-id="colmillo" data-peso="1384198" data-vista="-.2,1.2,2.6,6" data-n="Conde Colmillo">
+   <figure><img src="img/colmillo.webp" width="1000" height="1000" loading="lazy" alt="Conde Colmillo: vampiro alto con capa desplegada, aparato dental y un pañuelo atado por el dolor de muelas."></figure>
+   <div class="mandos"></div>
+   <h3>Conde Colmillo</h3><p class="rol">Reto de aguantar la mirada, en la biblioteca</p>
+   <p>Despliega la capa para dar miedo y se le ve el aparato dental. Encima le duele una muela.</p>
+  </article>
+  <article data-id="paquito" data-peso="1359053" data-vista=".03,1.02,2.3,10" data-n="Paquito">
+   <figure><img src="img/paquito.webp" width="1000" height="1000" loading="lazy" alt="Paquito: monstruo peludo azul con tres ojos asustados, un cubo en la cabeza y un muñeco humano en brazos."></figure>
+   <div class="mandos"></div>
+   <h3>Paquito</h3><p class="rol">Reto del escondite, en el dormitorio</p>
+   <p>El monstruo de debajo de la cama tiene miedo de la gente. Se disfraza con un cubo y duerme abrazado a un muñeco que es una persona.</p>
+  </article>
+ </div>
+</section>
+
+<section class="band" id="condesa">
+ <article data-id="condesa" data-peso="1585329" data-vista="0,1.3,2.98,14" data-n="La Condesa">
+  <div class="lado">
+   <h2>La Condesa Malasombra no tiene ninguna gracia</h2>
+   <p class="rol">La prueba final, en el gran teatro</p>
+   <p>Guarda la llave de la calle y no se ha reído jamás. Es la única sin un solo detalle cómico, y es a propósito. Si diera risa desde el principio, el final no funcionaría: hace falta que parezca imposible hacerla reír.</p>
+   <div class="mandos"></div>
+  </div>
+  <div class="cuadro"><figure><img src="img/condesa.webp" width="1200" height="1600" loading="lazy" alt="La Condesa: muy alta, vestido oscuro de volantes, cuello de encaje y una torre de pelo con velas de llama verde."></figure></div>
+ </article>
+</section>
+<section class="band" id="pato">
+ <article data-id="pato" data-peso="235447" data-vista="0,.3,.74,24" data-n="El pato">
+  <figure><img src="img/pato.webp" width="600" height="600" loading="lazy" alt="Un pato blanco con cara de aburrimiento."></figure>
+  <div><h3>Y el pato</h3><p class="rol">Sin reto y sin explicación</p>
+  <p>No es de la casa ni venía con nadie. Aparece justo cuando esperas un susto.</p><div class="mandos"></div></div>
+ </article>
+</section>
+
+<section class="band" id="reglas">
+ <h2>Tres reglas para reconocerlos a oscuras</h2>
+ <div class="filas" id="filas">
+  <div class="fila"><div class="pila"><img src="img/casa-negro.webp" width="2730" height="590" loading="lazy" alt=""><img src="img/casa-color.webp" width="2730" height="590" loading="lazy" alt="Los siete monstruos en fila, a escala real."></div>
+   <div class="piso"><b style="background:#4a3a7d"></b><b style="background:#3f8790"></b><b style="background:#6d3fae"></b><b style="background:#86b4ec"></b><b style="background:#2fa394"></b><b style="background:#4f7fd6"></b><b style="background:#191032"></b></div></div>
+  <div class="junto">
+   <div class="fila"><div class="pila"><img src="img/vivos-negro.webp" width="1520" height="520" loading="lazy" alt=""><img src="img/vivos-color.webp" width="1520" height="520" loading="lazy" alt="Los cuatro visitantes en fila, a la misma escala que los monstruos."></div>
+    <div class="piso"><b style="background:#e5402f"></b><b style="background:#ffc62b"></b><b style="background:#ff7fa6"></b><b style="background:#ff8420"></b></div></div>
+   <div><label for="corte">Arrastra para pasar de la silueta al color</label><input type="range" id="corte" min="0" max="100" value="46"></div>
+  </div>
+ </div>
+ <div class="tres">
+  <div><h3>Se reconocen en negro</h3><p>En una casa oscura casi siempre verás una sombra. Si la forma sola no dice quién es, el diseño no vale.</p></div>
+  <div><h3>Los vivos arden, los muertos no</h3><p>Rojo, amarillo, rosa y naranja para los visitantes. Morados, azules y verdes para la casa. Nadie se confunde de bando.</p></div>
+  <div><h3>Una sola exageración</h3><p>Una mochila, unas gafas, una nariz, una capa. Con una cosa enorme basta. Con tres ya no se mira ninguna.</p></div>
+ </div>
+</section>
+
+<section class="band" id="proceso">
+ <h2>Cada personaje se revisa cuatro veces</h2>
+ <p>Son los mismos cuatro botones que aparecen al girar cualquier figura.</p>
+ <ol class="pasos">
+  <li><img src="img/paso-silueta.webp" width="800" height="1000" loading="lazy" alt="Remedios en silueta negra."><h3>Silueta</h3><p>¿Se sabe quién es sin ver nada más?</p></li>
+  <li><img src="img/paso-forma.webp" width="800" height="1000" loading="lazy" alt="Remedios en gris, sin color."><h3>Forma</h3><p>En gris, para corregir la postura y el gesto.</p></li>
+  <li><img src="img/paso-color.webp" width="800" height="1000" loading="lazy" alt="Remedios con sus colores."><h3>Color</h3><p>Según de qué bando sea, con un solo acento.</p></li>
+  <li><img src="img/paso-noche.webp" width="800" height="1000" loading="lazy" alt="Remedios de noche en el vestíbulo, iluminada por una linterna."><h3>Noche</h3><p>Con una linterna, que es como la verás jugando.</p></li>
+ </ol>
+ <p>Las figuras están modeladas con código, como si fueran plastilina: bolas y churros que se funden unos con otros. Así puedo corregir una ceja o un peinado en minutos y enseñarte el cambio.</p>
+</section>
+
+<section class="band" id="cambios">
+ <h2>Lo que salió mal a la primera</h2>
+ <div class="pares">
+  <figure class="par"><div><img src="img/antes-trasto.webp" width="900" height="900" loading="lazy" alt="Primera versión de Trasto, con la peluca bien peinada."><span>Antes</span></div><div><img src="img/ahora-trasto.webp" width="900" height="900" loading="lazy" alt="Trasto ahora, con flequillo y mechón violeta."><span>Ahora</span></div>
+   <figcaption><h3>Trasto parecía una señora</h3><p>La peluca bien peinada lo envejecía. Con flequillo, mechón violeta, auriculares y pelo de punta ya es un adolescente insoportable.</p></figcaption></figure>
+  <figure class="par"><div><img src="img/antes-paquito.webp" width="900" height="900" loading="lazy" alt="Primera versión de Paquito, con las cejas hacia dentro."><span>Antes</span></div><div><img src="img/ahora-paquito.webp" width="900" height="900" loading="lazy" alt="Paquito ahora, con las cejas hacia arriba."><span>Ahora</span></div>
+   <figcaption><h3>Paquito parecía enfadado</h3><p>Solo cambian las cejas. Hacia dentro amenazan, hacia arriba piden perdón. Ahora tiene más miedo que tú.</p></figcaption></figure>
+  <figure class="par"><div><img src="img/antes-abuela.webp" width="900" height="900" loading="lazy" alt="Primera versión de Doña Pura, con dos varas lilas saliendo de la cabeza."><span>Antes</span></div><div><img src="img/ahora-abuela.webp" width="900" height="900" loading="lazy" alt="Doña Pura ahora, con las cejas en su sitio."><span>Ahora</span></div>
+   <figcaption><h3>A Doña Pura se le escaparon las cejas</h3><p>Fue un error mío: salían disparadas y cruzaban toda la casa. De paso aparté el plumero, que le tapaba la cara.</p></figcaption></figure>
+  <figure class="par"><div><img src="img/antes-grupo.webp" width="900" height="900" loading="lazy" alt="Primera foto de grupo: la bruja queda tapada por el aro de luz."><span>Antes</span></div><div><img src="img/ahora-grupo.webp" width="900" height="900" loading="lazy" alt="Foto de grupo final: todos los monstruos se ven."><span>Ahora</span></div>
+   <figcaption><h3>En la foto no se veía a la bruja</h3><p>La tapaba el aro de luz de Vane, y había tanta niebla que nada daba miedo. Moví a la mitad de la casa y bajé la luz.</p></figcaption></figure>
+ </div>
+</section>
+
+<section class="band" id="decide">
+ <h2>Ahora te toca decidir</h2>
+ <div class="tres">
+  <div><h3>La historia ya está elegida</h3><p>El pedido, la curiosidad y la noche de doce a seis se quedan como están. También el nombre del juego.</p></div>
+  <div><h3>¿Cambiarías a alguien?</h3><p>Una cara, una ropa, un nombre. Beto, Vane, Doña Pura y Ramírez son provisionales, y pueden llevar los apodos de tus amigos.</p></div>
+  <div><h3>¿Más miedo o más risa?</h3><p>Ahora mandan las risas y solo la Condesa va en serio. Se puede oscurecer todo un poco más.</p></div>
+ </div>
+ <ol class="ruta">
+  <li>Historia y personajes<small>Aquí estamos</small></li><li>Caminar juntos<small>Una sala sencilla y los cuatro dentro</small></li><li>Los retos<small>Saltar, bailar y cantar</small></li><li>La casa entera<small>Salas, luces, música y voces</small></li>
+ </ol>
+</section>
+</main>
+<footer class="band"><p>Son modelos de concepto, sin huesos ni animación. El vestíbulo de la foto es un decorado de prueba, no una sala del juego. Este diario se actualiza en esta misma dirección con cada avance.</p></footer>
+
+<script>
+{
+const $$=(s,e=document)=>[...e.querySelectorAll(s)],quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LIB='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',MODOS=['Silueta','Forma','Color','Noche'];
+
+// regla deslizante: silueta y color
+const filas=document.getElementById('filas'),corte=document.getElementById('corte'),corta=()=>filas.style.setProperty('--x',corte.value+'%');
+corte.addEventListener('input',corta);corta();
+
+// visor 3D: un solo lienzo que se muda a la figura elegida
+let lib,V,actual,pide=0,visible=true;const guardados=new Map();
+const texto=(b,t)=>{b.firstChild.nodeType===3?b.firstChild.data=t:b.prepend(t)};
+const boton=(t,f)=>{const b=document.createElement('button');b.type='button';b.append(t);b.addEventListener('click',f);return b};
+const cierra=()=>{if(!actual)return;const a=actual;actual=null;a.classList.remove('vivo','noche');V.gl.domElement.remove();a.querySelector('.quita').remove();pon(a)};
+const pon=a=>{const m=a.querySelector('.mandos'),b=boton('Girar',()=>abre(a,b));b.setAttribute('aria-label','Girar a '+a.dataset.n+' en 3D');b.append(document.createElement('i'));m.replaceChildren(b)};
+const biblioteca=()=>lib||(lib=new Promise((ok,mal)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>{lib=null;mal(Error('lib'))};document.head.append(s)}));
+
+async function baja(id,peso,avisa){
+ const r=await fetch('modelos/'+id+'.json');if(!r.ok)throw Error(r.status);
+ const l=r.body.getReader(),t=[];let n=0;
+ for(;;){const{done,value}=await l.read();if(done)break;t.push(value);n+=value.length;avisa(Math.min(1,n/peso))}
+ return JSON.parse(await new Blob(t).text());
+}
+const saca=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+
+function monta(M){
+ const g=new THREE.Group(),lin=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+ for(const q of M.grupos){
+  const p=saca(q.p,Int16Array),c=saca(q.c,Uint8Array),geo=new THREE.BufferGeometry(),{r=.62,m=0,e=0,a=1}=q.mat;
+  geo.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(p,v=>v/32767*M.R),3));
+  geo.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(saca(q.n,Int8Array),v=>v/127),3));
+  geo.setAttribute('color',new THREE.BufferAttribute(Float32Array.from(c,v=>lin[v]),3));
+  geo.setIndex(new THREE.BufferAttribute(saca(q.i,q.g?Uint32Array:Uint16Array),1));
+  const mat=e>0?new THREE.MeshBasicMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:r,metalness:m});
+  if(a<1)Object.assign(mat,{transparent:true,opacity:a,depthWrite:false});
+  if(e<=0)mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=(diffuseColor.rgb*.75+.06)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.)*BORDE;').replace('void main()','uniform float BORDE;\nvoid main()');s.uniforms.BORDE=V.borde};
+  const n=new THREE.Mesh(geo,mat);n.castShadow=a>=1&&e<=0;n.receiveShadow=true;n.userData={mat,brilla:e>0,claro:a<1};g.add(n);
+ }
+ return g;
+}
+
+const tinta=h=>new THREE.Color(h).convertSRGBToLinear(); // la r128 no lo hace sola
+function prepara(){
+ const gl=new THREE.WebGLRenderer({antialias:true,alpha:true}),esc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(16,1,.5,60);
+ gl.outputEncoding=THREE.sRGBEncoding;gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.setPixelRatio(Math.min(2,devicePixelRatio||1));
+ const sol=(c,e,...p)=>{const l=new THREE.DirectionalLight(c,e);l.position.set(...p);esc.add(l,l.target);return l};
+ const amb=new THREE.HemisphereLight('#d9d0f4','#7a6a9c',.74),clave=sol('#fff0dc',.98,-2.2,3.4,3.6),r1=sol('#b7a2ff',.75,3,2.2,-2.6),r2=sol('#8ff0c4',.34,-3,1,-2.4),lin=new THREE.SpotLight('#ffe2b0',0,0,.13,.55,0);
+ clave.castShadow=true;clave.shadow.mapSize.set(1024,1024);Object.assign(clave.shadow.camera,{left:-1.9,right:1.9,top:1.9,bottom:-1.9,near:.5,far:12});clave.shadow.bias=-.0008;clave.shadow.normalBias=.022;clave.shadow.radius=4;
+ lin.castShadow=true;lin.shadow.mapSize.set(1024,1024);lin.shadow.bias=-.0015;lin.shadow.normalBias=.02;esc.add(amb,lin,lin.target);
+ const ejes=new THREE.Group();esc.add(ejes);
+ const c=gl.domElement;c.tabIndex=0;c.setAttribute('role','img');
+ V={gl,esc,cam,amb,clave,r1,r2,lin,ejes,borde:{value:.5},giro:0,vel:0,solo:!quieto,mx:0,my:.15,modo:'Color',
+  gris:new THREE.MeshStandardMaterial({color:tinta('#b9adc9'),roughness:.8}),negro:new THREE.MeshBasicMaterial({color:tinta('#0b0413')}),vela:new THREE.MeshBasicMaterial({color:tinta('#e8e0f2')})};
+ let x0=null;
+ const foco=e=>{const b=c.getBoundingClientRect();V.mx=(e.clientX-b.left)/b.width*2-1;V.my=1-(e.clientY-b.top)/b.height*2;dibuja()};
+ c.addEventListener('pointerdown',e=>{x0=e.clientX;V.solo=false;V.vel=0;c.setPointerCapture(e.pointerId);foco(e)});
+ c.addEventListener('pointermove',e=>{foco(e);if(x0===null)return;const d=(e.clientX-x0)*.011;x0=e.clientX;V.giro+=d;V.vel=d;dibuja()});
+ for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>{x0=null;dibuja()});
+ c.addEventListener('keydown',e=>{const d={ArrowLeft:-.25,ArrowRight:.25}[e.key];if(d){e.preventDefault();V.solo=false;V.giro+=d;dibuja()}});
+ V.suelto=()=>x0===null;
+ const ojo=new IntersectionObserver(l=>{visible=l[0].isIntersecting;if(visible)dibuja()});ojo.observe(c);
+ const talla=new ResizeObserver(()=>{mide();dibuja()});talla.observe(c);
+}
+function mide(){
+ if(!actual)return;const c=V.gl.domElement,w=c.clientWidth,h=c.clientHeight;if(!w)return;
+ const[cx,cy,H]=V.vista,d=H/2/Math.tan(Math.PI*8/180);V.gl.setSize(w,h,false);V.cam.aspect=w/h;V.cam.position.set(cx,cy+.1*H,d);V.cam.lookAt(cx,cy,0);V.cam.updateProjectionMatrix();
+}
+function modo(m){
+ V.modo=m;const n=m==='Noche',a=actual;a.classList.toggle('noche',n);
+ $$('.mandos button[data-m]',a).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ V.amb.intensity=n?.05:.74;V.clave.intensity=n?0:.98;V.r1.intensity=n?.24:.75;V.r2.intensity=n?.16:.34;V.lin.intensity=n?1.55:0;V.borde.value=n?.12:.5;V.clave.castShadow=!n;
+ V.ejes.traverse(o=>{if(!o.isMesh)return;const u=o.userData;o.material=m==='Silueta'?V.negro:m==='Forma'?(u.brilla?V.vela:V.gris):u.mat;o.visible=!(u.claro&&m!=='Color'&&m!=='Noche')});
+ dibuja();
+}
+function dibuja(){if(!pide&&actual)pide=requestAnimationFrame(cuadro)}
+let antes=0;
+function cuadro(t){
+ pide=0;if(!actual||!visible)return;const dt=Math.min(50,t-antes);antes=t;
+ if(V.solo)V.giro+=dt*.00045;else if(V.suelto()&&Math.abs(V.vel)>.0005&&!quieto){V.giro+=V.vel;V.vel*=.93}else if(V.suelto())V.vel=0;
+ V.ejes.rotation.y=V.giro;
+ if(V.modo==='Noche'){const[cx,cy,H]=V.vista,p=V.cam.position;V.lin.position.set(p.x+.35*H,p.y+.3*H,p.z*.72);V.lin.target.position.set(cx+V.mx*H*.5*V.cam.aspect,cy+V.my*H*.5,0)}
+ V.gl.render(V.esc,V.cam);if(V.solo||(V.suelto()&&V.vel))dibuja();
+}
+async function abre(a,b){
+ if(b.disabled)return;b.disabled=true;texto(b,'Cargando');const barra=b.querySelector('i'),id=a.dataset.id;
+ try{
+  const lista=biblioteca();if(!guardados.has(id)){const M=await baja(id,+a.dataset.peso||1.5e6,p=>{barra.style.width=p*100+'%'});await lista;if(!V)prepara();guardados.set(id,monta(M))}
+  await lista;cierra();
+  if(guardados.size>4){const[k,g]=guardados.entries().next().value;if(k!==id){g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.userData.mat.dispose()}});guardados.delete(k)}}
+  actual=a;V.vista=a.dataset.vista.split(',').map(Number);V.giro=V.vista[3]*Math.PI/180;V.vel=0;V.solo=!quieto;V.mx=0;V.my=.35;
+  V.ejes.clear();V.ejes.add(guardados.get(id));const c=V.gl.domElement;c.setAttribute('aria-label',a.dataset.n+' en 3D. Usa las flechas izquierda y derecha para girar.');
+  a.querySelector('figure').append(c);mide();
+  const m=a.querySelector('.mandos');m.replaceChildren(...MODOS.map(t=>{const x=boton(t,()=>modo(t));x.dataset.m=t;return x}));
+  const q=boton('×',e=>{e.stopPropagation();cierra()});q.className='quita';q.setAttribute('aria-label','Cerrar el 3D de '+a.dataset.n);a.querySelector('figure').append(q);
+  modo('Color');V.gl.render(V.esc,V.cam);a.classList.add('vivo');c.focus({preventScroll:true});
+ }catch(e){b.disabled=false;barra.style.width=0;texto(b,'No cargó. Reintentar')}
+}
+$$('article[data-id]').forEach(a=>{pon(a);a.querySelector('figure').addEventListener('click',e=>{if(e.target.tagName!=='CANVAS')a.querySelector('.mandos button').click()})});
+}
+</script>
+</body>
+</html>

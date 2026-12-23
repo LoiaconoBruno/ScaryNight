@@ -1,0 +1,208 @@
+# ScaryNight
+
+*Juego web gratuito de terror cómico, cooperativo y en primera persona, de 1 a 4 jugadores. Hecho en Godot. Ocurre en la Mansión Malasombra.*
+
+## 1. La idea en una frase
+
+Cuatro desconocidos entran en una casa embrujada, la puerta se cierra, y para escapar tienen que hacer reír a los monstruos que viven dentro.
+
+## 2. La historia
+
+### Por qué entran
+A medianoche, alguien de la Mansión Malasombra pide una pizza. El pedido abre la puerta y la curiosidad hace el resto.
+
+| Quién | Por qué entra |
+|---|---|
+| Beto | **Pedido.** Trae la pizza y necesita que le firmen el recibo |
+| Ramírez | **Pedido.** Viene a instalar el wifi que la casa encargó en 1987 |
+| Vane | **Curiosidad.** Quiere grabar un fantasma de verdad |
+| Doña Pura | **Curiosidad.** Es la vecina de enfrente y lleva cuarenta años queriendo ver la casa por dentro |
+
+Entran, la puerta se cierra y un cuadro les habla: *«Más visitas. A los últimos todavía los tenemos de percheros»*.
+
+### Qué pasa dentro
+Los habitantes de la casa están malditos: llevan 300 años sin reírse y se aburren muchísimo. Cada uno guarda una puerta y solo la abre si se ríe, así que obliga a las visitas a pasar un reto ridículo. Hay que saltar los muebles que lanza uno, cantar en el coro de sapos de otra o bailar *La Macabrena* con un fantasma.
+
+Además, nadie reconoce haber pedido la pizza. Quien la lleva enseña el recibo en cada sala y todos se niegan a firmarlo.
+
+### Cómo escapan
+Cada sala es una hora de la noche. A las doce están en la entrada y a las seis llegan al teatro de la Condesa, que guarda la llave de la calle y no se ha reído jamás. Si ella se ríe, la maldición se rompe y se abre la puerta. Quien siga dentro al amanecer se queda de perchero.
+
+El reloj solo avanza al terminar una sala. Mete presión, pero nadie pierde por ir despacio.
+
+## 3. Cómo se juega en grupo
+
+- **Cada uno en su ordenador, desde el navegador.** Uno crea la partida y los demás entran con un enlace, sin instalar nada.
+- **De 1 a 4 jugadores.** Los retos se ajustan a cuántos haya. Jugar en solitario también funciona.
+- **Nadie queda eliminado.** No hay que esperar mirando mientras juegan los demás.
+- **Se gana en equipo y se hace el ridículo por separado.** Todos ven los fallos de todos.
+
+### El Carcajómetro
+Cada monstruo tiene una barra de risa común para todo el grupo. Cuando se llena, se ríe y abre la siguiente puerta.
+
+| Lo que ocurre | Risa |
+|---|---|
+| Alguien acierta | +10 |
+| Todos aciertan a la vez | +15 extra |
+| Alguien falla haciendo el ridículo | +4 |
+| Todos fallan a la vez | +12 y el monstruo pide repetirlo |
+
+Los puntos se reparten según el número de jugadores, para que cuatro no terminen cuatro veces más rápido.
+
+### La pizza
+Hay una sola pizza y alguien tiene que llevarla. Se puede pasar, lanzar y dejar caer. Quien la lleva no puede usar las manos, así que siempre hay discusión. En pantalla se ve cómo se va enfriando. Hace falta para el final.
+
+### Los premios
+Al terminar cada sala, el cuadro reparte títulos: *Peor voz*, *Más golpes de piano en la cara*, *Abandonó la pizza*, *Bailó como un armario*.
+
+## 4. Los personajes
+
+Cada jugador ve sus propias manos y el cuerpo entero de sus amigos.
+
+- **Beto, repartidor de pizza:** solo quiere que le firmen el recibo.
+- **Vane, influencer cazafantasmas:** lo graba todo, incluso cuando huye.
+- **Doña Pura, la vecina de enfrente:** por fin ve la casa por dentro, y critica el polvo.
+- **Ramírez, técnico de internet:** viene a instalar el wifi, pedido en 1987.
+
+Todos juegan igual. Cambian el aspecto, la voz y las frases. Los nombres son provisionales.
+
+## 5. Los monstruos y sus retos
+
+### Tío Abelardo, el cuadro parlante (el guía)
+Aparece en todas las salas. Explica cada reto en una frase y se burla del grupo.
+> «Consejo: que no muera nadie. Mancha mucho la alfombra.»
+
+### Trasto, el poltergeist adolescente · Pasillo · SALTAR
+Está castigado desde 1743 y lanza los muebles de su madre.
+- **Cómo se juega:** el grupo cruza el pasillo saltando y agachándose ante lo que llega.
+- **En grupo:** los jugadores chocan entre sí. Si te agachas, el piano le da al de atrás.
+- **La gracia:** avisa mal. Grita «¡va un cojín!» y viene un piano. De vez en cuando cruza un pato.
+- **Si fallas:** el objeto se te queda en la cabeza y todos lo ven.
+> «¡Mamáaa, los vivos me están esquivando!»
+
+### Remedios, la bruja directora de coro · Cocina · CANTAR
+La echaron de todos los coros. Ahora dirige uno de sapos, y le faltan voces.
+- **Cómo se juega:** se canta por el micrófono. El juego mide volumen, ritmo y si el tono sube o baja, no si se canta bien. Sin micrófono, se juega con teclas.
+- **En grupo:** cada uno recibe un papel que cambia en cada verso: uno grita, otro susurra, otro hace de sapo.
+- **La gracia:** el caldero reacciona a la mezcla de voces. Demasiado grito y explota, demasiado susurro y los sapos se duermen.
+- **Si fallas:** un sapo te corrige con voz de ópera delante de todos.
+
+Canción original, *Sopa de sapo*:
+> Echa al caldero un calcetín
+> que llevas puesto desde abril.
+> Remueve, remueve, que huele fatal,
+> y si se mueve… ¡échale sal!
+
+### Don Evaristo, el fantasma DJ de bodas · Salón de baile · BAILAR
+Murió en plena boda, a mitad de canción. Necesita acabar la coreografía.
+- **Cómo se juega:** todos bailan en fila *La Macabrena*, nuestra versión de la Macarena. Se copian sus poses con las flechas y al ritmo de la música.
+- **En grupo:** a ratos el fantasma se despista y hay que copiar a un amigo, que quizá lo esté haciendo mal.
+- **La gracia:** se le caen los brazos y sigue bailando sin ellos. La música se acelera hasta el absurdo.
+- **Si fallas:** tu personaje hace otro paso por su cuenta en medio de la fila.
+> «¡Esas caderas! Y eso que yo no tengo.»
+
+### Conde Colmillo, el vampiro con encías sensibles · Biblioteca · AGUANTAR LA MIRADA
+Se cree aterrador, pero lleva aparato dental.
+- **Cómo se juega:** al menos un jugador tiene que estar mirándolo siempre.
+- **En grupo:** la vista se cansa, así que hay que turnarse y avisarse. Mientras, los demás buscan la llave.
+- **La gracia:** cada vez que nadie lo mira, aparece más cerca y en una postura más ridícula.
+- **Si falla todo el grupo:** gana él, lo celebra y se da contra la lámpara.
+
+### Paquito, el monstruo de debajo de la cama · Dormitorio · ESCONDITE
+Tiene miedo de la gente.
+- **Cómo se juega:** se le busca a oscuras con linternas. Parece terror puro.
+- **En grupo:** a veces se disfraza de uno de los jugadores. Hay que descubrir quién sobra.
+- **La gracia:** se disfraza fatal. Va con un cubo en la cabeza y camina hacia atrás.
+- **Si se acusa a un amigo de verdad:** ese amigo acaba metido en el armario un momento.
+
+### La Condesa Malasombra · Gran teatro · FINAL
+El grupo monta un concurso de talentos donde se mezcla todo: uno canta, otro baila, otro esquiva y se van cambiando los papeles sin avisar. Los demás monstruos salen a ayudar y lo empeoran.
+
+**Final:** nada funciona. Quien lleva la pizza se la ofrece por si acaso, y resulta que la había pedido ella. Está helada y tiene piña. Silencio… y la Condesa suelta la primera carcajada en 300 años. Firma el recibo y se abre la puerta. Entonces suena el teléfono: otro pedido, de la casa de enfrente. Es la de Doña Pura, que vive sola.
+
+## 6. Reglas del humor
+
+1. **Primero el susto, luego el chiste.** Luz que parpadea, silencio, una sombra enorme… y es el pato.
+2. **Lo más gracioso son los amigos.** Cada reto deja sitio para que se estorben, se culpen y se vean fallar.
+3. **Fallar divierte.** Se reintenta al momento.
+4. **Los monstruos se lo toman en serio.** Por eso hacen gracia.
+5. **Cada broma repetida cambia.** El pato vuelve, siempre donde menos toca.
+6. **Sin sangre ni crueldad.** Pensado para jugar en familia o con amigos.
+
+## 7. Aspecto, sonido y controles
+
+- **Aspecto:** figuras como de plastilina, formas exageradas, morados y verdes, mucha sombra. También es lo que mejor funciona en el navegador y en este Mac.
+- **Tres reglas para los personajes:** se reconocen solo por la silueta; los vivos llevan colores cálidos y la casa, fríos; cada uno tiene una sola cosa exagerada.
+- **Sonido:** música de terror que se rompe en el momento del chiste. Todo original o con licencia libre.
+- **Hablar entre amigos:** al principio, con una llamada de Discord. La voz dentro del juego llega en la parte B.
+- **Controles:** moverse con WASD, mirar con el ratón, saltar con espacio, agacharse con C, coger o pasar la pizza con E, bailar con las flechas. Ctrl no se usa, porque en Windows Ctrl + W cierra la pestaña.
+- **Duración:** retos de 2 a 3 minutos y una partida completa de unos 40.
+
+## 8. Paso a paso
+
+Empezamos por los personajes, porque marcan el tono. Después comprobamos que los retos hacen gracia en salas sencillas. La casa definitiva y las animaciones llegan en la parte B. El modo de varios jugadores se construye desde el principio, porque añadirlo más tarde obliga a rehacer casi todo.
+
+Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKDohxbjtRVfzYsJsdm) antes de seguir.
+
+### Parte A: primera versión jugable (pasillo y 3 retos)
+
+| Paso | Qué se construye | Está listo cuando |
+|---|---|---|
+| 1. Preparar (hecho) | Instalar Godot y crear el proyecto | El proyecto se abre sin errores |
+| 2. Historia y personajes (historia aprobada) | Modelos en 3D de los doce y diario con cada cambio | Das el visto bueno a las caras, los nombres y el tono |
+| 3. Caminar juntos | Pasar el proyecto a gráficos de navegador. Crear partida, unirse, moverse y verse unos a otros | Dos ventanas del navegador en este Mac se ven moverse |
+| 4. La pizza | Coger, pasar, lanzar y soltar | Todos ven la pizza en el mismo sitio |
+| 5. Base de los retos | Carcajómetro común, diálogos con subtítulos, empezar, fallar y repetir | Un reto de prueba abre la puerta a todos a la vez |
+| 6. Saltar | Trasto y sus muebles | Se entiende en 10 segundos |
+| 7. Bailar | Don Evaristo y *La Macabrena* | Cada jugador va a ritmo en su ordenador |
+| 8. Cantar | Remedios y el micrófono, con opción de teclas | Funciona con y sin micrófono |
+| 9. Unir | Entrada, tres retos, premios y final provisional | Se juega entero sin errores con 1, 2 y 4 jugadores |
+| 10. Ponerlo en internet | Una página con el juego y el servicio que conecta a los jugadores | Dos amigos en casas distintas terminan una partida |
+| 11. Probar con amigos | Un enlace para cada uno | Todos se ríen al menos una vez en cada reto, y quien no conocía el juego sabe explicar cómo se escapa |
+
+**Aquí se decide.** Si un reto no hace gracia, se cambia antes de seguir.
+
+### Parte B: juego completo
+
+| Paso | Qué se construye | Está listo cuando |
+|---|---|---|
+| 12. Gráficos | Casa completa y animaciones, con los personajes del paso 2. Blender solo si hace falta | Va fluido en el navegador de este Mac |
+| 13. Sonido y voces | Música, efectos, voces y charla dentro del juego | Hace gracia sin leer |
+| 14. Más retos | Conde Colmillo y Paquito | Pasan la misma prueba de risas |
+| 15. Final | La Condesa y el concurso | La historia se cierra |
+| 16. Terminar | Menú, volumen, guardado y página definitiva | Otro grupo lo abre con el enlace y lo juega sin ayuda |
+
+### Quién hace qué
+
+- **Claude:** programación, conexión, salas, retos, modelos sencillos, textos y pruebas técnicas con varias ventanas.
+- **Tú:** decidir qué hace gracia, probar cantar y bailar de verdad, y reunir a los amigos para las pruebas.
+
+## 9. Qué puede salir mal
+
+| Riesgo | Qué haremos |
+|---|---|
+| Un juego web necesita un servicio en internet que conecte a los jugadores | Hasta el paso 9 lo hace este Mac. Cuál usar después, y si cuesta dinero, se decide en el paso 10 |
+| Alguien se desconecta o cambia de pestaña, que detiene su juego | La partida sigue y el reto se ajusta. Si se va quien la creó, se acaba |
+| El baile va desfasado por la conexión | El ritmo se mide en el ordenador de cada uno y solo se envía el resultado |
+| El micrófono falla, no tiene permiso, da vergüenza o recoge a los demás | Todo el reto se puede jugar con teclas, y se recomiendan auriculares |
+| El juego tarda en cargar | Versiones ligeras de los personajes, que hoy suman 37 MB, y cada sala se carga al llegar |
+| Safari da problemas con los juegos web de Godot | Se prueba también ahí, pero se recomienda Chrome, Edge o Firefox |
+| El Mac se queda corto de memoria | Modelos sencillos y una sala cargada cada vez |
+| La Macarena tiene derechos de autor | Canción propia, *La Macabrena* |
+| El proyecto crece demasiado | La parte B no empieza hasta aprobar la A |
+
+## 10. Decisiones
+
+**Tuyas:** el nombre ScaryNight, que sea un juego web gratuito, Godot, hasta 4 amigos a la vez y cada uno en su ordenador, casa embrujada, que entren por un pedido o por curiosidad y tengan que escapar, retos de cantar, bailar y saltar, que la gente se ría, y ver el proceso creativo en cada avance, empezando por los personajes.
+
+**Aprobada por ti el 23 de diciembre de 2026:** la historia completa. Se escapa haciendo reír a los monstruos, la pizza la pidió la Condesa y nadie lo reconoce hasta el final, la noche va de doce a seis con una sala por hora, y Doña Pura es la vecina curiosa.
+
+**Descartado:** publicarlo en Steam, que cobra 100 dólares por cada juego.
+
+**Para más adelante, como pediste:** la programación y el servidor.
+
+**Mías, y puedes cambiarlas:**
+- Todos colaboran. No compiten, salvo por los premios.
+- Todo en español y apto para todos los públicos.
+- Los nombres de los personajes y de la mansión.
+- El estilo de plastilina y las tres reglas de los personajes.

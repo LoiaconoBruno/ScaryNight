@@ -1,0 +1,19 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform float arco=1.0;
+varying vec3 w;
+void vertex(){ w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
+float hueco(vec2 p){ return p.y<3.0 ? abs(p.x)-1.95 : length(vec2(p.x,(p.y-3.0)*1.15))-1.95; }
+void fragment(){
+	if(arco>.5 && hueco(w.xy)<0.0) discard;
+	float s=.40; float u=w.x/s; float k=mod(floor(u),2.0);
+	vec3 a=mix(vec3(.074,.036,.118),vec3(.108,.052,.165),k);
+	vec2 q=vec2(fract(u)-.5,(fract(w.y/(s*1.7)+.5*k)-.5)*1.7);
+	float d=abs(q.x)+abs(q.y)*.62;
+	float m=smoothstep(.33,.315,d)-smoothstep(.27,.255,d);
+	float g=min(length(q*vec2(1.0,.85)-vec2(0.0,-.04))-.105, max(abs(q.x)-(.105-.35*max(0.0,q.y)),abs(q.y-.09)-.11));
+	m+=smoothstep(.008,-.008,g);
+	a=mix(a,vec3(.205,.110,.300),clamp(m,0.0,1.0)*.62);
+	a*=mix(.6,1.0,smoothstep(.6,2.2,w.y));
+	ALBEDO=a; ROUGHNESS=.86; SPECULAR=.3;
+}
