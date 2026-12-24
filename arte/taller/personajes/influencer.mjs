@@ -1,5 +1,6 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, mezc, paso, G } from '../formas.mjs';
-export default () => {
+import { hueso, brazos, repartir, cuerpo } from '../articulado.mjs';
+export default ({ juego } = {}) => {
   const piel = '#c98455', ama = '#ffc62b', amao = '#f0a312', malla = '#3a2c52', bota = '#fff4e2', pelo = '#4d2350', rosa = '#ff5f98', A = [], a = (...p) => A.push(...p.flat());
   // piernas: una rodilla hacia dentro, botas con plataforma
   a(P(su(.05, tubo([[.09, .8, 0], [.1, .46, .05], [.15, .2, .0]], [.09, .066, .055]), tubo([[-.09, .8, 0], [-.1, .46, .02], [-.12, .2, 0]], [.09, .066, .055]), en(0, .82, 0, elip(.17, .1, .14))), malla, .02));
@@ -31,6 +32,12 @@ export default () => {
   a(P(u(rod(1), rod(-1)), pelo, .012), P(u(...[1, -1].map(s => en(.135 * s, 1.765, -.02, gira(0, 0, -38 * s, toro(.062, .026))))), rosa, .011));
   a(P(u(...[1, -1].map(s => tubo([[.185 * s, 1.66, .13], [.215 * s, 1.54, .13], [.2 * s, 1.42, .14], [.225 * s, 1.34, .15]], [.02, .024, .019, .004]))), rosa, .01));
   a(P(u(...[1, -1].map(s => en(.222 * s, 1.43, 0, gira(90, 0, 0, gira(0, 0, 70 * s, toro(.05, .009)))))), '#ffd873', .009, { r: .3 }));
+  if (juego) {
+    // en el juego tiene las manos libres y el móvil colgado al cuello
+    const brazo = { hombro: [.2, 1.18, 0], lu: .21, lf: .2, manga: ama, piel, corta: .92, bolas: 5, r: [.098, .09, .072] }, talla = { cuello: 1.29, cintura: .95, ingle: .78, rodilla: .45, pierna: .1 };
+    a(hueso('torso', P(en(.02, .99, .262, gira(-6, 0, 5, caja(.052, .095, .011, .01))), rosa, .011), P(en(.02, .99, .275, gira(-6, 0, 5, caja(.044, .083, .003, .002))), '#bdf3ff', .009, { e: .9 }), P(tubo([[.09, 1.27, .1], [.09, 1.16, .225], [.03, 1.08, .262], [-.05, 1.16, .225], [-.09, 1.27, .1]], .007), malla, .009)));
+    return { nombre: 'vane', partes: [...A, ...brazos(brazo)], huesos: cuerpo({ ...talla, brazo }), reparte: repartir(talla) };
+  }
   // mangas infladas
   const mangas = (h, e, w) => { const c = curva([h, e, w], 8), n = 5; return P(su(.018, ...Array.from({ length: n }, (_, i) => { const q = c[Math.round((c.length - 1) * (.06 + i * .185))]; return en(...q, esf(.098 - i * .007)); })), ama, .016); };
   const h1 = [-.21, 1.18, 0], e1 = [-.45, 1.06, .06], w1 = [-.4, 1.33, .2], h2 = [.21, 1.18, 0], e2 = [.44, 1.12, .1], w2 = [.53, 1.32, .28];

@@ -1,6 +1,10 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, tronco, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, casc, mezc, mez, paso, G } from '../formas.mjs';
-export default () => {
+import { hueso, busto, tronco as base, brazos, dosBrazos } from '../articulado.mjs';
+// En el juego baila con brazos de verdad… hasta que se le caen.
+export const brazosDeEvaristo = { hombro: [.345, 1.2, .02], lu: .26, lf: .22, manga: '#86b4ec', piel: '#d6dcff', corta: .82, puño: '#2c3a80', r: [.088, .08, .072], tam: 1.3, rp: .055 };
+export default ({ juego } = {}) => {
   const piel = '#d6dcff', traje = '#86b4ec', raso = '#2c3a80', blanco = '#fbfaff', noche = '#2b2140', vio = '#7a45d6', A = [], a = (...p) => A.push(...p.flat());
+  const b = (h, ...p) => a(hueso(h, ...p));
   // la cadera se va para un lado: todo el cuerpo hace una S
   const S = (f) => (x, y, z) => f(x - .075 * Math.sin((y - .25) * 3.1), y, z);
   const fal = torno([[0, .36], [.2, .3], [.33, .25], [.37, .34], [.355, .55], [.35, .74], [.3, .9], [0, .95]]), faldon = (x, y, z) => { const t = Math.atan2(x, z), r = fal(x, y + .055 * Math.sin(t * 5 + .6) * paso(.62, .26, y), z); return (r + .014 * Math.sin(t * 5 + .6) * paso(.7, .3, y)) * .82; };
@@ -34,16 +38,17 @@ export default () => {
   c(P(gira2([0, 1.6, -.02], inter(.01, (x, y, z) => { const q = Math.hypot(x, y) - .262; return Math.hypot(q, z * .55) - .017; }, (x, y) => -y - .06)), vio, .013), P(en(.245, 1.565, -.01, gira(0, 0, 90, cil(.034, .078, .02))), noche, .013), P(en(.283, 1.565, -.01, gira(0, 0, 90, cil(.008, .05, .006))), '#9dffc0', .01, { e: 1.0 }));
   c(P(en(-.262, 1.67, -.045, gira(0, -18, 72, cil(.034, .078, .02))), noche, .013), P(en(-.3, 1.683, -.055, gira(0, -18, 72, cil(.008, .05, .006))), '#9dffc0', .01, { e: 1.0 }));
   function gira2(p, f) { return en(...p, f); }
-  a(mueve(cab, { c: [0, 1.4, 0], p: [cx0 - .01, 0, 0], g: [0, 0, 9] }));
+  b('cabeza', mueve(cab, { c: [0, 1.4, 0], p: [cx0 - .01, 0, 0], g: [0, 0, 9] }));
   // los brazos, sueltos
   const suelto = (h, e, w, dy, dz, tipo, lado) => { const q = curva([h, e, w], 8), k = q.length; return [
     P(u(...q.slice(1).map((p, i) => cap(q[i], p, mez(.085, .068, i / k), mez(.085, .068, (i + 1) / k)))), traje, .017), P(en(...h, esf(.06)), '#8ff0dc', .015, { e: .5 }),
     P(cap(q.at(-1), [0, 1, 2].map(d => q.at(-1)[d] + (q.at(-1)[d] - q.at(-2)[d]) * .5), .076), raso, .014), P(orienta([0, 1, 2].map(d => w[d] + (q.at(-1)[d] - q.at(-2)[d]) * .3), dy, dz, mano(tipo, lado, 1.25)), blanco, .012)]; };
-  a(suelto([-.42, 1.3, .02], [-.72, 1.42, .02], [-.52, 1.68, -.04], [.75, .5, -.1], [.2, .1, 1], 'abierta', 1));
-  a(suelto([.5, 1.16, .06], [.74, 1.0, .08], [.55, .84, .2], [-.8, -.25, .3], [0, .3, -1], 'abierta', 1));
+  if (!juego) a(suelto([-.42, 1.3, .02], [-.72, 1.42, .02], [-.52, 1.68, -.04], [.75, .5, -.1], [.2, .1, 1], 'abierta', 1));
+  if (!juego) a(suelto([.5, 1.16, .06], [.74, 1.0, .08], [.55, .84, .2], [-.8, -.25, .3], [0, .3, -1], 'abierta', 1));
   // chispas donde se separan
-  a(P(u(...[[-.33, 1.32, .06, .02], [-.36, 1.24, .02, .013], [-.34, 1.4, 0, .012], [.42, 1.2, .1, .02], [.41, 1.1, .07, .013], [.44, 1.27, .05, .011]].map(([x, y, z, r]) => en(x, y, z, (X, Y, Z) => (Math.abs(X) ** .6 + Math.abs(Y) ** .6 + Math.abs(Z) ** .6) ** 1.667 - r * 1.9))), '#d5fff0', .007, { e: 1.6 }));
+  if (!juego) a(P(u(...[[-.33, 1.32, .06, .02], [-.36, 1.24, .02, .013], [-.34, 1.4, 0, .012], [.42, 1.2, .1, .02], [.41, 1.1, .07, .013], [.44, 1.27, .05, .011]].map(([x, y, z, r]) => en(x, y, z, (X, Y, Z) => (Math.abs(X) ** .6 + Math.abs(Y) ** .6 + Math.abs(Z) ** .6) ** 1.667 - r * 1.9))), '#d5fff0', .007, { e: 1.6 }));
   // vinilo flotando
-  a(mueve([P(cil(.012, .19, .007), noche, .013, { r: .22 }), P(cil(.017, .072, .005), vio, .011), P(cil(.021, .015, .004), blanco, .007), P(u(...[.105, .135, .165].map(r => en(0, .011, 0, toro(r, .004)))), '#54457a', .007)], { p: [.86, 1.5, .12], g: [68, 0, -24] }));
-  return { partes: A, suelo: false, alto: 1.8 };
+  b('cadera', mueve([P(cil(.012, .19, .007), noche, .013, { r: .22 }), P(cil(.017, .072, .005), vio, .011), P(cil(.021, .015, .004), blanco, .007), P(u(...[.105, .135, .165].map(r => en(0, .011, 0, toro(r, .004)))), '#54457a', .007)], { p: [.86, 1.5, .12], g: [68, 0, -24] }));
+  const br = brazosDeEvaristo;
+  return { partes: juego ? [...A, ...brazos(br)] : A, suelo: false, alto: 1.8, ...(juego && { huesos: base({ cuello: 1.4, cintura: .8 }, dosBrazos(br)), reparte: busto({ cuello: 1.36, cintura: .8 }) }) };
 };

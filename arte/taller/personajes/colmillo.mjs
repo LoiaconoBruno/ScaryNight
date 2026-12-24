@@ -1,6 +1,8 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, tronco, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, casc, mezc, mez, paso, G } from '../formas.mjs';
-export default () => {
+import { hueso, repartir, cuerpo, brazos } from '../articulado.mjs';
+export default ({ juego } = {}) => {
   const piel = '#d9cff0', capa = '#3b2168', forro = '#2fa394', negro = '#261a40', chal = '#5e7fd0', blanco = '#fbf8ff', metal = '#c6d3ea', A = [], a = (...p) => A.push(...p.flat());
+  const b = (h, ...p) => a(hueso(h, ...p));
   // piernas de palillo y zapatos en punta
   a(P(su(.04, esp(tubo([[.075, .86, 0], [.08, .45, .01], [.085, .1, 0]], [.075, .05, .042])), en(0, .88, 0, elip(.14, .1, .1))), negro, .017), P(esp(su(.03, en(.095, .05, .05, encima(-.035, elip(.055, .05, .12))), cap([.1, .035, .13], [.115, .06, .24], .035, .01))), '#4a3190', .012, { r: .25 }));
   const torso = esc3(1, 1, .8, torno([[0, .82], [.14, .83], [.155, .95], [.165, 1.12], [.2, 1.3], [.17, 1.4], [.07, 1.46], [0, 1.47]]));
@@ -13,7 +15,7 @@ export default () => {
   // ala de murciélago: puntas unidas por arcos hacia adentro
   const puntas = [[-.9, 1.8], [-.95, 1.26], [-.86, .8], [-.67, .4], [-.42, .08]], arco = (p, q, k) => Array.from({ length: 7 }, (_, i) => { const t = i / 7, mx = (p[0] + q[0]) / 2 + k, my = (p[1] + q[1]) / 2 + k * .55; return [(1 - t) ** 2 * p[0] + 2 * t * (1 - t) * mx + t * t * q[0], (1 - t) ** 2 * p[1] + 2 * t * (1 - t) * my + t * t * q[1]]; });
   const borde = [[-.12, 1.44], ...arco([-.3, 1.47], [-.9, 1.8], .1), ...puntas.slice(1).flatMap((q, i) => arco(puntas[i], q, .2)), [-.42, .08], [-.2, .05], [-.12, .5]], pa = poli(borde);
-  a(P((x, y, z) => { const zz = z - (.03 + .16 * Math.sin((x + .1) * 3.2) * paso(1.9, .4, y) - .05 * Math.cos(x * 16) * paso(1.7, .5, y) + (x + .5) * -.1); const d = pa(x, y) + .01, e = Math.abs(zz) - .004; return (Math.min(Math.max(d, e), 0) + Math.hypot(Math.max(d, 0), Math.max(e, 0)) - .011) * .72; }, (x, y, z, n) => (n[2] > 0 ? forro : capa), .014));
+  if (!juego) a(P((x, y, z) => { const zz = z - (.03 + .16 * Math.sin((x + .1) * 3.2) * paso(1.9, .4, y) - .05 * Math.cos(x * 16) * paso(1.7, .5, y) + (x + .5) * -.1); const d = pa(x, y) + .01, e = Math.abs(zz) - .004; return (Math.min(Math.max(d, e), 0) + Math.hypot(Math.max(d, 0), Math.max(e, 0)) - .011) * .72; }, (x, y, z, n) => (n[2] > 0 ? forro : capa), .014));
   // cuello alto
   const pc = poli(curva([[.02, 0], [.16, .04], [.235, .2], [.29, .44], [.17, .36], [.09, .22], [.03, .12]], 4, true));
   a(P(u(...[1, -1].map(s => (x, y, z) => { const X = x * s, c = Math.cos(.62), q = Math.sin(.62), Z0 = z + .03; const xx = X * c - Z0 * q * -1, zz = Z0 * c - X * q; const d = pc(xx, y - 1.4) + .008, e = Math.abs(zz + .05) - .004; return (Math.min(Math.max(d, e), 0) + Math.hypot(Math.max(d, 0), Math.max(e, 0)) - .012) * .9; })), (x, y, z, n) => (n[2] > .0 ? forro : capa), .012));
@@ -34,9 +36,10 @@ export default () => {
   // pañuelo de dolor de muelas con lazo de conejo
   const venda = (x, y, z) => { const q = Math.hypot(x / .195, (y - 1.76) / .245), d = (q - 1) * .2; return Math.max(Math.abs(d) - .014, Math.abs(z - .035) - .036) * .9; };
   c(P(venda, blanco, .011), P(u(en(0, 2.015, .035, elip(.034, .03, .032)), en(.055, 2.09, .035, gira(0, 0, -30, elip(.034, .09, .018))), en(-.055, 2.09, .035, gira(0, 0, 30, elip(.034, .09, .018)))), blanco, .011));
-  a(mueve(cab, { c: [0, 1.55, 0], g: [0, 0, -8] }));
+  b('cabeza', mueve(cab, { c: [0, 1.55, 0], g: [0, 0, -8] }));
   // una mano abre la capa y la otra se agarra la mejilla
-  a(brazo([-.17, 1.34, 0], [-.46, 1.36, .1], [-.8, 1.68, .13], { t: .9, manga: negro, piel, rm: [.062, .052], rb: [.032, .03], puño: blanco }), P(orienta([-.805, 1.69, .135], [-.65, .75, .05], [.1, .0, 1], mano('agarre', 1, 1.02)), piel, .01));
-  a(brazo([.17, 1.34, 0], [.38, 1.2, .16], [.265, 1.5, .23], { t: .84, manga: negro, piel, rm: [.062, .052], rb: [.032, .03], puño: blanco }), P(orienta([.255, 1.515, .225], [-.28, 1, -.1], [-.85, -.1, -.5], mano('abierta', -1, 1.0)), piel, .01));
-  return { partes: A, alto: 2.05 };
+  if (!juego) a(brazo([-.17, 1.34, 0], [-.46, 1.36, .1], [-.8, 1.68, .13], { t: .9, manga: negro, piel, rm: [.062, .052], rb: [.032, .03], puño: blanco }), P(orienta([-.805, 1.69, .135], [-.65, .75, .05], [.1, .0, 1], mano('agarre', 1, 1.02)), piel, .01));
+  if (!juego) a(brazo([.17, 1.34, 0], [.38, 1.2, .16], [.265, 1.5, .23], { t: .84, manga: negro, piel, rm: [.062, .052], rb: [.032, .03], puño: blanco }), P(orienta([.255, 1.515, .225], [-.28, 1, -.1], [-.85, -.1, -.5], mano('abierta', -1, 1.0)), piel, .01));
+  const br = { hombro: [.17, 1.34, 0], lu: .26, lf: .25, manga: negro, piel, corta: .9, puño: blanco, r: [.062, .056, .05], tam: 1.15, rp: .032 }, talla = { cuello: 1.5, cintura: .95, ingle: .84, rodilla: .45, pierna: .08 };
+  return { partes: juego ? [...A, ...brazos(br)] : A, alto: 2.05, ...(juego && { huesos: cuerpo({ ...talla, brazo: br }), reparte: repartir(talla) }) };
 };

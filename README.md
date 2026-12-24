@@ -4,7 +4,43 @@
 
 Juego web gratuito de terror cómico, en primera persona, para 1 a 4 amigos. Cada uno juega desde su navegador, sin instalar nada. El objetivo es que se rían. Se hace con Godot 4.8.
 
-**Cómo va:** ya hay historia y doce personajes en 3D. Todavía no se puede jugar.
+**Cómo va:** ya se puede jugar entero en tu ordenador, solo o en varias ventanas. Está preparado para ponerlo en internet, y falta publicarlo para que cada amigo entre desde su casa.
+
+## Jugar en tu ordenador
+
+Hacen falta [Godot 4.8](https://godotengine.org/download) con sus plantillas de exportación para web y [Node](https://nodejs.org) 24. La primera vez, y después de cada cambio, se prepara la versión para el navegador:
+
+```bash
+node servidor/preparar.mjs
+```
+
+Después se abre la mansión:
+
+```bash
+node servidor/servidor.mjs
+```
+
+Y se entra en <http://127.0.0.1:8140>. Con «Crear partida» sale un código y un enlace. Para hacer de varios amigos a la vez, abre ese enlace en otra ventana. Va mejor en Chrome.
+
+| Tecla | Para qué |
+|---|---|
+| W A S D y ratón | Caminar y mirar |
+| Espacio y C | Saltar y agacharse |
+| E | Agarrar, pasar, buscar, acusar |
+| Clic | Lanzar la pizza |
+| Flechas | Cantar y bailar |
+| M | Cantar con el micrófono, en la cocina |
+| P | Pausa y ajustes |
+
+## Ponerlo en internet
+
+Los pasos para crear la web en Render, gratis, están en [poner-en-internet.md](poner-en-internet.md). Cada versión nueva se publica así:
+
+```bash
+node servidor/publicar.mjs --subir
+```
+
+Eso prepara el juego y lo manda a la rama `internet`, que lleva solo lo necesario para jugar y guarda una única versión. Sin `--subir`, la rama se queda en tu ordenador.
 
 ## La historia
 
@@ -50,7 +86,12 @@ También hay un pato. Nadie sabe por qué.
 | [arte/modelos](arte/modelos) | Los doce personajes en formato GLB |
 | [arte/taller](arte/taller) | El código que modela las figuras |
 | [arte/estudio](arte/estudio) | El estudio de fotos, un proyecto de Godot aparte |
-| [project.godot](project.godot) | El proyecto del juego, todavía vacío |
+| [arte/taller/sonido](arte/taller/sonido) | El código que compone la música, los efectos y las voces |
+| [juego](juego) | El juego: salas, retos, jugadores, menús y sonidos |
+| [juego/pruebas](juego/pruebas) | Los robots que juegan solos para encontrar fallos |
+| [servidor](servidor) | El programa que entrega el juego y conecta a los jugadores |
+| [poner-en-internet.md](poner-en-internet.md) | Los pasos para publicarlo en Render |
+| [preguntas.md](preguntas.md) | Lo que queda por decidir |
 
 ## Ver el diario en tu ordenador
 
@@ -68,4 +109,26 @@ Cada uno está en `arte/taller/personajes`. Con Node instalado, este comando vue
 
 ```bash
 node arte/taller/construir.mjs bruja
+```
+
+Para que el cambio llegue al juego, hay que crear también la versión ligera:
+
+```bash
+node arte/taller/construir.mjs --juego si bruja
+```
+
+## Comprobar que todo funciona
+
+Una partida entera jugada por dos robots, a seis veces la velocidad normal:
+
+```bash
+node juego/pruebas/probar.mjs --gente 2 --limite 900 --espera 200
+```
+
+Con `--retraso 150 --vaiven 60`, los mensajes tardan lo que tardarían por internet.
+
+El servidor, el micrófono y los sonidos se comprueban aparte:
+
+```bash
+node --test servidor/prueba.mjs juego/pruebas/micro.mjs && node juego/pruebas/sonidos.mjs
 ```

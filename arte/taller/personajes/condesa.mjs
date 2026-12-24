@@ -1,6 +1,8 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, tronco, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, casc, mezc, mez, paso, G } from '../formas.mjs';
-export default () => {
+import { hueso, busto, tronco as base } from '../articulado.mjs';
+export default ({ juego } = {}) => {
   const piel = '#dfe4fb', noche = '#2a2150', vio = '#4a3590', plata = '#cfcdec', verde = '#46e0a4', guante = '#1f183d', pelo = '#cdc4ea', A = [], a = (...p) => A.push(...p.flat());
+  const b = (h, ...p) => a(hueso(h, ...p));
   // falda en tres pisos con ondas
   const piso = (y0, y1, r0, r1, n, f) => { const t = torno([[0, y0], [r0 * .96, y0], [r0, y0 + .03], [mez(r0, r1, .42) * .99, mez(y0, y1, .42)], [r1, y1], [0, y1]]); return (x, y, z) => { const q = Math.atan2(x, z), k = paso(y1, y0, y); return (t(x, y + .018 * Math.sin(q * n + f) * k, z) - .016 * Math.sin(q * n + f) * k) * .86; }; };
   a(P(piso(.02, .6, .6, .4, 16, 0), noche, .021), P(piso(.3, .82, .56, .27, 14, 1), vio, .02), P(piso(.56, 1.04, .43, .13, 12, 2), noche, .018));
@@ -29,5 +31,5 @@ export default () => {
   a(brazo([-.155, 1.34, 0], [-.31, 1.1, .08], [-.07, 1.06, .235], { t: .38, manga: vio, piel: guante, rm: [.066, .05], rb: [.036, .03], puño: plata }), brazo([.155, 1.34, 0], [.31, 1.08, .08], [.09, 1.04, .25], { t: .38, manga: vio, piel: guante, rm: [.066, .05], rb: [.036, .03], puño: plata }));
   a(P(orienta([-.075, 1.06, .235], [1, -.05, .3], [.2, -.3, -1], mano('puño', 1, .82)), guante, .009), P(orienta([.095, 1.04, .255], [-1, .1, .25], [-.2, -.2, -1], mano('abierta', 1, .82)), guante, .009));
   a(P(orienta([-.015, 1.14, .272], [.28, 1, .1], [0, 0, 1], su(.006, placa([[-.012, -.17], [.012, -.17], [.034, .15], [0, .17], [-.034, .15]], .014, .005))), plata, .008));
-  return { partes: A, alto: 2.3 };
+  return { partes: A, alto: 2.3, ...(juego && { huesos: base({ cuello: 1.52, cintura: 1 }), reparte: busto({ cuello: 1.52, cintura: 1 }) }) };
 };

@@ -11,3 +11,7 @@ arte/estudio/web/
 arte/estudio/*.png
 arte/estudio/*.json
 arte/estudio/hecho.txt
+
+# La versión para navegador se saca con node servidor/preparar.mjs y se publica en la rama internet
+web/*
+!web/.gdignore

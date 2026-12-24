@@ -1,8 +1,10 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, casc, mezc, mez, paso, G } from '../formas.mjs';
+import { hueso, busto, tronco as base } from '../articulado.mjs';
 // dígitos dibujados con trazos: cada trazo es una lista de puntos en una caja de 1 x 1,6
 const DIG = { 1: [[[.15, 1.2], [.55, 1.6], [.55, 0]]], 7: [[[.05, 1.6], [.95, 1.6], [.35, 0]]], 4: [[[.75, 0], [.75, 1.6], [0, .5], [1, .5]]], 3: [[[.05, 1.45], [.5, 1.62], [.9, 1.25], [.45, .86], [.95, .42], [.5, 0], [.02, .2]]] };
-export default () => {
+export default ({ juego } = {}) => {
   const piel = '#c9c2f4', bud = '#3f8790', budo = '#2c6470', peluca = '#f0ebfb', vio = '#8d5cf0', crema = '#efeaff', A = [], a = (...p) => A.push(...p.flat());
+  const b = (h, ...p) => a(hueso(h, ...p));
   // cola de humo
   a(P(su(.05, tubo([[0, .84, 0], [-.01, .72, .01], [.05, .55, .02], [.2, .38, -.02], [.36, .36, -.05], [.44, .47, -.04], [.4, .56, -.02]], [.12, .195, .165, .115, .066, .034, .008]), tubo([[-.08, .72, 0], [-.12, .56, .03], [-.2, .46, .02], [-.26, .5, .0]], [.12, .075, .035, .006]), tubo([[.1, .5, 0], [.12, .34, .04], [.05, .24, .03], [-.02, .27, .02]], [.1, .055, .026, .005])), (x, y) => mezc('#a9f3e6', bud, paso(.42, .82, y)), .018, { e: .22, r: .5 }));
   // buzo con capucha
@@ -35,18 +37,18 @@ export default () => {
   a(P(en(0, 1.262, .03, gira(16, 0, 0, inter(.01, toro(.165, .017), (x, y, z) => -z - .1))), '#2b2140', .011), P(u(...[1, -1].map(s => en(.155 * s, 1.235, .1, gira(20, 26 * s, 90, cil(.026, .058, .014))))), vio, .011), P(u(...[1, -1].map(s => en(.17 * s, 1.235, .125, gira(20, 26 * s, 90, cil(.012, .034, .006))))), '#a9f3e6', .009, { e: .5 }));
   a(P(su(.02, tubo([[0, 1.6, -.24], [0, 1.45, -.3], [.02, 1.28, -.27], [.0, 1.16, -.3]], [.07, .05, .045, .01])), peluca, .014), P(u(en(0, 1.47, -.29, gira(0, 0, 18, elip(.09, .035, .03))), en(0, 1.47, -.29, gira(0, 0, -18, elip(.09, .035, .03)))), vio, .011));
   // brazos de telequinesis, mangas largas
-  a(brazo([-.2, 1.13, 0], [-.44, 1.08, .06], [-.5, 1.34, .14], { t: .92, manga: bud, piel, rm: [.078, .07], rb: [.04, .04], puño: budo }));
-  a(P(orienta([-.503, 1.35, .145], [-.1, 1, .12], [.3, 0, 1], mano('abierta', 1, 1.12)), piel, .011));
-  a(brazo([.2, 1.13, 0], [.42, 1.0, .1], [.53, 1.14, .28], { t: .92, manga: bud, piel, rm: [.078, .07], rb: [.04, .04], puño: budo }));
-  a(P(orienta([.535, 1.148, .288], [.35, .75, .6], [-.4, -.35, 1], mano('abierta', -1, 1.12)), piel, .011));
+  b('brazoD', brazo([-.2, 1.13, 0], [-.44, 1.08, .06], [-.5, 1.34, .14], { t: .92, manga: bud, piel, rm: [.078, .07], rb: [.04, .04], puño: budo }));
+  b('brazoD', P(orienta([-.503, 1.35, .145], [-.1, 1, .12], [.3, 0, 1], mano('abierta', 1, 1.12)), piel, .011));
+  b('brazoI', brazo([.2, 1.13, 0], [.42, 1.0, .1], [.53, 1.14, .28], { t: .92, manga: bud, piel, rm: [.078, .07], rb: [.04, .04], puño: budo }));
+  b('brazoI', P(orienta([.535, 1.148, .288], [.35, .75, .6], [-.4, -.35, 1], mano('abierta', -1, 1.12)), piel, .011));
   // muebles de su madre
   const mad = '#9a5f3b', tap = '#b0407f';
-  a(mueve([
+  b('muebles', mueve([
     P(u(caja(.17, .022, .16, .014), ...[[-.14, -.13], [.14, -.13], [-.14, .13], [.14, .13]].map(([x, z]) => cap([x, 0, z], [x * 1.12, -.24, z * 1.12], .021, .014)), ...[-.14, .14].map(x => tubo([[x, 0, -.14], [x * 1.02, .2, -.16], [x * .96, .4, -.19]], .019)), tubo([[-.14, .38, -.185], [-.06, .43, -.195], [0, .45, -.2], [.06, .43, -.195], [.14, .38, -.185]], .024), en(0, .45, -.2, esf(.032))), mad, .012),
     P(su(.02, en(0, .035, 0, caja(.15, .028, .14, .026))), tap, .013), P(en(0, .22, -.168, gira(-7, 0, 0, elip(.095, .13, .022))), tap, .012),
   ], { p: [-.72, 1.93, .05], g: [18, 24, 34] }));
-  a(mueve([P((x, y, z) => { const e = Math.max(Math.abs(x), Math.abs(z)), c = Math.abs(x) * Math.abs(z) * 22; return (elip(.19, .075 - Math.min(.03, c * .05), .19)(x, y, z) * .5 + Math.max(e - .165, Math.abs(y) - .06) * .5); }, '#5a9a86', .013), P(u(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => en(x * .165, 0, z * .165, esf(.026)))), '#f0d98a', .01), P(u(en(0, .058, 0, elip(.018, .012, .018)), en(0, -.058, 0, elip(.018, .012, .018))), '#f0d98a', .008)], { p: [.86, 1.72, .1], g: [62, 10, -28] }));
-  a(mueve([P(resta(.006, torno([[0, 0], [.035, .0], [.06, .02], [.075, .07], [.078, .1], [0, .1]]), en(0, .075, 0, tronco1())), '#fff6fb', .008), P(en(.088, .055, 0, gira(90, 0, 0, toro(.026, .009))), '#fff6fb', .007), P(torno([[0, -.02], [.05, -.02], [.11, .0], [.112, .008], [.05, -.008], [0, -.008]]), '#e7d3f6', .008)], { p: [.82, 1.2, .4], g: [-20, 30, -38] }));
+  b('muebles', mueve([P((x, y, z) => { const e = Math.max(Math.abs(x), Math.abs(z)), c = Math.abs(x) * Math.abs(z) * 22; return (elip(.19, .075 - Math.min(.03, c * .05), .19)(x, y, z) * .5 + Math.max(e - .165, Math.abs(y) - .06) * .5); }, '#5a9a86', .013), P(u(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => en(x * .165, 0, z * .165, esf(.026)))), '#f0d98a', .01), P(u(en(0, .058, 0, elip(.018, .012, .018)), en(0, -.058, 0, elip(.018, .012, .018))), '#f0d98a', .008)], { p: [.86, 1.72, .1], g: [62, 10, -28] }));
+  b('muebles', mueve([P(resta(.006, torno([[0, 0], [.035, .0], [.06, .02], [.075, .07], [.078, .1], [0, .1]]), en(0, .075, 0, tronco1())), '#fff6fb', .008), P(en(.088, .055, 0, gira(90, 0, 0, toro(.026, .009))), '#fff6fb', .007), P(torno([[0, -.02], [.05, -.02], [.11, .0], [.112, .008], [.05, -.008], [0, -.008]]), '#e7d3f6', .008)], { p: [.82, 1.2, .4], g: [-20, 30, -38] }));
   function tronco1() { return torno([[0, -.05], [.045, -.045], [.066, .0], [.069, .05], [0, .05]]); }
-  return { partes: A, suelo: false, alto: 1.8 };
+  return { partes: A, suelo: false, alto: 1.8, ...(juego && { huesos: base({ cuello: 1.28, cintura: .84 }, { brazoI: ['torso', [.2, 1.13, 0]], brazoD: ['torso', [-.2, 1.13, 0]], muebles: ['cadera', [0, 1.9, 0]] }), reparte: busto({ cuello: 1.28, cintura: .84 }) }) };
 };

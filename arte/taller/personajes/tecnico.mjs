@@ -1,5 +1,6 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, casc, mezc, paso, G } from '../formas.mjs';
-export default () => {
+import { hueso, brazos, repartir, cuerpo } from '../articulado.mjs';
+export default ({ juego } = {}) => {
   const piel = '#e8a578', nar = '#ff8420', crema = '#fff0d6', jean = '#565a82', bota = '#d9953f', cuero = '#7a4526', ama = '#ffd33d', big = '#53291f', A = [], a = (...p) => A.push(...p.flat());
   // piernas cortas y botas
   a(P(su(.06, esp(tubo([[.15, .66, 0], [.165, .4, .02], [.17, .16, 0]], [.15, .118, .108])), en(0, .66, -.01, elip(.3, .13, .25))), jean, .022), P(esp(en(.17, .17, 0, toro(.1, .024))), '#6b75ad', .014));
@@ -34,6 +35,12 @@ export default () => {
     P(en(.1, 2.0, -.02, gira(-58, 22, 0, resta(.01, en(0, .03, 0, inter(.01, elip(.165, .1, .165), (x, y) => y + .005)), en(0, .05, 0, elip(.146, .096, .146))))), '#efe9f5', .0095),
     P(cap([.095, 1.965, -.0], [.045, 2.05, .13], .008), '#b9b2c6', .008), P(en(.045, 2.05, .132, esf(.022)), '#e5402f', .01, { e: .7 }),
   ], { c: [0, 1.6, 0], g: [0, 0, -4] }));
+  if (juego) {
+    const brazo = { hombro: [.275, 1.12, 0], lu: .23, lf: .21, manga: crema, piel, corta: .5, r: [.1, .088, .08], tam: 1.18, rp: .056 }, talla = { cuello: 1.285, cintura: .84, ingle: .64, rodilla: .38, pierna: .16 };
+    a(hueso('cadera', P(u(...[[.1, .02], [.088, .02], [.112, .018]].map(([R, r], i) => en(.3 + i * .014, .6, -.05, gira(0, 0, 84 + i * 4, toro(R, r))))), ama, .013)));
+    a(hueso('torso', P(en(...sobre(chal, .2, 1.02, .008), gira(-6, 14, 6, caja(.05, .066, .005, .004))), '#fffaf0', .009), P(en(...sobre(chal, .2, 1.04, .015), gira(-6, 14, 6, caja(.026, .026, .004, .003))), nar, .007)));
+    return { nombre: 'ramirez', partes: [...A, ...brazos(brazo)], huesos: cuerpo({ ...talla, brazo }), reparte: repartir(talla), alto: 1.75 };
+  }
   // brazo que busca señal con el router
   a(brazo([-.29, 1.13, 0], [-.55, 1.06, .05], [-.52, 1.36, .16], { t: .42, manga: crema, piel, rm: [.105, .09], rb: [.064, .05] }));
   a(P(orienta([-.52, 1.355, .165], [.0, .45, 1], [0, 1, -.45], mano('abierta', 1, 1.2)), piel, .012));

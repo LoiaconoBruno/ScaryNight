@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScaryNight</title>
+<meta name="description" content="Terror cómico gratis para jugar en el navegador con hasta tres amigos. Lleva la pizza a la Mansión Malasombra y haz reír a los monstruos.">
+<meta property="og:title" content="ScaryNight">
+<meta property="og:description" content="Haz reír a los monstruos o te quedas de perchero. Gratis, para 1 a 4 amigos.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1e1029">
+$GODOT_HEAD_INCLUDE
+<style>
+	html, body { margin: 0; height: 100%; background: #1e1029; color: #f7eefc; overflow: hidden; font: 600 20px/1.4 "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif; }
+	canvas { display: block; outline: none; }
+	#carga { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.6rem; padding: 1.5rem; text-align: center; background: radial-gradient(circle at 50% 38%, #4a2a66, #1e1029 62%); transition: opacity .6s; }
+	#carga.fuera { opacity: 0; pointer-events: none; }
+	h1 { margin: 0; font-size: clamp(2.6rem, 9vw, 4.6rem); line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+	#pizza { width: min(300px, 62vw); overflow: visible; }
+	.porcion { opacity: 0; transform: translateY(-34px) rotate(-6deg); transform-origin: 150px 150px; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
+	.porcion.lista { opacity: 1; transform: none; }
+	#humo { opacity: 0; transition: opacity .8s; }
+	.hecha #humo { opacity: .5; animation: sube 2.2s ease-in-out infinite; }
+	#frase { min-height: 1.4em; margin: 0; color: #d6c4e6; }
+	#frase b { color: #ffc145; font-variant-numeric: tabular-nums; }
+	#aviso { max-width: 30rem; margin: 0; }
+	button { font: inherit; font-weight: 800; color: #1e1029; background: #ffc145; border: 0; border-radius: 10px; padding: .7em 1.4em; cursor: pointer; }
+	button:hover { background: #ffd074; }
+	button:focus-visible { outline: 3px solid #f7eefc; outline-offset: 3px; }
+	[hidden] { display: none !important; }
+	@keyframes sube { 50% { transform: translateY(-9px); } }
+	@media (prefers-reduced-motion: reduce) { .porcion { transition: none; transform: none; } .hecha #humo { animation: none; } #carga { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="canvas">Este navegador no puede mostrar el juego.</canvas>
+<main id="carga">
+	<h1>ScaryNight</h1>
+	<svg id="pizza" viewBox="0 0 300 300" role="img" aria-label="Una pizza que se completa mientras carga el juego">
+		<rect x="2" y="2" width="296" height="296" rx="14" fill="#8a5a34"/>
+		<rect x="12" y="12" width="276" height="276" rx="8" fill="#d9a56c"/>
+		<circle cx="150" cy="150" r="124" fill="#b98450"/>
+		<g id="porciones"></g>
+		<g id="humo" fill="none" stroke="#f7eefc" stroke-width="7" stroke-linecap="round"><path d="M110 26q-14-18 0-34t0-34"/><path d="M150 16q-14-18 0-34t0-34"/><path d="M190 26q-14-18 0-34t0-34"/></g>
+	</svg>
+	<p id="frase" role="status">Llamando a la puerta…</p>
+	<p id="aviso" hidden></p>
+	<button id="boton" hidden></button>
+</main>
+<script src="$GODOT_URL"></script>
+<script>
+(() => {
+	const CONFIG = $GODOT_CONFIG, HILOS = $GODOT_THREADS_ENABLED;
+	const FRASES = ['Subiendo la escalera', 'Encendiendo las velas', 'Despertando a la familia', 'Removiendo la sopa de sapo', 'Afinando la orquesta', 'Escondiendo las llaves', 'Mirando debajo de la cama', 'Abriendo el telón'];
+	const $ = id => document.getElementById(id), carga = $('carga'), frase = $('frase'), aviso = $('aviso'), boton = $('boton'), porciones = [];
+	const dibuja = (clase, datos) => { const n = document.createElementNS('http://www.w3.org/2000/svg', clase); for (const k in datos) n.setAttribute(k, datos[k]); return n; };
+	const punto = (angulo, radio) => [150 + Math.cos(angulo) * radio, 150 + Math.sin(angulo) * radio].map(n => n.toFixed(1)).join(' ');
+	for (let i = 0; i < 8; i++) {
+		const a = i * Math.PI / 4 - Math.PI / 2 + .02, b = a + Math.PI / 4 - .04, medio = (a + b) / 2, g = dibuja('g', { class: 'porcion' });
+		g.append(dibuja('path', { d: `M150 150L${punto(a, 122)}A122 122 0 0 1 ${punto(b, 122)}Z`, fill: '#c97b2e' }), dibuja('path', { d: `M150 150L${punto(a, 106)}A106 106 0 0 1 ${punto(b, 106)}Z`, fill: '#ffc145' }));
+		for (const [giro, radio, tam] of [[-.2, 84, 11], [.18, 62, 10], [.02, 36, 7]]) { const [x, y] = punto(medio + giro * (i % 2 ? 1 : -1), radio).split(' '); g.append(dibuja('circle', { cx: x, cy: y, r: tam, fill: i % 3 === 1 && tam === 10 ? '#f6e27a' : '#e5402f' })); }
+		porciones.push(g); $('porciones').append(g);
+	}
+	const avanza = parte => { const n = Math.floor(parte * 8 + .001); porciones.forEach((p, i) => p.classList.toggle('lista', i < n)); };
+	const para = (texto, accion, hacer) => { frase.hidden = true; aviso.hidden = boton.hidden = false; aviso.textContent = texto; boton.textContent = accion; boton.onclick = hacer; boton.focus(); };
+	const empieza = () => {
+		frase.hidden = false; aviso.hidden = boton.hidden = true;
+		new Engine(CONFIG).startGame({ onProgress: (van, total) => {
+			if (!total) return; const parte = van / total; avanza(parte); frase.innerHTML = '';
+			if (parte < 1) { const b = document.createElement('b'); b.textContent = Math.floor(parte * 100) + ' %'; frase.append(FRASES[Math.min(7, Math.floor(parte * 8))] + '… ', b); } else { carga.classList.add('hecha'); frase.textContent = 'Está abierto. Pasa, pasa…'; }
+		} }).then(() => { avanza(1); carga.classList.add('fuera'); setTimeout(() => carga.remove(), 700); }, error => { console.error(error); para('La puerta se ha atascado. Comprueba la conexión y prueba otra vez.', 'Probar otra vez', () => location.reload()); });
+	};
+	// El alojamiento gratis se duerme si nadie llama en un cuarto de hora. Con la página abierta, que no se duerma.
+	if (location.protocol === 'https:') setInterval(() => fetch('salud', { cache: 'no-store' }).catch(() => {}), 240000);
+	// Si otra ventana tapa el juego, el navegador deja de pintarlo y la partida se pararía para todos.
+	// Con amigos dentro (window.SIGUE), un reloj aparte la mantiene en marcha hasta que vuelve a verse.
+	const pinta = window.requestAnimationFrame.bind(window); let cola = [], pedido = false, reloj = null;
+	const corre = ahora => { const toca = cola; cola = []; for (const f of toca) f(ahora); };
+	window.requestAnimationFrame = f => { cola.push(f); if (!pedido) { pedido = true; pinta(ahora => { pedido = false; corre(ahora); }); } return 1; };
+	document.addEventListener('visibilitychange', () => {
+		reloj?.terminate(); reloj = null;
+		if (!document.hidden || !window.SIGUE) return;
+		reloj = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' })));
+		reloj.onmessage = () => corre(performance.now());
+	});
+	const falta = Engine.getMissingFeatures({ threads: HILOS });
+	if (falta.length) { console.error(falta.join('\n')); para('Este navegador no puede con la mansión. Abre ScaryNight en Chrome, Edge o Firefox, con la última versión.', 'Intentarlo igualmente', empieza); }
+	else if (matchMedia('(hover: none) and (pointer: coarse)').matches) para('ScaryNight se juega con teclado y ratón. Ábrelo en un ordenador.', 'Entrar igualmente', empieza);
+	else empieza();
+})();
+</script>
+</body>
+</html>

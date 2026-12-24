@@ -1,5 +1,6 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, mezc, paso, G } from '../formas.mjs';
-export default () => {
+import { hueso, brazos, repartir, cuerpo as losHuesos } from '../articulado.mjs';
+export default ({ juego } = {}) => {
   const piel = '#f6c5a6', rosa = '#ff7fa6', rosao = '#e2567f', falda = '#9c3358', crema = '#fff1dc', pelo = '#d9c4f0', oro = '#f2b83f', A = [], a = (...p) => A.push(...p.flat());
   // pantuflas con pompón
   a(P(esp(cap([.095, .06, .0], [.09, .3, 0], .052, .06)), '#e8b48f', .016), P(esp(en(.105, .05, .05, encima(-.035, elip(.078, .058, .135)))), rosao, .014), P(esp(en(.105, .098, .115, esf(.034))), crema, .011));
@@ -32,6 +33,11 @@ export default () => {
   for (let i = 0; i < 26; i++) { const y = r() * 2 - 1, t = r() * 6.283, s = Math.sqrt(1 - y * y); mete([s * Math.sin(t) * .06, 1.37 + y * .05, .05 + s * Math.cos(t) * .06], .036); }
   a(P(nube(R), pelo, .013));
   a(P(cap([-.13, 1.36, .02], [.14, 1.42, .06], .008), oro, .009), P(en(.145, 1.423, .06, esf(.02)), rosao, .009));
+  if (juego) {
+    const brazo = { hombro: [.205, .845, .02], lu: .17, lf: .16, manga: rosa, piel, corta: .82, puño: rosao, r: [.076, .068, .058], tam: .98, rp: .038 }, talla = { cuello: .955, cintura: .5, ingle: .27, pierna: .095 };
+    a(hueso('cadera', P(en(.395, .4, .02, gira(0, 82, 0, su(.02, tronco2(), caja(.1, .1, .05, .04)))), '#7e2f8a', .0125), P(en(.395, .495, .02, gira(0, 82, 0, caja(.105, .012, .062, .008))), oro, .012, { r: .35 }), P(en(.38, .56, .02, gira(0, 82, 0, gira(90, 0, 0, esc3(1, 1, 1.1, toro(.07, .012))))), '#5d1f68', .011)));
+    return { nombre: 'pura', partes: [...A, ...brazos(brazo)], huesos: losHuesos({ ...talla, brazo }), reparte: repartir(talla), alto: 1.35 };
+  }
   // dedo acusador con una pelusa
   a(brazo([-.2, .85, .03], [-.39, .74, .1], [-.36, .93, .27], { t: .78, manga: rosa, piel, rm: [.075, .066], rb: [.042, .038], puño: rosao }));
   a(P(orienta([-.362, .935, .272], [-.02, 1, .12], [.35, 0, 1], mano('indice', 1, 1.05)), piel, .011));

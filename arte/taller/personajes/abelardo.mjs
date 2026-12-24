@@ -1,6 +1,8 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, tronco, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, casc, mezc, mez, paso, G } from '../formas.mjs';
-export default () => {
+import { hueso } from '../articulado.mjs';
+export default ({ juego } = {}) => {
   const piel = '#cbb8e0', oro = '#c79a45', orob = '#e8c676', osc = '#8a6428', frac = '#4a3a7d', blanco = '#f4efff', pelo = '#efeaf8', A = [], a = (...p) => A.push(...p.flat()), M = { r: .38, m: .12 };
+  const b = (h, ...p) => a(hueso(h, ...p));
   const Y = .98; // centro del cuadro
   const aro = (x, y, z) => { const e = Math.max(Math.abs(x) / .545, Math.abs(y - Y) / .70); return e; };
   // marco barroco: tres molduras
@@ -30,13 +32,13 @@ export default () => {
   c(P(su(.015, big(1), big(-1)), pelo, .01), P(tubo([B(-.035, .965, .004), B(.0, .957, .004), B(.05, .972, .004), B(.075, .99, .002)], [.006, .01, .009, .005]), '#5a2c66', .007));
   const r = azar(4), R = []; for (const s of [1, -1]) for (let i = 0; i < 26; i++) { const t = i / 25, c0 = [s * (.165 + r() * .045), .98 + t * .22 + r() * .02, .11 + (r() - .5) * .1 - t * .03]; const q = .036 + r() * .018; R.push({ f: en(...c0, esf(q)), c: c0, r: q }); }
   c(P(nube(R), pelo, .012), P(u(tubo([[0, 1.3, .1], [.01, 1.36, .12], [.05, 1.39, .14]], [.02, .013, .003]), tubo([[-.015, 1.3, .1], [-.03, 1.37, .1], [-.02, 1.41, .12]], [.02, .012, .003])), pelo, .008));
-  a(mueve(cab, { c: [0, .95, .12], g: [0, 0, 7] }));
+  b('cabeza', mueve(cab, { c: [0, .95, .12], g: [0, 0, 7] }));
   // acodado en el marco, con la mejilla en el puño
   a(brazo([.28, .62, .16], [.36, .4, .33], [.25, .72, .36], { t: .86, manga: frac, piel, rm: [.085, .066], rb: [.04, .038], puño: blanco }));
   a(P(orienta([.245, .74, .355], [-.35, 1, -.1], [-.5, -.1, -1], mano('puño', -1, 1.12)), piel, .011));
   // y la otra mano por fuera, con una copa
-  a(brazo([-.29, .6, .16], [-.42, .47, .3], [-.47, .66, .42], { t: .8, manga: frac, piel, rm: [.085, .064], rb: [.04, .038], puño: blanco }));
-  a(P(orienta([-.473, .675, .43], [-.1, 1, .25], [.4, .1, 1], mano('agarre', 1, 1.08)), piel, .011));
-  a(P(en(-.475, .8, .52, resta(.006, torno([[0, .0], [.03, .01], [.062, .06], [.06, .12], [.052, .15], [0, .15]]), en(0, .016, 0, torno([[0, .0], [.022, .005], [.053, .05], [.051, .11], [.045, .16], [0, .16]])))), '#dff5ff', .0062, { r: .06, a: .28 }), P(en(-.475, .8, .52, torno([[0, .018], [.028, .022], [.05, .06], [.049, .088], [0, .088]])), '#c0359a', .008, { r: .15, e: .25 }), P(u(cap([-.475, .72, .52], [-.475, .81, .52], .008), en(-.475, .712, .52, cil(.005, .045, .003))), '#dff5ff', .008, { r: .1 }));
-  return { partes: A, suelo: false, alto: 1.7 };
+  b('brazoD', brazo([-.29, .6, .16], [-.42, .47, .3], [-.47, .66, .42], { t: .8, manga: frac, piel, rm: [.085, .064], rb: [.04, .038], puño: blanco }));
+  b('brazoD', P(orienta([-.473, .675, .43], [-.1, 1, .25], [.4, .1, 1], mano('agarre', 1, 1.08)), piel, .011));
+  b('brazoD', P(en(-.475, .8, .52, resta(.006, torno([[0, .0], [.03, .01], [.062, .06], [.06, .12], [.052, .15], [0, .15]]), en(0, .016, 0, torno([[0, .0], [.022, .005], [.053, .05], [.051, .11], [.045, .16], [0, .16]])))), '#dff5ff', .0062, { r: .06, a: .28 }), P(en(-.475, .8, .52, torno([[0, .018], [.028, .022], [.05, .06], [.049, .088], [0, .088]])), '#c0359a', .008, { r: .15, e: .25 }), P(u(cap([-.475, .72, .52], [-.475, .81, .52], .008), en(-.475, .712, .52, cil(.005, .045, .003))), '#dff5ff', .008, { r: .1 }));
+  return { partes: A, suelo: false, alto: 1.7, ...(juego && { huesos: { marco: [null, [0, 0, 0]], cabeza: ['marco', [0, .95, .12]], brazoD: ['marco', [-.29, .6, .16]] }, reparte: () => [['marco', 1]] }) };
 };

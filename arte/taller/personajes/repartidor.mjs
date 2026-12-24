@@ -1,5 +1,6 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, placa, tubo, tira, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, mezc, paso, G } from '../formas.mjs';
-export default () => {
+import { hueso, brazos, repartir, cuerpo } from '../articulado.mjs';
+export default ({ juego } = {}) => {
   const piel = '#eba97c', rojo = '#e5402f', osc = '#a92730', crema = '#fff2da', pant = '#40365c', pelo = '#5a2d22', A = [], a = (...p) => A.push(...p.flat());
   // piernas largas y zapatillas grandes
   const pierna = s => tubo([[.1 * s, .8, 0], [.125 * s, .45, .025], [.135 * s, .13, 0]], [.1, .078, .07]);
@@ -32,8 +33,12 @@ export default () => {
   ], { c: [0, 1.6, 0], g: [-4, 14, 5] }));
   // la mochila enorme
   const cubo = en(0, 1.2, -.36, caja(.3, .32, .2, .035));
-  a(P(cubo, rojo, .026), P(zona(cubo, (x, y) => 1.415 - y, .005), osc, .02), P(zona(cubo, (x, y) => Math.abs(y - 1.05) - .024), crema, .014));
-  a(P(en(0, 1.42, -.36, caja(.307, .012, .207, .01)), crema, .02));
+  a(hueso('torso', P(cubo, rojo, .026), P(zona(cubo, (x, y) => 1.415 - y, .005), osc, .02), P(zona(cubo, (x, y) => Math.abs(y - 1.05) - .024), crema, .014)));
+  a(hueso('torso', P(en(0, 1.42, -.36, caja(.307, .012, .207, .01)), crema, .02)));
+  if (juego) {
+    const brazo = { hombro: [.175, 1.17, 0], lu: .22, lf: .2, manga: rojo, piel, corta: .62, puño: osc }, talla = { cuello: 1.285, cintura: .98, ingle: .8, rodilla: .45, pierna: .11 };
+    return { nombre: 'beto', partes: [...A, ...brazos(brazo)], huesos: cuerpo({ ...talla, brazo }), reparte: repartir(talla) };
+  }
   a(P(esp(tubo([[.13, 1.27, -.17], [.145, 1.27, .03], [.15, 1.12, .165], [.17, .95, .12], [.18, .9, -.15]], .02)), pant, .014));
   // brazo con la caja de pizza en alto
   a(brazo([-.185, 1.17, 0], [-.41, .99, .05], [-.4, 1.16, .2], { t: .45 }));

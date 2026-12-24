@@ -1,0 +1,63 @@
+# Preguntas para ti
+
+El juego ya se puede jugar entero. En cada duda elegí una opción para no parar, y casi todas se cambian rápido. Contesta solo las que quieras: lo que no contestes se queda como está.
+
+Para jugar en este Mac, ejecuta `node servidor/servidor.mjs` y abre <http://127.0.0.1:8140> en Chrome.
+
+## Para jugar con tus amigos
+
+**1. ¿Lo ponemos en internet?**
+Hace falta para que cada uno juegue desde su casa. Está todo preparado para Render, y recomiendo empezar gratis:
+
+| | Gratis | De pago |
+|---|---|---|
+| Cuesta | 0 $ | [7 $ al mes](https://render.com/pricing) |
+| La pega | Si nadie juega en 15 minutos se duerme, y tarda [cerca de un minuto](https://render.com/docs/free) en despertar | No se duerme |
+| Personas nuevas al mes | Unas 130, por el límite de descarga | Las mismas, y a partir de ahí unos céntimos por cada tanda |
+
+La cuenta la tienes que crear tú. Son unos cinco minutos, sin tarjeta, y los pasos están en [poner-en-internet.md](poner-en-internet.md). Yo pagaría solo si tus amigos piden otra partida.
+
+**2. ¿Subo todo esto a GitHub?**
+Es el primer paso, porque Render lo recoge de ahí. Tu clave para firmar está bloqueada: puedes desbloquearla tú, o decirme que lo suba sin firmar, como la primera vez.
+
+## Lo que solo puedes juzgar tú
+
+**3. ¿Qué tal suena, y va fluido?**
+La música, los efectos y las voces los fabriqué con código. He medido que estén afinados y a tiempo, pero no puedo oírlos. Tampoco pude medir bien la fluidez, porque tu Mac estaba ocupado haciendo vídeos. Es lo primero que me gustaría que probaras.
+
+**4. ¿Las voces se quedan inventadas?**
+Ahora los personajes hablan en un idioma de balbuceos y se lee el subtítulo. También las pueden grabar tú y tus amigos, y seguro que hace más gracia.
+
+**5. ¿Que digan «vosotros» o «ustedes»?**
+Ahora hablan como en España, que le pega a una familia de hace trescientos años. Si prefieres que hablen como tú, lo cambio.
+
+**6. ¿Más miedo o más risa?**
+Ahora mandan las risas y solo la Condesa va en serio.
+
+**7. ¿Dura lo justo?**
+Los robots de prueba, que casi no fallan, acaban la noche en unos 14 minutos. Con personas calculo unos 20. En el diseño puse 40. Si se hace corto, lo alargo.
+
+## Cómo quieres que funcione
+
+**8. ¿Elegir personaje?**
+Ahora se reparten por orden de llegada: Beto, Vane, Doña Pura y Ramírez. Si juegas en solitario, siempre eres Beto.
+
+**9. ¿Hablar dentro del juego o por Discord?**
+Todavía no se puede hablar dentro. Mientras tanto hace falta una llamada aparte. Ponerlo dentro es posible, pero lleva su trabajo.
+
+**10. ¿Hace falta afinar al cantar?**
+Con el micrófono solo se mide si gritas, susurras o haces de sapo a tiempo. No importa la nota. Así canta cualquiera.
+
+**11. ¿Está bien que se acabe si se va quien creó la partida?**
+Si se va otro, la partida sigue, y puede volver a entrar con un botón. Si quien la creó cambia de pestaña, también sigue. Solo se acaba si cierra el juego o se corta su conexión.
+
+## Detalles
+
+**12. ¿Puedo descargar una letra con más carácter?**
+Los textos usan la letra que trae Godot. Me gustan Caprasimo para los títulos y Figtree para el resto. Son gratuitas.
+
+**13. ¿Dejas que otros copien el proyecto?**
+El repositorio es público, pero no dice qué se puede hacer con él. Mientras no diga nada, los demás pueden mirarlo, pero no reutilizarlo.
+
+**14. ¿Te gusta «Mansión Malasombra»?**
+Ese nombre lo puse yo.

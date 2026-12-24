@@ -1,7 +1,9 @@
 import { P, u, su, resta, inter, encima, debajo, en, gira, esp, esc3, esf, elip, caja, cil, toro, cap, torno, tronco, placa, tubo, curva, poli, nube, azar, orienta, ojo, mano, brazo, mueve, sobre, zona, casc, mezc, mez, paso, G } from '../formas.mjs';
+import { hueso, busto, tronco as losHuesos, porLado } from '../articulado.mjs';
 import { sapo } from './sapo.mjs';
-export default () => {
+export default ({ juego } = {}) => {
   const piel = '#9ccb62', pielo = '#7fae4b', tun = '#6d3fae', tuno = '#4d2a86', cue = '#f6f0ff', som = '#3b2566', pelo = '#d8dfc4', verde = '#2fae7a', A = [], a = (...p) => A.push(...p.flat());
+  const b = (h, ...p) => a(hueso(h, ...p));
   // túnica de coro con pliegues
   const base = torno([[0, .015], [.4, .015], [.45, .05], [.4, .3], [.31, .62], [.235, .92], [.2, 1.12], [.185, 1.27], [.1, 1.38], [0, 1.4]]);
   const tunica = (x, y, z) => { const t = Math.atan2(x, z), k = paso(1.15, .1, y); return (base(x, y, z) - k * (.02 * Math.sin(t * 11) + .008 * Math.sin(t * 23 + 1))) * .88; };
@@ -36,10 +38,10 @@ export default () => {
   a(mueve(sapo({ simple: true }), { p: [.325, 1.86, .06], g: [0, 22, -16], e: .52 }));
   // mangas de campana
   const manga = (h, e, w) => su(.05, tubo([h, e, w], [.085, .1, .125]), en(w[0] * .97, w[1] - .13, w[2] * .8, elip(.07, .17, .1)));
-  a(P(manga([-.15, 1.26, 0], [-.4, 1.2, .08], [-.5, 1.44, .17]), tun, .017), P(manga([.15, 1.26, 0], [.4, 1.16, .1], [.58, 1.27, .26]), tun, .017));
-  a(P(u(cap([-.49, 1.42, .165], [-.525, 1.62, .23], .036, .032), cap([.555, 1.255, .24], [.7, 1.34, .36], .036, .032)), piel, .011));
-  a(P(orienta([-.527, 1.63, .235], [-.05, .9, .35], [.9, .1, .4], mano('puño', 1, 1.05)), piel, .01), P(orienta([.7, 1.345, .365], [.35, .75, .3], [-.6, .1, .8], mano('pinza', -1, 1.08)), piel, .01));
+  b(porLado, P(manga([-.15, 1.26, 0], [-.4, 1.2, .08], [-.5, 1.44, .17]), tun, .017), P(manga([.15, 1.26, 0], [.4, 1.16, .1], [.58, 1.27, .26]), tun, .017));
+  b(porLado, P(u(cap([-.49, 1.42, .165], [-.525, 1.62, .23], .036, .032), cap([.555, 1.255, .24], [.7, 1.34, .36], .036, .032)), piel, .011));
+  b(porLado, P(orienta([-.527, 1.63, .235], [-.05, .9, .35], [.9, .1, .4], mano('puño', 1, 1.05)), piel, .01), P(orienta([.7, 1.345, .365], [.35, .75, .3], [-.6, .1, .8], mano('pinza', -1, 1.08)), piel, .01));
   // cucharón como batuta
-  a(P(cap([-.575, 1.58, .21], [-.44, 2.08, .42], .015, .013), '#b9793f', .01), P(su(.02, en(-.418, 2.155, .452, gira(22, 0, -14, elip(.055, .08, .03)))), '#b9793f', .011));
-  return { partes: A, alto: 2.1, lim: [-2, -.1, -2, 2, 3.9, 2] };
+  b(porLado, P(cap([-.575, 1.58, .21], [-.44, 2.08, .42], .015, .013), '#b9793f', .01), P(su(.02, en(-.418, 2.155, .452, gira(22, 0, -14, elip(.055, .08, .03)))), '#b9793f', .011));
+  return { partes: A, alto: 2.1, lim: [-2, -.1, -2, 2, 3.9, 2], ...(juego && { nombre: 'remedios', huesos: losHuesos({ cuello: 1.42, cintura: .9 }, { brazoI: ['torso', [.15, 1.26, 0]], brazoD: ['torso', [-.15, 1.26, 0]] }), reparte: busto({ cuello: 1.42, cintura: .9 }) }) };
 };
