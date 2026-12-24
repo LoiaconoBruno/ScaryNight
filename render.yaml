@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Lo que Render necesita saber para poner ScaryNight en internet.
+# La rama «internet» la prepara servidor/publicar.mjs: lleva el servidor y el juego ya sacado.
+services:
+  - type: web
+    name: scarynight
+    runtime: node
+    plan: free
+    region: virginia # la más cercana a Sudamérica; después de crearlo no se puede cambiar
+    branch: internet
+    buildCommand: node --check servidor/servidor.mjs
+    startCommand: node servidor/servidor.mjs
+    healthCheckPath: /salud
+    autoDeployTrigger: commit
