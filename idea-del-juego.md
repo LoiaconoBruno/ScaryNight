@@ -55,9 +55,14 @@ Hay una sola pizza y alguien tiene que llevarla. Se puede pasar, lanzar y dejar 
 ### Los premios
 Al terminar cada sala, el cuadro reparte títulos: *Peor voz*, *Más golpes de piano en la cara*, *Abandonó la pizza*, *Bailó como un armario*.
 
+### Las linternas
+Cada personaje lleva la suya y se enciende con la F. Alumbra de verdad, los demás ven hacia dónde apunta, y se puede llevar a la vez que la pizza: entonces la caja va sobre la otra mano, como la bandeja de un camarero.
+
 ## 4. Los personajes
 
-Cada jugador ve sus propias manos y el cuerpo entero de sus amigos.
+Cada jugador ve sus propias manos y el cuerpo entero de sus amigos. Los dedos se cierran alrededor de lo que llevan.
+
+Los personajes se reparten por orden de llegada, y cada uno escribe su nombre al entrar. Sale encima de su cabeza, en la sala de espera y en los premios.
 
 - **Beto, repartidor de pizza:** solo quiere que le firmen el recibo.
 - **Vane, influencer cazafantasmas:** lo graba todo, incluso cuando huye.
@@ -120,6 +125,28 @@ El grupo monta un concurso de talentos donde se mezcla todo: uno canta, otro bai
 
 **Final:** nada funciona. Quien lleva la pizza se la ofrece por si acaso, y resulta que la había pedido ella. Está helada y tiene piña. Silencio… y la Condesa suelta la primera carcajada en 300 años. Firma el recibo y se abre la puerta. Entonces suena el teléfono: otro pedido, de la casa de enfrente. Es la de Doña Pura, que vive sola.
 
+### «Uno es el malo», un modo aparte
+Es opcional. La noche de siempre no cambia. Se elige en la entrada, antes de empezar, y hacen falta al menos dos jugadores.
+
+Uno de los amigos elige monstruo y persigue a los demás por el ala prohibida, que son cuatro salas en círculo, para que siempre haya por dónde huir.
+
+- **Las visitas** tienen 22 segundos para esconderse. Después juntan las porciones de la pizza, repartidas por el ala. Al recoger la última se abren dos salidas, una en cada punta, y hay que llegar a cualquiera de ellas antes de que la pizza se hiele.
+- **El monstruo** corre un poco más que ellas. A quien atrapa lo deja de perchero, con sombrero y todo.
+- **Al perchero** lo salva cualquier amigo con cinco tirones. Mientras espera, puede chistar para que lo encuentren. Si solo queda una visita, el gancho cede solo, dos veces como mucho.
+- **La linterna** en la cara deja al monstruo sin ver un momento. Después se pone gafas de sol durante diez segundos, y ya no funciona.
+- **Gana el monstruo** si no queda nadie libre o si se hiela la pizza. **Ganan las visitas** si alguna escapa.
+
+| Monstruo | Su poder |
+|---|---|
+| Trasto | **Apagón.** Deja la casa a oscuras, menos para él |
+| Remedios | **Sapo.** Convierte en sapo a quien tenga delante |
+| Don Evaristo | **Temazo.** Quien esté cerca y lo vea se pone a bailar |
+| Conde Colmillo | **Murciélago.** Vuela muy deprisa, pero sin manos |
+| Paquito | **Escondite.** Desaparece, menos las zapatillas |
+| La Condesa | **Gallo.** Un grito, y ve a todos a través de las paredes |
+
+Con 2 jugadores hay 5 porciones y 2:50 de tiempo. Con 3, 7 porciones y 3:30. Con 4, 8 porciones y 4 minutos. Son números de partida: el equilibrio solo se puede ajustar jugando con personas.
+
 ## 6. Reglas del humor
 
 1. **Primero el susto, luego el chiste.** Luz que parpadea, silencio, una sombra enorme… y es el pato.
@@ -132,15 +159,16 @@ El grupo monta un concurso de talentos donde se mezcla todo: uno canta, otro bai
 ## 7. Aspecto, sonido y controles
 
 - **Aspecto:** figuras como de plastilina, formas exageradas, morados y verdes, mucha sombra. También es lo que mejor funciona en el navegador y en este Mac.
+- **La casa:** cada sala tiene su papel pintado, su techo, sus muebles y su luz de velas, que tiembla. Hay unos 130 modelos, y ninguno tapa el paso ni los retos.
 - **Tres reglas para los personajes:** se reconocen solo por la silueta; los vivos llevan colores cálidos y la casa, fríos; cada uno tiene una sola cosa exagerada.
 - **Sonido:** música de terror que se rompe en el momento del chiste. Todo original o con licencia libre.
 - **Hablar entre amigos:** de momento, con una llamada aparte, por ejemplo de Discord. La voz dentro del juego está por decidir.
-- **Controles:** moverse con WASD, mirar con el ratón, saltar con espacio, agacharse con C, agarrar, pasar y buscar con E, lanzar la pizza con el clic, cantar y bailar con las flechas. Ctrl no se usa, porque en Windows Ctrl + W cierra la pestaña.
-- **Duración:** retos de uno a dos minutos. Los robots de prueba, que casi no fallan, acaban la noche en unos 14 minutos. Con personas calculo unos 20.
+- **Controles:** moverse con WASD, mirar con el ratón, saltar con espacio, agacharse con C, agarrar, pasar y buscar con E, lanzar la pizza con el clic, encender la linterna con F, cantar y bailar con las flechas. Ctrl no se usa, porque en Windows Ctrl + W cierra la pestaña.
+- **Duración:** retos de uno a dos minutos. Los robots de prueba, que casi no fallan, acaban la noche en unos 16 minutos. Con personas calculo entre 20 y 25.
 
 ## 8. Paso a paso
 
-**Cómo va, a 24 de diciembre de 2026:** el juego está programado entero, de la puerta de entrada al final. Falta publicarlo en internet, que ya está preparado, y probarlo con amigos (pasos 10 y 11). Para eso haces falta tú: los pasos están en [poner-en-internet.md](poner-en-internet.md), y lo que tienes que decidir, en [preguntas.md](preguntas.md).
+**Cómo va, a 27 de diciembre de 2026:** el juego está programado entero, con la casa decorada, las linternas, los nombres de los jugadores y el modo «Uno es el malo». Falta publicarlo en internet, que ya está preparado, y probarlo con amigos (pasos 10 y 11). Para eso haces falta tú: los pasos están en [poner-en-internet.md](poner-en-internet.md), y lo que tienes que decidir, en [preguntas.md](preguntas.md).
 
 Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKDohxbjtRVfzYsJsdm) antes de seguir.
 
@@ -172,6 +200,15 @@ Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKD
 | 15. Final (hecho) | La Condesa y el concurso | La historia se cierra |
 | 16. Terminar (hecho) | Menú, volumen, ajustes que se recuerdan y página de carga | Otro grupo lo abre con el enlace y lo juega sin ayuda |
 
+### Parte C: lo que pediste después
+
+| Paso | Qué se construye | Está listo cuando |
+|---|---|---|
+| 17. Decorar la casa (hecho) | Papel, techos, muebles y velas en las siete salas, la calle y el menú | Cada sala se reconoce de un vistazo |
+| 18. Linternas (hecho) | Una por personaje, que alumbra y se ve en los demás | Se puede jugar solo con su luz |
+| 19. Uno es el malo (hecho, falta equilibrarlo) | El modo opcional en el que un amigo persigue a los demás | Ganan unas veces unos y otras veces otros |
+| 20. Donaciones (hecho, falta tu enlace) | El botón «Invítanos una pizza», explicado en [donaciones.md](donaciones.md) | Se abre tu página al pulsarlo |
+
 ### Quién hace qué
 
 - **Claude:** programación, conexión, salas, retos, modelos sencillos, textos y pruebas técnicas con varias ventanas.
@@ -185,7 +222,7 @@ Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKD
 | Alguien se desconecta o cambia de pestaña | La partida sigue y el reto se ajusta. Quien se desconectó vuelve con un botón. Solo se acaba si se va quien la creó |
 | El baile va desfasado por la conexión | El ritmo se mide en el ordenador de cada uno y solo se envía el resultado |
 | El micrófono falla, no tiene permiso, da vergüenza o recoge a los demás | Todo el reto se puede jugar con teclas, y se recomiendan auriculares |
-| El juego tarda en cargar | La primera vez se descargan unos 34 MB, con una pizza que se va completando. Después queda guardado en el navegador |
+| El juego tarda en cargar | La primera vez se descargan unos 30 MB, con una pizza que se va completando. Después queda guardado en el navegador |
 | Safari da problemas con los juegos web de Godot | Se recomienda Chrome, Edge o Firefox. Hasta ahora solo se ha probado en Chrome |
 | Un ordenador modesto va a tirones | El juego lo nota y baja los gráficos solo. También se puede elegir en Ajustes |
 | La Macarena tiene derechos de autor | Canción propia, *La Macabrena* |
@@ -200,8 +237,14 @@ Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKD
 
 **Encargado por ti la noche del 23 al 24 de diciembre de 2026:** programar el juego entero y dejar la lista de dudas en [preguntas.md](preguntas.md).
 
+**Pedido por ti el 24 de diciembre de 2026:** decorar la casa al máximo antes de que la pruebes, que los personajes lleven linterna, que uno pueda hacer de malo y perseguir a los demás con los distintos personajes, y una forma de recibir donaciones.
+
+**Pedido por ti el 27 de diciembre de 2026:** que cada jugador elija su nombre, y que las linternas y los demás objetos se agarren bien.
+
 **Mías, y puedes cambiarlas:**
-- Todos colaboran. No compiten, salvo por los premios.
+- En la noche de siempre todos colaboran. No compiten, salvo por los premios.
+- Las reglas de «Uno es el malo»: las porciones, los percheros, los poderes y los tiempos.
+- Nada de anuncios ni de cobrar por jugar. Solo donaciones, y sin insistir.
 - Todo en español y apto para todos los públicos.
 - El nombre de la mansión.
 - El estilo de plastilina y las tres reglas de los personajes.

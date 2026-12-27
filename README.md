@@ -20,7 +20,7 @@ Después se abre la mansión:
 node servidor/servidor.mjs
 ```
 
-Y se entra en <http://127.0.0.1:8140>. Con «Crear partida» sale un código y un enlace. Para hacer de varios amigos a la vez, abre ese enlace en otra ventana. Va mejor en Chrome.
+Y se entra en <http://127.0.0.1:8140>. Escribe tu nombre en «Te llamas». Con «Crear partida» sale un código y un enlace. Para hacer de varios amigos a la vez, abre ese enlace en otra ventana. Va mejor en Chrome.
 
 | Tecla | Para qué |
 |---|---|
@@ -29,6 +29,7 @@ Y se entra en <http://127.0.0.1:8140>. Con «Crear partida» sale un código y u
 | E | Agarrar, pasar, buscar, acusar |
 | Clic | Lanzar la pizza |
 | Flechas | Cantar y bailar |
+| F | Encender la linterna |
 | M | Cantar con el micrófono, en la cocina |
 | P | Pausa y ajustes |
 
@@ -75,6 +76,12 @@ Cada monstruo guarda una puerta y solo la abre si se ríe. Hay una sala por hora
 
 También hay un pato. Nadie sabe por qué.
 
+## Uno es el malo
+
+Es un modo opcional, para 2 a 4 jugadores. En la entrada, quien creó la partida pulsa **M** para cambiar de juego y **N** para decidir quién hace de malo.
+
+Uno elige entre seis monstruos, cada uno con su poder, y persigue a los demás por el ala prohibida. Las visitas juntan las porciones de la pizza y escapan. A quien atrapan se queda de perchero hasta que un amigo lo descuelga.
+
 ## Qué hay en cada carpeta
 
 | Dónde | Qué es |
@@ -91,6 +98,9 @@ También hay un pato. Nadie sabe por qué.
 | [juego/pruebas](juego/pruebas) | Los robots que juegan solos para encontrar fallos |
 | [servidor](servidor) | El programa que entrega el juego y conecta a los jugadores |
 | [poner-en-internet.md](poner-en-internet.md) | Los pasos para publicarlo en Render |
+| [donaciones.md](donaciones.md) | Cómo poner el botón de donaciones, y otras ideas para ganar algo |
+| [herramientas.md](herramientas.md) | Qué herramientas de fuera usamos y cuáles no |
+| [proyecto-en-claude.md](proyecto-en-claude.md) | Lo que Claude tiene que saber para trabajar en ScaryNight |
 | [preguntas.md](preguntas.md) | Lo que queda por decidir |
 
 ## Ver el diario en tu ordenador
@@ -123,6 +133,12 @@ Una partida entera jugada por dos robots, a seis veces la velocidad normal:
 
 ```bash
 node juego/pruebas/probar.mjs --gente 2 --limite 900 --espera 200
+```
+
+Y una de «Uno es el malo», con el conde persiguiendo a tres:
+
+```bash
+node juego/pruebas/probar.mjs --gente 4 --caza 1 --malo 2 --monstruo colmillo
 ```
 
 Con `--retraso 150 --vaiven 60`, los mensajes tardan lo que tardarían por internet.

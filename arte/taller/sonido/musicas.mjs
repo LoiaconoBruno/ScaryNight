@@ -57,6 +57,26 @@ export const pasillo = () => {
   return p.fin({ rms: .12 });
 };
 
+// Uno es el malo: de puntillas por el ala prohibida, y a correr cuando te ven.
+export const caza = () => {
+  siembra(25); const p = new Pieza(172, 96);
+  const A = 'D4:.5 -:.5 D4:.5 F4:.5 | E4:.5 -:.5 C#4:1 | D4:.5 -:.5 D4:.5 A4:.5 | G#4:1 -:1 | G4:.5 -:.5 G4:.5 A#4:.5 | A4:.5 -:.5 F4:1 | E4:.5 F4:.5 E4:.5 D4:.5 | C#4:1 -:1', RA = 'Dm A7 Dm E7 Gm Dm E7 A7';
+  const B = 'D5:.5 E5:.5 F5:.5 D5:.5 | A5:.5 F5:.5 A5:1 | G#5:.5 A5:.5 G#5:.5 F5:.5 | E5:.5 C#5:.5 E5:1 | D5:.5 E5:.5 F5:.5 G5:.5 | A5:.5 A#5:.5 A5:.5 F5:.5 | G5:.5 E5:.5 C#5:.5 E5:.5 | D5:1 -:1', RB = 'Dm Dm E7 A7 Dm A# A7 Dm';
+  const C = 'F5:1.5 E5:.5 | D5:1 A4:1 | A#4:1.5 A4:.5 | G4:2 | G5:1.5 F5:.5 | E5:1 C#5:1 | F5:.5 E5:.5 D5:.5 C#5:.5 | D5:1 A4:1', RC = 'Dm Dm Gm Gm A7 A7 A7 Dm';
+  const r = rueda([RA, RA, RB, RC, RB, RA].join(' '), 2), corre = t => t >= 32 && t < 80;
+  p.toca(pizz, r.filter(a => !corre(a.t)).flatMap(a => [0, .5, 1, 1.5].map(b => acomp([grave((a.raiz + [0, 7, 0, 11][b * 2]) % 12, 41)], a.t + b, .3, b % 1 ? .6 : 1))), { vol: .4, eco: .15 });
+  p.toca(tuba, r.filter(a => corre(a.t)).flatMap(a => [acomp([grave(a.raiz, 40)], a.t, .5), acomp([grave((a.raiz + 7) % 12, 40)], a.t + 1, .5)]), { vol: .34, eco: .08 });
+  p.toca(pizz, r.filter(a => corre(a.t)).flatMap(a => [.5, 1.5].map(b => acomp(voces(a, 64), a.t + b, .25))), { vol: .26 });
+  p.toca(clarinete, A, { vol: .24, liga: .5 }).toca(fagot, A, { vol: .24, desde: 16, sube: -12, liga: .55 }).toca(celesta, A, { vol: .16, desde: 16, sube: 24, eco: .4 });
+  p.toca(xilo, B, { vol: .34, desde: 32, sube: 12 }).toca(clarinete, B, { vol: .17, desde: 32, liga: .5 }).toca(trompeta, C, { vol: .17, desde: 48, liga: .75 }).toca(arco, C, { vol: .08, desde: 48, sube: -12 });
+  p.toca(cuerdas, rueda(RC, 2).map(a => acomp(voces(a, 57), a.t, 2)), { vol: .09, desde: 48, eco: .3 });
+  p.toca(xilo, B, { vol: .32, desde: 64, sube: 12 }).toca(trompeta, B, { vol: .13, desde: 64, liga: .5 }).toca(sordina, A, { vol: .16, desde: 80, liga: .6 }).toca(marimba, A, { vol: .22, desde: 80, sube: 12 });
+  p.golpes(escobilla, lista(48, i => [32.5 + i, i % 2 ? 1 : .7]), { vol: .16 }).golpes(caja, lista(24, i => [33 + i * 2, .55]), { vol: .15 }).golpes(bombo, lista(24, i => 32 + i * 2), { vol: .22 });
+  p.golpes(() => madera(980), [...lista(32, i => i), ...lista(16, i => 80 + i)], { vol: .1 }).golpes(() => madera(1250), [15, 15.25, 15.5, 31, 31.25, 31.5, 95, 95.25, 95.5], { vol: .26 });
+  p.golpes(() => plato(1.4), [32, 48, 64], { vol: .1, eco: .3 }).golpes(() => timbal(hz(38)), [0, 16, 30, 31, 46, 47, 78, 79], { vol: .28 }).golpes(cencerro, [62, 62.5, 63], { vol: .16 });
+  return p.fin({ rms: .115 });
+};
+
 // Una jiga de bruja para fagot, burbujas y sapos. Va en tresillos.
 export const croac = (f = 104, seg = .34) => { let a = 0; return acaba(garganta([{ s: 'kro', t: .06, d: seg * .42, f, hasta: f * 1.25 }, { s: 'ak', t: .06 + seg * .46, d: seg * .5, f: f * 1.2, hasta: f * .8 }], { talla: .92, ronca: .5, aire: .1 }).map((x, i) => { a = (a + 38 / 22050) % 1; return x * (a < .5 ? 1 : .22); }), { pico: .8 }); };
 export const cocina = () => {
@@ -204,4 +224,4 @@ export const final = () => {
   p.golpes(pandereta, lista(64, i => Math.floor(i / 2) * 3 + 1 + i % 2), { vol: .16 }).golpes(bombo, lista(32, i => i * 3), { vol: .32 }).golpes(palmas, lista(16, i => 48 + i * 3 + 1).concat(lista(16, i => 48 + i * 3 + 2)), { vol: .16 }).golpes(() => plato(2), [0, 24, 48, 72], { vol: .13, eco: .3 }).golpes(() => timbal(hz(45)), [21, 22, 23, 45, 46, 47, 69, 70, 71, 93, 94, 95], { vol: .28 });
   return p.fin({ rms: .13 });
 };
-export const EN_BUCLE = ['tema', 'vestibulo', 'pasillo', 'cocina', 'salon', 'biblioteca', 'nana', 'teatro_previa', 'silencio', 'final'];
+export const EN_BUCLE = ['tema', 'vestibulo', 'pasillo', 'cocina', 'salon', 'biblioteca', 'nana', 'teatro_previa', 'silencio', 'final', 'caza'];

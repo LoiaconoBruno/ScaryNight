@@ -5,6 +5,7 @@ signal cambiado(clave: String)
 
 const ARCHIVO := "user://ajustes.cfg"
 const INICIALES := {
+	"nombre": "",
 	"musica": 0.7,
 	"efectos": 0.9,
 	"voces": 0.9,

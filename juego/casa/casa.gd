@@ -20,14 +20,50 @@ static func color(tono: Color, rugoso := 0.85, brilla := 0.0) -> StandardMateria
 	return material
 
 
-static func papel(fondo: Color, dibujo: Color, madera: Color, zocalo := 1.0, grande := 0.62) -> ShaderMaterial:
+## Madera, piedra (veta 0) u oro viejo (metal 1). Responde a las velas de la sala.
+static func madera(tono: Color, veta := 1.0, aspero := 0.6, metal := 0.0) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://juego/casa/madera.gdshader")
+	material.set_shader_parameter("tono", tono)
+	material.set_shader_parameter("veta", veta)
+	material.set_shader_parameter("aspero", aspero)
+	material.set_shader_parameter("metal", metal)
+	return material
+
+
+## Terciopelo para cortinas, telones y doseles.
+static func tela(tono: Color, borde := Color("d9a75a"), greca := 0.07, dibujo := 0.35) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://juego/casa/tela.gdshader")
+	material.set_shader_parameter("tono", tono)
+	material.set_shader_parameter("borde", borde)
+	material.set_shader_parameter("greca", greca)
+	material.set_shader_parameter("dibujo", dibujo)
+	return material
+
+
+## estilo: 0 damasco, 1 rayas, 2 azulejos, 3 lunas y estrellas, 4 plumas.
+static func papel(fondo: Color, dibujo: Color, zocalo_de: Color, zocalo := 1.0, grande := 0.62, estilo := 0, oro := Color("9e7340")) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://juego/casa/papel.gdshader")
 	material.set_shader_parameter("fondo", fondo)
 	material.set_shader_parameter("dibujo", dibujo)
-	material.set_shader_parameter("madera", madera)
+	material.set_shader_parameter("madera", zocalo_de)
+	material.set_shader_parameter("oro", oro)
 	material.set_shader_parameter("zocalo", zocalo)
 	material.set_shader_parameter("grande", grande)
+	material.set_shader_parameter("estilo", estilo)
+	return material
+
+
+## tipo: 0 casetones, 1 cielo estrellado, 2 escayola, 3 tablones.
+static func techo(tipo: int, fondo: Color, dibujo: Color, celda := Vector2(1.6, 1.6)) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://juego/casa/techo.gdshader")
+	material.set_shader_parameter("tipo", tipo)
+	material.set_shader_parameter("fondo", fondo)
+	material.set_shader_parameter("dibujo", dibujo)
+	material.set_shader_parameter("celda", celda)
 	return material
 
 
@@ -67,39 +103,63 @@ static func choque(padre: Node3D, centro: Vector3, tam: Vector3, giro := 0.0) ->
 
 
 ## Cuatro paredes con zócalo y cornisa, suelo y techo.
-static func sala(padre: Node3D, medidas: Vector3, pared: Material, piso: Material, techo: Material, moldura: Material, entrada := true, salida := true) -> void:
+static func sala(padre: Node3D, medidas: Vector3, pared: Material, piso: Material, techo_de: Material, moldura: Material, entrada := true, salida := true) -> void:
 	var ancho := medidas.x
 	var alto := medidas.y
 	var largo := medidas.z
+	var adornos := Decorado.de(padre)
+	adornos.pintar([pared, piso, techo_de, moldura])
 	caja(padre, Vector3(0, -0.1, -largo * 0.5), Vector3(ancho + ENTRE, 0.2, largo + ENTRE), piso)
-	caja(padre, Vector3(0, alto + 0.1, -largo * 0.5), Vector3(ancho + ENTRE, 0.2, largo + ENTRE), techo)
+	caja(padre, Vector3(0, alto + 0.1, -largo * 0.5), Vector3(ancho + ENTRE, 0.2, largo + ENTRE), techo_de)
 	for lado: float in [-1.0, 1.0]:
 		caja(padre, Vector3(lado * (ancho + PARED) * 0.5, alto * 0.5, -largo * 0.5), Vector3(PARED, alto, largo + ENTRE), pared)
-		_molduras(padre, Vector3(lado * ancho * 0.5, 0, -largo * 0.5), Vector3(0.05, 0, largo), alto, moldura)
-	_frente(padre, PARED * 0.5, 0.0, ancho, alto, pared, moldura, entrada)
-	_frente(padre, -largo - PARED * 0.5, -largo, ancho, alto, pared, moldura, salida)
+		_molduras(adornos, Vector3(lado * ancho * 0.5, 0, 0), Vector3(lado * ancho * 0.5, 0, -largo), Vector3(-lado, 0, 0), alto, pared, moldura)
+	_frente(padre, adornos, PARED * 0.5, 0.0, ancho, alto, pared, moldura, entrada, -1.0)
+	_frente(padre, adornos, -largo - PARED * 0.5, -largo, ancho, alto, pared, moldura, salida, 1.0)
 
 
-static func _frente(padre: Node3D, z: float, cara: float, ancho: float, alto: float, pared: Material, moldura: Material, hueco: bool) -> void:
+static func _frente(padre: Node3D, adornos: Decorado, z: float, cara: float, ancho: float, alto: float, pared: Material, moldura: Material, hueco: bool, mira: float) -> void:
+	var fuera := Vector3(0, 0, mira)
 	if not hueco:
 		caja(padre, Vector3(0, alto * 0.5, z), Vector3(ancho, alto, PARED), pared)
-		_molduras(padre, Vector3(0, 0, cara), Vector3(ancho, 0, 0.05), alto, moldura)
+		_molduras(adornos, Vector3(-ancho * 0.5, 0, cara), Vector3(ancho * 0.5, 0, cara), fuera, alto, pared, moldura)
 		return
 	var lateral := (ancho - PUERTA.x) * 0.5
 	for lado: float in [-1.0, 1.0]:
 		var x := lado * (PUERTA.x + lateral) * 0.5
 		caja(padre, Vector3(x, alto * 0.5, z), Vector3(lateral, alto, PARED), pared)
-		_molduras(padre, Vector3(x, 0, cara), Vector3(lateral, 0, 0.05), alto, moldura)
+		_molduras(adornos, Vector3(lado * PUERTA.x * 0.5, 0, cara), Vector3(lado * ancho * 0.5, 0, cara), fuera, alto, pared, moldura, false)
 	caja(padre, Vector3(0, (alto + PUERTA.y) * 0.5, z), Vector3(PUERTA.x, alto - PUERTA.y, PARED), pared)
-	caja(padre, Vector3(0, alto - 0.08, cara), Vector3(PUERTA.x, 0.16, 0.12), moldura, false)
+	adornos.obra.perfil(Obra.CORNISA, Vector3(-ancho * 0.5, alto, cara), Vector3(ancho * 0.5, alto, cara), fuera, moldura)
 
 
-static func _molduras(padre: Node3D, base: Vector3, tam: Vector3, alto: float, moldura: Material) -> void:
-	var gordo := func(g: float, h: float) -> Vector3:
-		return Vector3(tam.x if tam.x > 0.1 else g, h, tam.z if tam.z > 0.1 else g)
-	caja(padre, base + Vector3(0, 0.07, 0), gordo.call(0.06, 0.14), moldura, false)
-	caja(padre, base + Vector3(0, 1.02, 0), gordo.call(0.09, 0.07), moldura, false)
-	caja(padre, base + Vector3(0, alto - 0.08, 0), gordo.call(0.16, 0.16), moldura, false)
+static func _molduras(adornos: Decorado, desde: Vector3, hasta: Vector3, fuera: Vector3, alto: float, pared: Material, moldura: Material, cornisa := true) -> void:
+	var zocalo := 1.0
+	if pared is ShaderMaterial and pared.get_shader_parameter("zocalo") != null:
+		zocalo = pared.get_shader_parameter("zocalo")
+	adornos.obra.perfil(Obra.RODAPIE, desde, hasta, fuera, moldura)
+	if zocalo > 0.2:
+		adornos.obra.perfil(Obra.LISTON, desde + Vector3.UP * zocalo, hasta + Vector3.UP * zocalo, fuera, moldura)
+	if pared is ShaderMaterial and pared.get_shader_parameter("estilo") == 2:
+		adornos.obra.perfil(Obra.LISTON, desde + Vector3.UP * 2.05, hasta + Vector3.UP * 2.05, fuera, moldura)
+	if cornisa:
+		adornos.obra.perfil(Obra.CORNISA, desde + Vector3.UP * alto, hasta + Vector3.UP * alto, fuera, moldura)
+
+
+## Vigas cruzadas que dibujan los casetones del techo.
+static func vigas(padre: Node3D, medidas: Vector3, celda: Vector2, material: Material, gordo := Vector2(0.2, 0.2)) -> void:
+	var adornos := Decorado.de(padre)
+	adornos.pintar([material])
+	var y := medidas.y - gordo.y * 0.5
+	if celda.x > 0.0:
+		for i in range(-floori(medidas.x * 0.5 / celda.x + 0.5), floori(medidas.x * 0.5 / celda.x + 0.5) + 1):
+			var x := (i + 0.5) * celda.x
+			if absf(x) < medidas.x * 0.5 - 0.1:
+				adornos.obra.caja(Vector3(x, y + 0.02, -medidas.z * 0.5), Vector3(gordo.x * 0.8, gordo.y - 0.04, medidas.z), material, Basis.IDENTITY, 0.03)
+	for i in ceili(medidas.z / celda.y) + 1:
+		var z := -(i + 0.5) * celda.y
+		if z > -medidas.z + 0.1:
+			adornos.obra.caja(Vector3(0, y, z), Vector3(medidas.x, gordo.y, gordo.x), material, Basis.IDENTITY, 0.03)
 
 
 ## Coloca un mueble. Con choque, nadie puede atravesarlo.
@@ -111,10 +171,17 @@ static func mueble(padre: Node3D, nombre: String, donde: Vector3, giro := 0.0, t
 	figura.scale = Vector3.ONE * tam
 	nodo.add_child(figura)
 	padre.add_child(nodo)
-	if choca:
-		var medida := Modelo.medida(figura)
-		if medida.size != Vector3.ZERO:
-			choque(nodo, medida.get_center() * tam, medida.size * tam)
+	var medida := Modelo.medida(figura)
+	if choca and medida.size != Vector3.ZERO:
+		choque(nodo, medida.get_center() * tam, medida.size * tam)
+	var adornos := Decorado.de(padre)
+	if adornos and nodo.is_inside_tree():
+		if nombre in Decorado.CON_LLAMA:
+			Modelo.vestir(figura, adornos.pintura_llamas)
+			adornos.encender(nombre, adornos.global_transform.affine_inverse() * figura.global_transform)
+		if choca and padre == adornos.get_parent() and donde.y < 0.05:
+			var centro := donde + Basis(Vector3.UP, nodo.rotation.y) * (medida.get_center() * tam)
+			adornos.sombra(Vector3(centro.x, 0, centro.z), medida.size.x * tam * 1.5 + 0.1, medida.size.z * tam * 1.5 + 0.1, nodo.rotation.y)
 	return nodo
 
 
@@ -151,6 +218,7 @@ static func llama(padre: Node3D, donde: Vector3, tono: Color, fuerza: float, alc
 	var lampara := luz(padre, donde, tono, fuerza, alcance, sombra)
 	lampara.set_script(preload("res://juego/casa/llama.gd"))
 	lampara.fuerza = fuerza
+	lampara.set_process(true) # ya estaba en la sala: sin esto no temblaría nunca
 	return lampara
 
 

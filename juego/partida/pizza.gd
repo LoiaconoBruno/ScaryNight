@@ -18,12 +18,20 @@ var _velocidad := Vector3.ZERO
 var _lanzo := 0
 var _volando := 0.0
 var _figura: Node3D
+var _velas_de: ShaderMaterial
 
 
 func _ready() -> void:
 	_figura = Modelo.traer("pizza_cerrada")
 	add_child(_figura)
 	add_to_group("usables")
+	process_priority = 10 # después de que cada cual mueva los brazos
+
+
+func alumbrar(con: ShaderMaterial) -> void:
+	if con and con != _velas_de:
+		_velas_de = con
+		Modelo.vestir(_figura, con)
 
 
 func que_hace(_quien: Jugador) -> String:
@@ -130,15 +138,14 @@ func _physics_process(delta: float) -> void:
 	grados = lerpf(grados, 3.0, delta * (0.0011 if lleva else 0.0035))
 	if _vuela:
 		_avanzar(delta)
+
+
+func _process(_delta: float) -> void:
+	if not visible or not en_juego or _vuela:
 		return
 	var dueno := partida.jugador(lleva) if lleva else null
 	if dueno:
-		if en_cabeza:
-			global_transform = dueno.figura.coronilla().scaled_local(Vector3.ONE * 0.8)
-		else:
-			var lejos := 0.5 if dueno.puesto != 3 else 0.62
-			global_position = dueno.global_position + Basis(Vector3.UP, dueno.giro) * Vector3(0, dueno.figura.alto * (0.36 if dueno.agachado else 0.58), -lejos)
-			global_basis = Basis(Vector3.UP, dueno.giro)
+		global_transform = dueno.figura.coronilla().scaled_local(Vector3.ONE * 0.8) if en_cabeza else dueno.figura.sitio_pizza()
 	_figura.visible = not dueno or not dueno.es_mio or dueno.figura.visible
 
 

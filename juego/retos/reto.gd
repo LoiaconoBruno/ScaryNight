@@ -17,6 +17,10 @@ var quien := "abelardo"
 ## Color y fuerza de la luz general, color del fondo y espesor de la niebla.
 var ambiente: Array = [Color("6b4a8c"), 0.5, Color("1e1029"), 0.02]
 var musica_previa := "tema"
+## La sala pinta ella misma lo de la pizza, en la esquina.
+var lleva_reloj := false
+## Los títulos salen abajo, uno al lado del otro, para no tapar la foto del final.
+var premios_abajo := false
 ## Cuánto cunde cada ronda. Con 0,4 hacen falta diez rondas perfectas.
 var factor := 0.4
 
@@ -26,6 +30,8 @@ var monstruo: Muneco
 var cuadro: Muneco
 var puerta: Puerta
 var entrada: Puerta
+## Las velas, las ventanas y todo lo que adorna la sala.
+var adornos: Decorado
 
 var _huecos: Array[Vector3] = []
 var _ronda := 0
@@ -61,10 +67,22 @@ func que_hacer_con(_otro: Jugador) -> String: return ""
 func hacer_con(_otro: Jugador) -> void: pass
 
 
+## La pintura que sabe qué velas arden en ese sitio.
+func pintura_en(_donde: Vector3) -> ShaderMaterial:
+	return adornos.pintura
+
+
 # ---------- Lo común ----------
 
 func construir(con_entrada: bool) -> void:
+	adornos = Decorado.new()
+	adornos.name = "Decorado"
+	adornos.medidas = medidas
+	set_meta("decorado", adornos)
+	add_child(adornos)
+	Modelo.pintura = adornos.pintura
 	amueblar()
+	adornos.cerrar()
 	puerta = Puerta.new()
 	puerta.position.z = -medidas.z - Casa.PARED
 	add_child(puerta)

@@ -9,6 +9,7 @@ var _columna: VBoxContainer
 var _portada: Portada
 var _en_pausa := false
 var _codigo: LineEdit
+var _mi_nombre: LineEdit
 
 
 func _ready() -> void:
@@ -30,6 +31,9 @@ func esconder() -> void:
 
 
 func _limpiar() -> void:
+	if _mi_nombre: # se pulse lo que se pulse, el nombre escrito se queda guardado
+		Ajustes.poner("nombre", Jugador.nombre_limpio(_mi_nombre.text))
+		_mi_nombre = null
 	for nodo in _raiz.get_children():
 		nodo.queue_free()
 	_columna = null
@@ -48,6 +52,7 @@ func inicio(aviso: String) -> void:
 	_rotulo()
 	if aviso != "":
 		_aviso(aviso, Estilo.ROJO)
+	_casilla_nombre()
 	var perdida := Red.perdida
 	var volver: Button
 	if perdida != "":
@@ -60,9 +65,18 @@ func inicio(aviso: String) -> void:
 	_opcion("Unirse con un código", _pedir_codigo)
 	_opcion("Jugar en solitario", func() -> void: Red.solo())
 	_opcion("Ajustes", _ajustes.bind(inicio.bind("")))
-	_columna.add_child(_hueco(4))
-	_columna.add_child(Estilo.texto("De 1 a 4 jugadores, con teclado y ratón.\nMejor con auriculares y en Chrome.", 16, Estilo.SUAVE, 0.1))
-	(volver if volver else crear).grab_focus()
+	if aviso == "": # con el aviso y el botón de volver no cabría todo
+		_columna.add_child(_hueco(4))
+		_columna.add_child(Estilo.texto("De 1 a 4 jugadores, con teclado y ratón.\nMejor con auriculares y en Chrome.", 16, Estilo.SUAVE, 0.1))
+	if Propina.hay():
+		Marcador.colocar(_raiz, Propina.boton(), 1.0, 1.0, -28, -24)
+	_empezar_por(volver if volver else crear)
+
+
+# Quien aún no ha dicho cómo se llama empieza por ahí. Con Intro pasa al botón principal.
+func _empezar_por(principal: Button) -> void:
+	_mi_nombre.text_submitted.connect(func(_texto: String) -> void: principal.grab_focus())
+	(principal if _mi_nombre.text != "" else _mi_nombre).grab_focus()
 
 
 func _rotulo() -> void:
@@ -78,27 +92,20 @@ func _invitado(codigo: String) -> void:
 	_empezar_columna()
 	_rotulo()
 	_columna.add_child(Estilo.texto("Te esperan en la partida " + codigo, 22, Estilo.HUESO, 0.4, 6))
+	_casilla_nombre()
 	var entrar := _opcion("Entrar en la mansión", func() -> void:
 		_esperando("Llamando a la puerta…")
 		Red.unirse(codigo), true)
 	_opcion("Ir a la portada", inicio.bind(""))
-	entrar.grab_focus()
+	_empezar_por(entrar)
 
 
 func _pedir_codigo() -> void:
 	_empezar_columna()
 	_rotulo()
 	_columna.add_child(Estilo.texto("Escribe el código de cuatro letras", 20, Estilo.HUESO, 0.3, 6))
-	_codigo = LineEdit.new()
-	_codigo.max_length = Red.LARGO_CODIGO
+	_codigo = _campo(Red.LARGO_CODIGO, 44, 74, 1.1)
 	_codigo.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_codigo.custom_minimum_size = Vector2(0, 74)
-	_codigo.add_theme_font_override("font", Estilo.letra(1.1))
-	_codigo.add_theme_font_size_override("font_size", 44)
-	_codigo.add_theme_color_override("font_color", Estilo.NOCHE)
-	_codigo.add_theme_color_override("caret_color", Estilo.NOCHE)
-	_codigo.add_theme_stylebox_override("normal", Estilo.fondo(Estilo.HUESO, 10, 12))
-	_codigo.add_theme_stylebox_override("focus", Estilo.fondo(Color.TRANSPARENT, 10, 12, Estilo.PIZZA))
 	_columna.add_child(_codigo)
 	var entrar := _opcion("Entrar", func() -> void: _probar_codigo(), true)
 	entrar.disabled = true
@@ -136,6 +143,7 @@ func _esperando(frase: String) -> void:
 func _ajustes(volver: Callable) -> void:
 	_empezar_columna()
 	_columna.add_child(Estilo.texto("Ajustes", 44, Estilo.HUESO, 1.2, 12))
+	_casilla_nombre()
 	for fila: Array in [["musica", "Música"], ["efectos", "Efectos"], ["voces", "Voces"]]:
 		_regla(fila[0], fila[1], 0.0, 1.0)
 	_regla("raton", "Velocidad del ratón", 0.2, 3.0)
@@ -150,7 +158,9 @@ func _ajustes(volver: Callable) -> void:
 	_casilla("balanceo", "Balanceo al caminar")
 	if Micro.hay():
 		_casilla("microfono", "Cantar con el micrófono")
-	_opcion("Volver", volver, true).grab_focus()
+	var atras := _opcion("Volver", volver, true)
+	_mi_nombre.text_submitted.connect(func(_texto: String) -> void: atras.grab_focus())
+	atras.grab_focus()
 
 
 func _regla(clave: String, nombre: String, desde: float, hasta: float) -> void:
@@ -220,7 +230,12 @@ func _pausa(partida: Partida) -> void:
 func _controles(partida: Partida) -> void:
 	_empezar_columna(true)
 	_columna.add_child(Estilo.texto("Controles", 44, Estilo.HUESO, 1.2, 12))
-	for fila: Array in [["W A S D", "Caminar"], ["Ratón", "Mirar"], ["Espacio", "Saltar"], ["C", "Agacharse"], ["E", "Agarrar, pasar, buscar, acusar"], ["Clic", "Lanzar la pizza"], ["Flechas", "Cantar y bailar"], ["P", "Abrir este menú"]]:
+	var teclas := [["W A S D", "Caminar"], ["Ratón", "Mirar"], ["Espacio", "Saltar"], ["C", "Agacharse"], ["E", "Agarrar, pasar, buscar, acusar"], ["F", "Encender la linterna"], ["Clic", "Lanzar la pizza"], ["Flechas", "Cantar y bailar"], ["P", "Abrir este menú"]]
+	if partida.sala == Partida.CAZA:
+		teclas = [["W A S D", "Caminar"], ["Ratón", "Mirar"], ["Espacio", "Saltar"], ["C", "Agacharse"], ["E", "Agarrar porciones y descolgar amigos"], ["F", "Encender la linterna"], ["P", "Abrir este menú"]]
+		if partida.yo().es_malo:
+			teclas = [["W A S D", "Caminar"], ["Ratón", "Mirar"], ["Espacio", "Saltar"], ["Clic", "Atrapar a quien tengas delante"], ["F", "Usar tu poder"], ["P", "Abrir este menú"]]
+	for fila: Array in teclas:
 		var linea := HBoxContainer.new()
 		linea.add_theme_constant_override("separation", 16)
 		var caja := Estilo.tecla(fila[0], 18)
@@ -239,6 +254,22 @@ func _empezar_columna(con_velo := false) -> void:
 		var velo := ColorRect.new()
 		velo.color = Color(Estilo.NOCHE, 0.78)
 		velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_raiz.add_child(velo)
+	else:
+		# Sombra a la izquierda: así las letras se leen sobre el vestíbulo.
+		var paso := Gradient.new()
+		paso.set_color(0, Color(Estilo.NOCHE, 0.92))
+		paso.set_color(1, Color(Estilo.NOCHE, 0.0))
+		paso.add_point(0.5, Color(Estilo.NOCHE, 0.72))
+		var pinta := GradientTexture2D.new()
+		pinta.gradient = paso
+		var velo := TextureRect.new()
+		velo.texture = pinta
+		velo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		velo.stretch_mode = TextureRect.STRETCH_SCALE
+		velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+		velo.anchor_right = 0.56
+		velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_raiz.add_child(velo)
 	_columna = VBoxContainer.new()
 	_columna.add_theme_constant_override("separation", 12)
@@ -260,6 +291,43 @@ func _aviso(frase: String, tono: Color) -> void:
 	letra.custom_minimum_size.x = 380
 	caja.add_child(letra)
 	_columna.add_child(caja)
+
+
+func _campo(largo: int, tam: int, alto: float, gordo: float) -> LineEdit:
+	var campo := LineEdit.new()
+	campo.max_length = largo
+	campo.custom_minimum_size = Vector2(0, alto)
+	campo.add_theme_font_override("font", Estilo.letra(gordo))
+	campo.add_theme_font_size_override("font_size", tam)
+	campo.add_theme_color_override("font_color", Estilo.NOCHE)
+	campo.add_theme_color_override("caret_color", Estilo.NOCHE)
+	campo.add_theme_color_override("font_selected_color", Estilo.NOCHE)
+	campo.add_theme_color_override("selection_color", Estilo.PIZZA)
+	campo.add_theme_color_override("font_placeholder_color", Color(Estilo.NOCHE, 0.55))
+	campo.add_theme_stylebox_override("normal", Estilo.fondo(Estilo.HUESO, 10, 14))
+	campo.add_theme_stylebox_override("focus", Estilo.fondo(Color.TRANSPARENT, 10, 14, Estilo.PIZZA))
+	return campo
+
+
+# El nombre con el que te verán los demás.
+func _casilla_nombre() -> void:
+	var fila := HBoxContainer.new()
+	var letra := Estilo.texto("Te llamas", 20, Estilo.HUESO, 0.3, 5)
+	letra.custom_minimum_size.x = 118
+	fila.add_child(letra)
+	_mi_nombre = _campo(Jugador.LARGO_NOMBRE, 22, 48, 0.5)
+	_mi_nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mi_nombre.placeholder_text = "Escribe tu nombre"
+	_mi_nombre.text = Jugador.nombre_limpio(Ajustes.leer("nombre"))
+	var campo := _mi_nombre
+	campo.text_changed.connect(func(texto: String) -> void:
+		var vale := Jugador.letras_validas(texto)
+		if vale != texto:
+			var puesto := campo.caret_column - (texto.length() - vale.length())
+			campo.text = vale
+			campo.caret_column = puesto)
+	fila.add_child(campo)
+	_columna.add_child(fila)
 
 
 func _hueco(alto: float) -> Control:

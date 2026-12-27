@@ -67,18 +67,29 @@ func _init() -> void:
 
 
 func amueblar() -> void:
-	var moldura := Casa.color(Color("4d2f45"))
-	Casa.sala(self, medidas, Casa.papel(Color("43223f"), Color("56304f"), Color("4a3040"), 1.0, 0.7), Casa.suelo(0, Color("7a4f52"), Color("40263a")), Casa.color(Color("1f1426")), moldura)
-	Casa.caja(self, Vector3(0, 0.011, -7.5), Vector3(2.6, 0.02, 13.4), Casa.suelo(2, Color("5b2348"), Color("b98a4a"), 1.3), false)
+	var madera := Casa.madera(Color("6b3f3c"))
+	var clara := Casa.madera(Color("935c48"))
+	adornos.tono = Color("ffcf8f")
+	Casa.sala(self, medidas, Casa.papel(Color("4c1f38"), Color("7a3450"), Color("6b3f3c"), 1.0, 0.72, 0, Color("c98d4a")), Casa.suelo(4, Color("96604c"), Color("4a2a34")), Casa.techo(0, Color("381a2c"), Color("7c3f4e"), Vector2(2.1667, 2.1429)), madera)
+	Casa.vigas(self, medidas, Vector2(2.1667, 2.1429), madera, Vector2(0.24, 0.26))
+	adornos.pintar([clara])
+	adornos.alfombra(Vector3(0, 0, -7.5), Vector2(2.7, 13.6), Color("6d1f3f"), Color("d6a04e"), Color("2f1a3c"), false, 0.0, 1.35)
 	for lado: float in [-1.0, 1.0]:
+		var isla := Vector3(lado * 3.5, 0, -8.9 if lado > 0 else -9.9)
 		Casa.mueble(self, "libreria", Vector3(lado * 3.7, 0, -4.5), 0, 1.12)
-		Casa.mueble(self, "libreria", Vector3(lado * 3.5, 0, -8.9 if lado > 0 else -9.9), 0, 1.12)
+		Casa.mueble(self, "libreria", isla, 0, 1.12)
 		Casa.mueble(self, "libreria", Vector3(lado * 6.22, 0, -4.4), -lado * 90.0, 1.12)
 		Casa.mueble(self, "libreria", Vector3(lado * 6.22, 0, -11.4), -lado * 90.0, 1.12)
-	var mesa := Casa.mueble(self, "mesa_larga", Vector3(4.6, 0, -6.6), 90)
-	Casa.mueble(mesa, "candelabro", Vector3(0.7, 0.93, 0), 0, 0.5, false)
-	Casa.mueble(mesa, "calavera", Vector3(-0.5, 0.93, 0.1), 160, 1.0, false)
-	Casa.mueble(self, "silla", Vector3(3.6, 0, -6.9), 100)
+		# Encima, otra fila que llega al techo.
+		for z: float in [-4.4, -11.4]:
+			adornos.poner("libreria", Vector3(lado * 6.24, 2.97, z), -lado * 90.0, Vector3(1.12, 0.52, 1.0))
+		adornos.poner("busto" if lado > 0 else "busto_pato", Vector3(lado * 3.7, 2.96, -4.45), lado * -14.0, 1.0)
+		adornos.poner("busto_pato" if lado > 0 else "busto", isla + Vector3(0, 2.96, 0.05), lado * -10.0, 1.0)
+		adornos.poner("velas", Vector3(lado * 3.1, 2.98, -4.45), 0, 0.9)
+		adornos.poner("aplique", Vector3(lado * 6.48, 2.3, -9.35), -lado * 90.0, 1.25)
+		adornos.poner("aplique", Vector3(lado * 1.55, 2.2, -14.98), 0, 1.25)
+	_rincon_de_lectura(madera)
+	_ventanales(madera, clara)
 	for i in REGISTROS.size():
 		var datos: Array = REGISTROS[i]
 		var nodo := Casa.mueble(self, datos[1], datos[2], datos[3], datos[4])
@@ -89,7 +100,7 @@ func amueblar() -> void:
 	_lampara.position = LAMPARA + Vector3.UP * 4.8
 	add_child(_lampara)
 	Casa.mueble(_lampara, "lampara", Vector3(0, -2.45, 0), 0, 1.25, false)
-	Casa.caja(_lampara, Vector3(0, -0.8, 0), Vector3(0.04, 1.7, 0.04), moldura, false)
+	Casa.caja(_lampara, Vector3(0, -0.8, 0), Vector3(0.04, 1.7, 0.04), adornos.oro, false)
 	Casa.llama(self, LAMPARA + Vector3.UP * 2.9, Color("ffcf9a"), 2.6, 8.5, true)
 	Casa.llama(self, Vector3(4.6, 1.8, -5.9), Color("ffb070"), 1.7, 4.5)
 	Casa.llama(self, Vector3(-4.6, 2.0, -12.6), Color("b99aff"), 1.7, 5.0)
@@ -97,6 +108,71 @@ func amueblar() -> void:
 	colgar_cuadro(Vector3(-6.42, 0.95, -2.1), 90)
 	monstruo = poner_monstruo("colmillo", CASA)
 	monstruo.pose = Muneco.Pose.TERROR
+	# Los libros que no quieren volver a su sitio.
+	for i in 9:
+		var a := i * TAU / 9.0
+		adornos.poner("libro_vuela", LAMPARA + Vector3(cos(a) * (2.0 + 0.7 * sin(i * 2.1)), 3.0 + 0.45 * sin(i * 1.7), sin(a) * (2.6 + 0.6 * cos(i * 1.3))), -rad_to_deg(a) + 20.0, 1.15 + 0.25 * sin(i * 3.0))
+	adornos.polvo(130, Color("ffd9a8"), 0.6)
+	adornos.rincones(1.2)
+	for x: float in [-1.4, 1.25, 1.55]:
+		adornos.poner("murcielago", Vector3(x, 4.54, -11.8), x * 70.0, 1.05)
+	adornos.poner("arania", Vector3(-3.5, 3.3, -12.6), 60, 1.2)
+	adornos.obra.caja(Vector3(-3.5, 4.0, -12.6), Vector3(0.012, 1.5, 0.012), adornos.oro)
+
+
+# La mesa del estudioso, que sigue ahí desde 1788.
+func _rincon_de_lectura(madera: Material) -> void:
+	var mesa := Casa.mueble(self, "mesa_larga", Vector3(4.6, 0, -6.6), 90)
+	Casa.mueble(mesa, "candelabro", Vector3(0.7, 0.93, 0), 0, 0.5, false)
+	adornos.poner("calavera", Vector3(4.65, 0.93, -6.2), -100)
+	adornos.poner("libros", Vector3(4.75, 0.93, -6.75), -80, 1.15)
+	adornos.poner("libros", Vector3(4.3, 0.93, -7.45), 25, 1.0)
+	adornos.poner("palmatoria", Vector3(4.3, 0.93, -6.35), 200, 1.2)
+	adornos.poner("gato", Vector3(4.65, 0.93, -5.72), -90)
+	Casa.mueble(self, "silla", Vector3(3.6, 0, -6.9), 100)
+	adornos.invitado(Vector3(3.6, 0, -6.9), 100, "chistera")
+	adornos.alfombra(Vector3(4.3, 0.003, -6.7), Vector2(3.2, 3.2), Color("27506a"), Color("d6a04e"), Color("2f1a3c"), true)
+	adornos.alfombra(Vector3(-4.3, 0.003, -6.5), Vector2(2.7, 2.7), Color("5a2f6a"), Color("d6a04e"), Color("2f1a3c"), true)
+	adornos.poner("libros", Vector3(-3.7, 0, -5.75), 40, 1.2)
+	adornos.poner("libros", Vector3(-5.1, 0, -7.35), 110, 1.0)
+	adornos.poner("telescopio", Vector3(-6.0, 0, -6.05), 120, 0.95, Color.WHITE, true)
+	# Una escalera de mano apoyada en los estantes.
+	var base := Transform3D(Basis(Vector3.UP, deg_to_rad(-90)) * Basis(Vector3.RIGHT, deg_to_rad(-9)), Vector3(5.62, 0, -3.75))
+	for lado: float in [-1.0, 1.0]:
+		adornos.obra.caja(base * Vector3(lado * 0.24, 1.7, 0), Vector3(0.055, 3.4, 0.075), madera, base.basis, 0.015)
+	for i in 10:
+		adornos.obra.caja(base * Vector3(0, 0.3 + i * 0.32, 0), Vector3(0.46, 0.035, 0.055), madera, base.basis, 0.01)
+
+
+# Dos ventanas, la vidriera de San Pato y el ataúd donde el conde duerme la siesta.
+func _ventanales(madera: Material, clara: Material) -> void:
+	var tela := Casa.tela(Color("8f1f3a"))
+	adornos.ventana(Vector3(-6.5, 1.2, -6.6), 90, Vector2(1.35, 2.8), clara, Vector2(0.12, 0.3), 0.8)
+	adornos.cortinas(Vector3(-6.5, 4.25, -6.6), 90, 2.2, 4.1, tela)
+	adornos.ventana(Vector3(6.5, 1.2, -6.9), -90, Vector2(1.35, 2.8), clara, Vector2(-0.12, 0.26), 0.8)
+	adornos.cortinas(Vector3(6.5, 4.25, -6.9), -90, 2.2, 4.1, tela)
+	var arriba := Transform3D(Basis.IDENTITY, Vector3(0, 2.98, -14.98))
+	var tam := Vector2(1.5, 1.62)
+	var santo := ShaderMaterial.new()
+	santo.shader = preload("res://juego/casa/vidriera.gdshader")
+	santo.set_shader_parameter("tam", tam)
+	adornos.cristal(arriba.translated_local(Vector3(0, tam.y * 0.5, 0.01)), tam, santo)
+	adornos.obra.barrido(Obra.ojiva(tam.x, tam.y), Obra.MARCO, arriba, adornos.oro)
+	adornos.vela(Vector3(0, 3.7, -14.5), 0.9, 4.0, 0.0, Color("b88cff"), 0.0)
+	adornos.apoyar("ataud", Vector3(2.75, 0, -14.96), 0, 1.12)
+	adornos.apoyar("atril", Vector3(-1.75, 0, -14.4), 15, 1.05)
+	adornos.poner("escudo", Vector3(-2.75, 2.75, -14.98), 0, 1.3)
+	adornos.apoyar("armadura", Vector3(-3.0, 0, -14.6), 12, 1.05)
+	adornos.cuadro(Vector3(-4.3, 2.2, -14.98), 0, Vector2(1.0, 1.25), 3, true)
+	adornos.cuadro(Vector3(3.95, 3.35, -14.98), 0, Vector2(0.7, 0.88), 14, false, 5.0)
+	adornos.cuadro(Vector3(6.49, 2.4, -2.0), -90, Vector2(1.1, 1.38), 3, false, -3.0)
+	adornos.cuadro(Vector3(6.49, 2.2, -13.6), -90, Vector2(0.8, 1.0), 13, true)
+	adornos.cuadro(Vector3(-2.9, 2.2, -0.01), 180, Vector2(1.0, 1.25), 8, true)
+	adornos.cuadro(Vector3(2.9, 2.2, -0.01), 180, Vector2(1.0, 1.25), 7, false, 3.0)
+	adornos.apoyar("pedestal", Vector3(-5.9, 0, -0.7), 0, 1.0, Color("9a6a66"))
+	adornos.poner("busto_pato", Vector3(-5.9, 0.97, -0.7), 140, 1.1)
+	adornos.apoyar("candelabro", Vector3(5.9, 0, -0.6), 0, 1.1)
+	adornos.obra.caja(Vector3(0, 0.02, -0.7), Vector3(1.5, 0.04, 0.8), madera, Basis.IDENTITY, 0.015)
 
 
 # ---------- Jugador 1 ----------
@@ -229,7 +305,7 @@ func celebrar() -> void:
 
 
 func premios() -> Array:
-	return [["Parpadeó en el peor momento", "parpadeos", 2], ["Encontró de todo menos la llave", "trastos", 3], ["Ojos de besugo", "mirada", 12], ["Cerrajero dental", "llaves", 2]]
+	return [["Parpadeó en el peor momento", "parpadeos", 2], ["Encontró de todo menos la llave", "trastos", 3], ["Ojos de besugo", "mirada", 12], ["Cerrajería dental", "llaves", 2]]
 
 
 # ---------- Todos ----------

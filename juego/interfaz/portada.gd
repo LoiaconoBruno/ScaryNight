@@ -24,7 +24,6 @@ func _ready() -> void:
 	sala.entrada.poner(false)
 	sala.cuadro.position = Vector3(2.25, 1.55, -10.9)
 	sala.cuadro.escala = 1.1
-	sala.media_luz()
 	var gente := [["beto", Vector3(0.15, 0, -5.6), -8.0, Muneco.Pose.NINGUNA, true], ["vane", Vector3(1.25, 0, -5.9), -22.0, Muneco.Pose.DIVA, false], ["pura", Vector3(2.15, 0, -5.2), -30.0, Muneco.Pose.NINGUNA, false], ["ramirez", Vector3(3.0, 0, -5.8), -34.0, Muneco.Pose.TERROR, false]]
 	for uno: Array in gente:
 		var figura := Muneco.new()
@@ -35,9 +34,8 @@ func _ready() -> void:
 		figura.pose = uno[3]
 		figura.lleva_pizza = uno[4]
 		if uno[4]:
-			var caja := Modelo.traer("pizza_cerrada")
-			figura.add_child(caja)
-			caja.position = Vector3(0, 1.02, 0.5)
+			figura.caja = Modelo.traer("pizza_cerrada")
+			figura.add_child(figura.caja)
 	# Sin sombra: la del suelo ya la hace la lámpara, y así las caras quedan suaves.
 	Casa.foco(self, Vector3(-1.4, 2.6, -1.0), Vector3(1.7, 0.9, -5.8), Color("ffe2c4"), 3.4, 11.0, 38.0)
 	Casa.luz(self, Vector3(4.4, 2.4, -8.0), Color("9a7dff"), 2.0, 6.0)

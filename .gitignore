@@ -3,7 +3,8 @@
 
 # Archivos del Mac y de herramientas locales
 .DS_Store
-.claude/
+.claude/*
+!.claude/skills/
 
 # Resultados intermedios del estudio de fotos
 arte/estudio/mallas

@@ -1,6 +1,8 @@
 # Poner ScaryNight en internet
 
-El juego ya está subido a GitHub, y Render lo recoge de ahí en su plan gratis. Falta un paso, y te toca a ti.
+Render recoge el juego de una copia que hay en GitHub y lo pone en internet en su plan gratis. Falta un paso, y te toca a ti.
+
+**Antes de empezar:** esa copia es la del 24 de diciembre, sin la casa decorada ni «Uno es el malo». Pídeme que ponga la nueva y sigue cuando te diga que está.
 
 ## Crear la web en Render
 
@@ -24,7 +26,7 @@ Son unos cinco minutos, y solo hay que hacerlo una vez.
 ## Qué esperar del plan gratis
 
 - Si nadie juega en 15 minutos, se duerme. El primero que entra espera [cerca de un minuto](https://render.com/docs/free). Con la página abierta no se duerme.
-- Caben unas 130 personas nuevas al mes. Quien ya lo jugó no vuelve a descargarlo, salvo que haya una versión nueva.
+- Caben unas 150 personas nuevas al mes. Quien ya lo jugó no vuelve a descargarlo, salvo que haya una versión nueva.
 - Si se queda corto, el siguiente plan cuesta [7 $ al mes](https://render.com/pricing) y no se duerme. Se cambia desde la propia página de Render.
 
 ## Cuando haya una versión nueva

@@ -30,14 +30,33 @@ export const marco = () => listo([
 ]);
 
 // ---------- Lo que llevan los jugadores ----------
-export const manoVista = () => ({ partes: [
-  P(su(.012, mano('abierta', -1, 1.02), cap([0, .03, 0], [0, -.05, 0], .042, .046)), '#ffffff', .007),
-  P(su(.02, cap([0, -.075, 0], [0, -.42, .02], .066, .082), en(0, -.07, 0, toro(.056, .02))), '#ffffff', .012, { r: .9 }),
-], nombre: 'mano', ligero: .65, alto: .3, suelo: false });
+// Las manos que ve cada uno en su pantalla. Van en blanco: la piel y la manga las pone cada personaje.
+const tubito = (pts, r) => u(...pts.slice(1).map((q, i) => cap(pts[i], q, Array.isArray(r) ? r[i] : r, Array.isArray(r) ? r[i + 1] : r)));
+// Una manga de a hasta b, con el puño abierto para que salga la muñeca (hueco).
+const manga = (a, b, r0, r1, hueco) => { const l = Math.hypot(...b.map((v, i) => v - a[i])), d = b.map((v, i) => (v - a[i]) / l), por = t => a.map((v, i) => v + d[i] * t); return P(resta(.007, su(.018, cap(por(.02), b, r0, r1), orienta(por(.004), d, [.3, .2, 1], toro(r0 - .008, .022))), cap(por(-.12), por(.035), hueco)), '#ffffff', .0068, { r: .9, ao: .45 }); };
+const vista = (nombre, piel, tela) => ({ partes: [P(piel, '#ffffff', .0065, { ao: .5 }), tela], nombre, ligero: .65, alto: .3, suelo: false, separado: true });
+// Vacía y tranquila: los dedos algo recogidos, hacia +Y, y la palma hacia +Z.
+export const manoVista = () => vista('mano', su(.014, en(0, .058, 0, elip(.056, .062, .036)), cap([0, .03, 0], [0, -.05, 0], .042, .046),
+  ...[[-.037, .150, .172], [0, .162, .188], [.037, .152, .174]].map(([x, a, b]) => tubito([[x, .088, .002], [x * 1.22, a, .012], [x * 1.3, b, .036]], [.021, .0195, .0178])),
+  tubito([[-.036, .032, .004], [-.076, .066, .018], [-.084, .096, .034]], [.0235, .0215, .0185])), manga([0, -.05, 0], [0, -.42, .02], .066, .084, .0475));
+// La derecha, cerrada alrededor de la linterna, que apunta hacia -Z. Los dedos pasan por debajo y asoman por el otro lado; el pulgar, encima.
+const GROSOR = .03, dedoEnVuelta = (z, r, de, a, sesgo = .42) => { const R = GROSOR + r * .8, p = []; for (let i = 0; i <= 7; i++) { const g = (de + (a - de) * i / 7) * Math.PI / 180, y = R * Math.sin(g); p.push([R * Math.cos(g), y, z + sesgo * y]); } return tubito(p, p.map((_, i) => r * (1 - .13 * i / 7))); };
+export const manoLinterna = () => vista('mano_linterna', su(.011,
+  su(.026, en(.05, -.004, .014, gira(-14, 0, 8, elip(.027, .05, .06))), en(.05, .018, .05, elip(.027, .03, .042)), cap([.056, .004, .07], [.084, -.022, .15], .043, .049)),
+  dedoEnVuelta(-.036, .0205, -28, -236), dedoEnVuelta(.006, .021, -28, -240), dedoEnVuelta(.047, .019, -28, -232),
+  tubito([[.052, .026, .034], [.036, .044, .0], [.014, .0485, -.032], [.004, .0475, -.058]], [.025, .0225, .0205, .0185])), manga([.079, -.014, .122], [.2, -.17, .5], .069, .09, .0505));
+// La derecha, en el canto derecho de la caja: los dedos por debajo y el pulgar encima de la tapa. El canto está en x = 0 y la caja, hacia -X, mide .072 de alto.
+export const manoCaja = () => vista('mano_caja', su(.012,
+  su(.03, en(.034, -.02, .02, gira(0, 37, 0, elip(.05, .032, .06))), en(.052, .004, .012, elip(.026, .034, .036)), cap([.062, -.022, .052], [.088, -.04, .13], .042, .048)),
+  ...[[-.036, .092], [0, .104], [.036, .096]].map(([t, l]) => { const a = [.0 + .6 * t * 1.0, -.0225, .0 - .8 * t]; return tubito([a, [a[0] - .8 * l, -.0215, a[2] - .6 * l]], [.021, .0178]); }),
+  tubito([[.05, -.004, -.004], [.044, .044, -.02], [.016, .087, -.036], [-.04, .0955, -.05]], [.029, .0265, .0245, .0212])), manga([.081, -.034, .108], [.19, -.25, .5], .069, .09, .0495));
+// Con el mango oscuro, los dedos se distinguen bien.
+const alLargo = f => gira(90, 0, 0, f), GOMA = '#33264d', LATON = '#ffc145';
 export const linterna = () => ({ partes: [
-  P(gira(90, 0, 0, u(en(0, .02, 0, cil(.1, .026, .008)), en(0, -.1, 0, tronco(.03, .046, .028, .006)))), '#e5402f', .009, O),
-  P(gira(90, 0, 0, en(0, -.125, 0, cil(.012, .05, .006))), '#c9c3d6', .008, O), P(gira(90, 0, 0, en(0, -.139, 0, cil(.003, .042, .002))), '#fff6cf', .008, { e: 1 }),
-  P(en(0, .028, -.03, caja(.009, .006, .016, .004)), '#2b2140', .006),
+  P(alLargo(u(en(0, .0, 0, cil(.092, GROSOR, .008)), ...[-.07, -.058, .068, .08].map(y => en(0, y, 0, toro(GROSOR - .003, .005))))), GOMA, .0085, { r: .8 }),
+  P(alLargo(u(en(0, -.122, 0, tronco(.036, .05, .032, .007)), en(0, .096, 0, cil(.012, .034, .007)))), LATON, .0085, { r: .4 }),
+  P(alLargo(en(0, -.158, 0, cil(.012, .056, .007))), '#d8d2e6', .008, O), P(alLargo(en(0, -.1712, 0, cil(.003, .046, .002))), '#fff6cf', .008, { e: 1 }),
+  P(en(0, .034, -.084, caja(.011, .008, .014, .005)), '#e5402f', .006, { r: .4 }),
 ], ligero: .65, alto: .2, suelo: false });
 const porcion = poli([[-.11, -.1], [.11, -.1], [0, .13]]), papelito = placa([[-.09, 0], [.09, 0], [.09, .3], [-.09, .3]], .004);
 export const pizza_cerrada = () => ({ partes: [
@@ -132,7 +151,7 @@ export const mesa_dj = () => listo([
   P(en(0, .5, 0, caja(1.0, .5, .36, .05)), '#3a2a6e', .045), P(en(0, 1.02, 0, caja(1.06, .03, .42, .015)), '#86b4ec', .03, O), P(u(...[-.55, .55].map(x => en(x, 1.06, 0, cil(.018, .27, .008)))), '#1c0f28', .018, O), P(u(...[-.55, .55].map(x => en(x, 1.082, 0, cil(.004, .09, .003)))), '#ff5f98', .014), P(u(...cada(5, i => en(-.16 + i * .08, 1.065, .06, caja(.012, .012, .12, .004)))), '#ffc145', .01, { e: 1 }),
   P(en(0, .55, .37, placa([[0, .2], [.12, .06], [0, -.2], [-.12, .06]], .02)), '#ff5f98', .016), P(u(...[-.6, -.36, .36, .6].map(x => en(x, .55, .365, esf(.05)))), '#8dff9a', .016, { e: 1 }),
 ]);
-export const bola = () => ({ partes: [P((x, y, z) => { const a = Math.atan2(x, z), b = Math.asin(Math.max(-1, Math.min(1, y / (Math.hypot(x, y, z) || 1)))), g = .012; return esf(.45)(x, y, z) + g * Math.max(0, .5 - Math.abs(Math.sin(a * 11))) + g * Math.max(0, .5 - Math.abs(Math.sin(b * 11))); }, (x, y, z) => mezc('#cfd6ff', '#8f9ae6', (Math.sin(Math.atan2(x, z) * 11) * Math.sin(y * 24) > 0 ? 1 : 0)), .02, { r: .15 }), P(cap([0, .44, 0], [0, 1.6, 0], .016), '#6d6482', .014)], ligero: .8, alto: 1.6, suelo: false });
+export const bola = () => ({ partes: [P((x, y, z) => { const a = Math.atan2(x, z), b = Math.asin(Math.max(-1, Math.min(1, y / (Math.hypot(x, y, z) || 1)))), g = .012; return esf(.45)(x, y, z) + g * Math.max(0, .5 - Math.abs(Math.sin(a * 11))) + g * Math.max(0, .5 - Math.abs(Math.sin(b * 11))); }, (x, y, z) => mezc('#cfd6ff', '#8f9ae6', (Math.sin(Math.atan2(x, z) * 11) * Math.sin(y * 24) > 0 ? 1 : 0)), .02, { r: .15 }), P(cap([0, .44, 0], [0, 1.6, 0], .016), '#6d6482', .014)], ligero: .6, alto: 1.6, suelo: false, lim: [-.55, -.5, -.55, .55, 1.65, .55] });
 export const butaca = () => listo([P(su(.04, en(0, .42, .02, caja(.25, .07, .24, .05)), en(0, .78, -.2, gira(-10, 0, 0, caja(.25, .36, .06, .06)))), '#a8325c', .026), P(u(...[1, -1].map(s => en(s * .3, .34, -.02, caja(.035, .34, .24, .025)))), osc, .026, M), P(u(...[1, -1].map(s => en(s * .3, .69, .02, caja(.045, .02, .22, .012)))), oro, .018, O)]);
 export const cesto = () => listo([P(resta(.01, (x, y, z) => tronco(.32, .24, .31, .03)(x, y - .32, z) + .012 * Math.sin(Math.atan2(x, z) * 12) * Math.sin(y * 40), en(0, .4, 0, tronco(.3, .2, .27, .02))), '#c99a5b', .024), P((x, y, z) => en(0, .56, 0, elip(.26, .16, .26))(x, y + .03 * Math.sin(x * 20 + z * 13), z) * .7, '#8fd3ff', .024), P(tubo([[.1, .68, .1], [.24, .72, .16], [.33, .56, .2], [.34, .4, .21]], [.05, .05, .045, .05]), rojo, .018), P(tubo([[-.12, .68, .05], [-.28, .68, .12], [-.34, .48, .13]], [.06, .055, .05]), '#ffc145', .018)]);
 export const espejo = () => listo([P(resta(.01, en(0, 1.0, 0, elip(.42, .86, .07)), en(0, 1.0, .08, elip(.33, .74, .08))), oro, .026, O), P(en(0, 1.0, .015, elip(.34, .75, .02)), '#9fb6e6', .028, { r: .12 }), P(u(...[1, -1].map(s => tubo([[s * .2, .02, .22], [s * .3, .3, .0], [s * .42, .9, -.05]], .035))), calo, .022, M)]);

@@ -48,36 +48,101 @@ func _init() -> void:
 	medidas = Vector3(13.5, 4.2, 14)
 	titulo = "El dormitorio"
 	quien = "paquito"
-	ambiente = [Color("6a7ac4"), 0.34, Color("0a0c20"), 0.022]
+	ambiente = [Color("7484d0"), 0.42, Color("0a0c20"), 0.022]
 	musica_previa = "nana"
 
 
 func amueblar() -> void:
-	var moldura := Casa.color(Color("3a3560"))
-	Casa.sala(self, medidas, Casa.papel(Color("2a2f5e"), Color("37407a"), Color("3a3560"), 0.9, 0.55), Casa.suelo(0, Color("5d5078"), Color("352c50")), Casa.color(Color("141430")), moldura)
-	Casa.caja(self, Vector3(0, 0.011, -7.0), Vector3(3.4, 0.02, 9.0), Casa.suelo(2, Color("46306e"), Color("8f7ac0"), 1.1), false)
+	var madera := Casa.madera(Color("4b4688"))
+	var blanca := Casa.madera(Color("8f95cf"))
+	adornos.tono = Color("a9c0ff")
+	Casa.sala(self, medidas, Casa.papel(Color("232c66"), Color("4658a8"), Color("4b4688"), 0.9, 0.6, 3, Color("ffdf8f")), Casa.suelo(0, Color("6a5f98"), Color("3a3166")), Casa.techo(1, Color("0b1030"), Color("2b3a86")), madera)
+	adornos.pintar([blanca])
+	adornos.alfombra(Vector3(0.2, 0, -7.4), Vector2(5.2, 5.2), Color("3d3f96"), Color("f0d27a"), Color("1d1f52"), true)
+	adornos.alfombra(Vector3(0, 0.002, -2.1), Vector2(1.9, 3.8), Color("5b3f96"), Color("f0d27a"), Color("1d1f52"), false, 0.0, 0.9)
+	adornos.alfombra(Vector3(-3.0, 0.002, -4.9), Vector2(1.5, 2.3), Color("8a4a86"), Color("f0d27a"), Color("1d1f52"), false, 0.0, 0.8)
+	adornos.alfombra(Vector3(0, 0.002, -12.7), Vector2(1.9, 2.4), Color("5b3f96"), Color("f0d27a"), Color("1d1f52"), false, 0.0, 0.9)
 	for i in ESCONDITES.size():
 		var datos: Array = ESCONDITES[i]
 		var nodo := Casa.mueble(self, datos[1], datos[2], datos[3], datos[4])
 		var punto := usable(datos[2] + Vector3.UP * 0.7, _que_mirar.bind(i), _mirar_en.bind(i), 0.5)
 		punto.set_meta("mueble", nodo)
 		_puntos.append(punto)
+	_dosel(blanca)
+	_juguetes(madera)
+	_noche(blanca)
 	Casa.mueble(self, "perchero", Vector3(-2.6, 0, -13.4), 10)
 	Casa.mueble(self, "planta", Vector3(6.1, 0, -13.3))
-	var mesilla := Casa.mueble(self, "mesa", Vector3(-6.1, 0, -2.6), 90, 0.75)
-	Casa.mueble(mesilla, "candelabro", Vector3(0, 0.6, 0), 0, 0.42, false)
-	_luces.append(Casa.llama(self, Vector3(-5.7, 1.4, -2.6), Color("9fb8ff"), 1.3, 4.2))
-	# La ventana: la única luz de verdad.
-	var cristal := Casa.color(Color("9fb4ff"), 0.4, 0.9)
-	Casa.caja(self, Vector3(6.7, 2.2, -10.0), Vector3(0.06, 1.7, 1.5), cristal, false)
-	for x: float in [-0.75, 0.0, 0.75]:
-		Casa.caja(self, Vector3(6.66, 2.2, -10.0 + x), Vector3(0.1, 1.8, 0.08), moldura, false)
-	for y: float in [1.35, 2.2, 3.05]:
-		Casa.caja(self, Vector3(6.66, y, -10.0), Vector3(0.1, 0.08, 1.6), moldura, false)
-	Casa.foco(self, Vector3(6.4, 3.0, -10.0), Vector3(-1.0, 0.0, -8.0), Color("8fa6ff"), 3.0, 12.0, 30.0)
-	colgar_cuadro(Vector3(-6.65, 0.95, -6.6), 90, 0.95)
+	Casa.mueble(self, "mesa", Vector3(-6.1, 0, -2.6), 90, 0.75)
+	adornos.poner("luna_lampara", Vector3(-6.12, 0.61, -2.6), 60, 1.15)
+	adornos.vela(Vector3(-5.95, 0.95, -2.6), 0.9, 3.4, 0.9, Color("ffe7a0"), 0.0)
+	_luces.append(Casa.llama(self, Vector3(-5.6, 1.4, -2.6), Color("ffe0a8"), 1.2, 4.2))
+	colgar_cuadro(Vector3(-6.65, 0.95, -7.0), 90, 0.95)
 	monstruo = poner_monstruo("paquito", Vector3(-1.2, 0, -11.0))
 	monstruo.visible = false
+
+
+# La cama grande tiene cuatro postes, cielo de tela y cortinas.
+func _dosel(blanca: Material) -> void:
+	var tela := Casa.tela(Color("6a4fb4"), Color("f0d27a"), 0.06)
+	var cielo := Casa.madera(Color("4a3a90"), 0.0, 0.95)
+	adornos.pintar([tela, cielo])
+	var centro := Vector3(-5.12, 0, -4.9)
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			var pie := centro + Vector3(x * 1.42, 0, z * 1.24)
+			adornos.obra.caja(pie + Vector3(0, 1.55, 0), Vector3(0.1, 3.1, 0.1), blanca, Basis.IDENTITY, 0.025)
+			adornos.obra.caja(pie + Vector3(0, 3.16, 0), Vector3(0.17, 0.17, 0.17), adornos.oro, Basis(Vector3(1, 1, 0).normalized(), 0.8), 0.03)
+			adornos.obra.cortina(Transform3D(Basis(Vector3.UP, PI * 0.5 - PI * 0.5 * z), pie + Vector3(-x * 0.3, 3.0, z * 0.02)), 0.66, 2.75, tela, x * z, 0.62, 5, 0.03)
+	adornos.obra.caja(centro + Vector3(0, 3.06, 0), Vector3(2.96, 0.06, 2.6), cielo)
+	adornos.obra.guardamalleta(Transform3D(Basis(Vector3.UP, PI * 0.5), centro + Vector3(1.4, 3.06, 0)), 2.6, 0.42, tela, 4, 0.08)
+	for z: float in [-1.0, 1.0]:
+		adornos.obra.guardamalleta(Transform3D(Basis(Vector3.UP, PI * 0.5 - PI * 0.5 * z), centro + Vector3(0, 3.06, z * 1.2)), 2.95, 0.42, tela, 4, 0.08)
+	adornos.poner("zapatillas", Vector3(-3.3, 0.012, -5.3), 80, 1.1)
+
+
+func _juguetes(madera: Material) -> void:
+	adornos.colgar("movil", Vector3(2.7, 4.2, -4.0), 0.55, 20, 1.3)
+	adornos.apoyar("oso", Vector3(4.15, 0, -3.35), -50, 1.25, Color.WHITE, false)
+	adornos.apoyar("bloques", Vector3(1.2, 0, -5.45), 20, 1.2, Color.WHITE, false)
+	adornos.apoyar("caballito", Vector3(-3.0, 0, -1.15), 40, 1.1)
+	adornos.apoyar("caja_sorpresa", Vector3(5.85, 0, -1.2), -130, 1.15)
+	adornos.apoyar("castillo_carton", Vector3(3.6, 0, -0.35), 180, 0.75)
+	adornos.apoyar("globos", Vector3(6.2, 0, -5.7), 0, 1.0, Color.WHITE, false)
+	adornos.poner("libros", Vector3(-6.15, 0, -1.75), 20, 1.1)
+	adornos.poner("bloques", Vector3(-1.1, 0, -13.35), 200, 1.0, Color.WHITE, true)
+	Casa.mueble(self, "estante", Vector3(2.6, 1.75, -13.84), 0, 1.0, false)
+	Casa.mueble(self, "estante", Vector3(-6.6, 1.75, -9.9), 90, 1.0, false)
+	adornos.poner("oso", Vector3(2.2, 2.54, -13.82), 10, 0.8)
+	adornos.poner("fantasmita", Vector3(-5.3, 2.7, -12.8), 35, 1.15)
+	adornos.poner("fantasmita", Vector3(5.4, 2.8, -6.3), -60, 1.0)
+	adornos.poner("fantasmita", Vector3(0.9, 3.0, -12.6), -8, 0.85)
+	for donde: Vector3 in [Vector3(-5.3, 3.0, -12.8), Vector3(5.4, 3.05, -6.3), Vector3(0.9, 3.25, -12.6)]:
+		adornos.vela(donde, 0.55, 2.8, 1.0, Color("a9c8ff"), 0.4)
+	for datos: Array in [[-4.3, -13.99, 0.0, 10, 2.0], [-3.35, -13.99, 0.0, 9, 2.45], [4.3, -13.99, 0.0, 7, 2.2], [-3.2, -0.01, 180.0, 5, 2.2], [3.4, -0.01, 180.0, 11, 2.35]]:
+		adornos.cuadro(Vector3(datos[0], datos[4], datos[1]), datos[2], Vector2(0.72, 0.9), datos[3], datos[3] == 10, sin(datos[0] * 5.0) * 5.0)
+	adornos.cuadro(Vector3(6.74, 2.3, -5.9), -90, Vector2(0.85, 1.06), 6, true)
+	adornos.obra.caja(Vector3(0, 0.02, -0.6), Vector3(1.4, 0.03, 0.6), madera, Basis.IDENTITY, 0.01)
+
+
+# La ventana es la única luz de verdad. Del techo cuelgan la luna y las estrellas.
+func _noche(blanca: Material) -> void:
+	var tela := Casa.tela(Color("3f4fa8"), Color("f0d27a"))
+	adornos.ventana(Vector3(6.75, 1.1, -10.0), -90, Vector2(1.6, 2.6), blanca, Vector2(0.1, 0.3), 1.5)
+	adornos.cortinas(Vector3(6.75, 3.78, -10.0), -90, 2.7, 3.6, tela)
+	Casa.foco(self, Vector3(6.3, 3.0, -10.0), Vector3(-1.0, 0.0, -8.0), Color("8fa6ff"), 3.0, 12.0, 30.0)
+	adornos.colgar("luna_carton", Vector3(-1.2, 4.2, -9.6), 0.25, 15, 1.1)
+	adornos.vela(Vector3(-1.2, 3.1, -9.3), 1.0, 4.6, 1.5, Color("ffe7a0"), 0.0)
+	var estrella := Casa.color(Color("ffe08a"), 0.5, 0.8)
+	for i in 14:
+		var a := i * 2.4
+		var donde := Vector3(cos(a) * (1.6 + i * 0.27), 3.75 - 0.35 * sin(i * 1.9), -7.2 + sin(a) * (1.7 + i * 0.27))
+		adornos.obra.caja(Vector3(donde.x, (donde.y + 4.2) * 0.5, donde.z), Vector3(0.008, 4.2 - donde.y, 0.008), adornos.oro)
+		for giro: float in [0.0, PI / 3.0, PI * 2.0 / 3.0]:
+			adornos.obra.caja(donde, Vector3(0.26, 0.075, 0.035), estrella, Basis(Vector3.UP, a) * Basis(Vector3.BACK, giro), 0.012)
+		adornos.halo(donde, 0.5, Color("ffe49a"), 0.34)
+	adornos.rincones(0.9)
+	adornos.polvo(90, Color("b8c8ff"))
 
 
 # ---------- Jugador 1 ----------
@@ -85,7 +150,7 @@ func amueblar() -> void:
 func presentar() -> void:
 	await esperar(1.0)
 	await decir("abelardo", "Chist. Aquí vive Paquito, el monstruo de debajo de la cama. Os tiene pánico.")
-	await decir("abelardo", "Buscadlo con la linterna y mirad en los muebles con la E. La pizza ocupa las dos manos: quien la lleve, a oscuras.")
+	await decir("abelardo", "Buscadlo con la linterna y mirad en los muebles con la E. La pizza, en la otra mano, como los camareros.")
 	soltar("paquito", "No hay nadie. Soy… una manta. Las mantas no hablan. Adiós.")
 	await esperar(3.4)
 
@@ -208,7 +273,7 @@ func celebrar() -> void:
 
 
 func premios() -> Array:
-	return [["Sospechoso habitual", "acusado", 1], ["Olfato para los cubos", "olfato", 1], ["Miró hasta en la bañera", "registros", 5], ["Mejor amigo de Paquito", "hallazgos", 2]]
+	return [["Siempre bajo sospecha", "acusado", 1], ["Olfato para los cubos", "olfato", 1], ["Miró hasta en la bañera", "registros", 5], ["Amistad eterna con Paquito", "hallazgos", 2]]
 
 
 # ---------- Todos ----------
@@ -488,7 +553,6 @@ func al_reir() -> void:
 		_soltar_del_armario()
 	partida.marcador.oscurecer(0.0, 0.3)
 	partida.yo().control = Jugador.Mando.LIBRE
-	partida.yo().linterna = false
 	partida.yo().ponerse("", 0.01)
 	_guardar()
 	_acto = ""

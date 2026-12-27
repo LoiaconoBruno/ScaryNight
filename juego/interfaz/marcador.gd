@@ -46,11 +46,13 @@ var _nota: Label
 var _paso_nota: Tween
 var _titulo: Label
 var _punto: Panel
-var _premios: VBoxContainer
+var _premios: BoxContainer
 var _parpados: Array[ColorRect] = []
 var _velo := ColorRect.new()
 var _raton: PanelContainer
 var _hasta_voz := 0.0
+## Cómo se llama quien lleva a cada personaje, para cuando hable.
+var _apodos: Dictionary[String, String] = {}
 var _meta_risa := 0.0
 
 
@@ -108,22 +110,7 @@ func _hacer_esquinas() -> void:
 	_frio = HBoxContainer.new()
 	_frio.add_theme_constant_override("separation", 10)
 	_frio.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var porcion := Polygon2D.new()
-	porcion.polygon = PackedVector2Array([Vector2(0, 6), Vector2(17, 0), Vector2(34, 6), Vector2(17, 44)])
-	porcion.color = Estilo.PIZZA
-	for donde: Vector2 in [Vector2(12, 13), Vector2(22, 12), Vector2(17, 25)]:
-		var rodaja := Polygon2D.new()
-		rodaja.color = Color("e5402f")
-		var bordes := PackedVector2Array()
-		for i in 10:
-			bordes.append(donde + Vector2.from_angle(TAU * i / 10.0) * 3.6)
-		rodaja.polygon = bordes
-		porcion.add_child(rodaja)
-	var sitio := Control.new()
-	sitio.custom_minimum_size = Vector2(36, 46)
-	sitio.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sitio.add_child(porcion)
-	_frio.add_child(sitio)
+	_frio.add_child(Estilo.porcion())
 	var letras := VBoxContainer.new()
 	letras.add_theme_constant_override("separation", -4)
 	letras.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -164,7 +151,7 @@ func _hacer_avisos() -> void:
 	_nota = Estilo.texto("", 24, Estilo.HUESO, 0.5, 8)
 	_nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_colocar(_nota, 0.5, 0.5, 0, 120)
-	_premios = VBoxContainer.new()
+	_premios = BoxContainer.new()
 	_premios.add_theme_constant_override("separation", 10)
 	_premios.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_colocar(_premios, 0.5, 0.4, 0, 0)
@@ -276,9 +263,13 @@ func pedir_raton(falta: bool) -> void:
 	_raton.visible = falta
 
 
+func llamar(personaje: String, nombre: String) -> void:
+	_apodos[personaje] = nombre
+
+
 func decir(quien: String, frase: String, segundos: float) -> void:
 	var datos: Array = QUIENES.get(quien, ["", Estilo.HUESO])
-	_voz_quien.text = datos[0]
+	_voz_quien.text = _apodos.get(quien, datos[0])
 	_voz_quien.add_theme_color_override("font_color", datos[1])
 	_voz_quien.visible = datos[0] != ""
 	_voz_texto.text = frase
@@ -295,14 +286,27 @@ func gritar(frase: String, tono := Estilo.PIZZA, segundos := 1.0) -> void:
 	_grito.pivot_offset = _grito.size * 0.5
 	_grito.scale = Vector2.ONE * 0.4
 	_grito.modulate.a = 1.0
+	# Con un nombre largo se encoge lo justo para caber.
+	var cabe := minf(1.0, (_raiz.size.x - 60.0) / maxf(_grito.size.x, 1.0))
 	var paso := create_tween()
-	paso.tween_property(_grito, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	paso.tween_property(_grito, "scale", Vector2.ONE * cabe, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	paso.tween_interval(segundos)
 	paso.tween_property(_grito, "modulate:a", 0.0, 0.25)
 
 
+## Quita de golpe lo que estuviera diciendo, para que no pise lo que viene.
+func callar() -> void:
+	gritar("", Estilo.PIZZA, 0.0)
+	poner_nota("", 0.0)
+	poner_aviso("")
+
+
 ## Títulos que reparte Abelardo: [título, nombre, color].
-func premiar(lista: Array, segundos := 5.0) -> void:
+func premiar(lista: Array, segundos := 5.0, abajo := false) -> void:
+	_premios.vertical = not abajo
+	_premios.anchor_top = 0.94 if abajo else 0.4
+	_premios.anchor_bottom = _premios.anchor_top
+	_premios.grow_vertical = Control.GROW_DIRECTION_BEGIN if abajo else Control.GROW_DIRECTION_BOTH
 	for viejo in _premios.get_children():
 		viejo.queue_free()
 	for premio: Array in lista:

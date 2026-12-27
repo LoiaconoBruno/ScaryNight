@@ -66,38 +66,34 @@ func _init() -> void:
 
 
 func amueblar() -> void:
-	var oro := Casa.color(Color("b8893e"), 0.45)
-	var tablas := Casa.suelo(0, Color("9a6248"), Color("5c3530"))
-	Casa.sala(self, medidas, Casa.papel(Color("4a1636"), Color("63204a"), Color("4a2036"), 1.1, 1.0), Casa.suelo(0, Color("5f3048"), Color("34182c")), Casa.color(Color("1c0c1e")), oro)
-	Casa.caja(self, Vector3(0, 0.011, -5.0), Vector3(1.7, 0.02, 9.6), Casa.suelo(2, Color("8c1f3c"), Color("d0a04e"), 0.85), false)
+	var crema := Casa.madera(Color("d9b98c"), 0.0, 0.45)
+	var vino := Casa.madera(Color("7a2440"), 0.4, 0.5)
+	var rojo := Casa.tela(Color("b4203c"), Color("e2b25c"), 0.1)
+	var tablas := Casa.suelo(0, Color("a86a4c"), Color("633a34"))
+	adornos.tono = Color("ffd08c")
+	Casa.sala(self, medidas, Casa.papel(Color("561533"), Color("8a2c4c"), Color("7a2f3e"), 1.1, 1.0, 0, Color("d69a4c")), Casa.suelo(4, Color("8a4a4c"), Color("421d30")), Casa.techo(0, Color("3d1230"), Color("8e3350"), Vector2(2.3333, 2.25)), crema)
+	Casa.vigas(self, medidas, Vector2(2.3333, 2.25), crema, Vector2(0.24, 0.24))
+	adornos.pintar([vino, rojo, tablas])
+	adornos.alfombra(Vector3(0, 0, -4.75), Vector2(2.1, 9.3), Color("9c1f3c"), Color("e0b050"), Color("3a1440"), false, 0.0, 1.05)
 	# Escenario con dos rampas: una hacia el público y otra hacia la calle.
 	Casa.caja(self, Vector3(0, ESCENARIO * 0.5, -12.9), Vector3(14, ESCENARIO, 4.6), tablas)
-	Casa.caja(self, Vector3(0, ESCENARIO, -10.62), Vector3(14, 0.1, 0.12), oro, false)
 	_rampa(-10.6, 1.0, 2.2)
 	_rampa(-15.2, -1.0, 2.6)
-	for i in 5:
-		Casa.caja(self, Vector3(-4.8 + i * 2.4, 0.66, -10.72), Vector3(0.3, 0.13, 0.14), Casa.color(Color("ffb75a"), 0.4, 0.5), false)
-	var rojo := Casa.color(Color("a81e3a"), 0.95)
-	rojo.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_embocadura(crema, vino, rojo)
+	_decorado_de_carton()
 	for lado: float in [-1.0, 1.0]:
-		_telon(Vector3(lado * 5.95, 0.6, -10.95), 2.1, 5.2, rojo)
-		var medio := _telon(Vector3(lado * 3.5, 0.6, -15.05), 7.0, 5.0, rojo)
-		medio.set_meta("lado", lado)
-		_telon_fondo.append(medio)
-	Casa.caja(self, Vector3(0, 5.7, -10.85), Vector3(14, 1.3, 0.16), rojo, false)
-	for i in 14:
-		var pico := MeshInstance3D.new()
-		var forma := PrismMesh.new()
-		forma.size = Vector3(1.0, 0.45, 0.14)
-		pico.mesh = forma
-		pico.material_override = rojo if i % 2 else oro
-		pico.position = Vector3(-6.5 + i, 4.85, -10.84)
-		pico.rotation.z = PI
-		add_child(pico)
+		for z: float in [-2.7, -6.1]:
+			_palco(lado, z, crema, vino, rojo)
+		for z: float in [-0.95, -4.4, -9.75]:
+			adornos.poner("columna", Vector3(lado * 6.95, 0, z), -lado * 90.0, Vector3(1.0, 6.05 / 3.96, 0.85), Color("f0cf96"), true)
+		Casa.llama(self, Vector3(lado * 6.0, 2.6, -4.4), Color("ffc98a"), 1.9, 6.5)
 	for fila in 2:
 		for lado: float in [-1.0, 1.0]:
 			for i in 3:
 				Casa.mueble(self, "butaca", Vector3(lado * (3.0 + i * 1.05), 0, -4.4 - fila * 1.75), 180, 1.05)
+	for datos: Array in [[3.0, -4.42, "chistera"], [-3.0, -4.42, "gorro_fiesta"], [-3.0, -6.17, "chistera"], [-4.05, -6.17, ""]]:
+		adornos.invitado(Vector3(datos[0], 0.06, datos[1]), 180, datos[2])
+	adornos.colgar("arana_grande", Vector3(0, 6.25, -4.3), 0.1, 11.0, 1.55, Color("ffcf9a"))
 	Casa.mueble(self, "sillon", SITIO_CONDESA + Vector3(0, 0, 0.25), 180, 1.55)
 	monstruo = poner_monstruo("condesa", SITIO_CONDESA + Vector3(0, -0.12, -0.25), 180)
 	usable(SITIO_CONDESA + Vector3(0, 1.4, -0.4), _que_ofrecer, func(_quien: Jugador) -> void: avisar("ofrezco"), 1.2)
@@ -106,19 +102,102 @@ func amueblar() -> void:
 		pariente.flota = 0.1 if cual in ["trasto", "evaristo"] else 0.0
 		_familia[cual] = pariente
 	Casa.mueble(self, "microfono", Vector3(0.45, ESCENARIO, -11.4), 180, 0.7, false)
-	var mesilla := Casa.mueble(self, "mesa", Vector3(2.3, 0, -17.4), 0, 0.85)
-	_telefono = Casa.mueble(mesilla, "telefono", Vector3(0, 0.69, 0), 0, 1.0, false)
-	Casa.llama(self, Vector3(-6.2, 3.0, -4.0), Color("ffc98a"), 1.8, 6.0)
-	Casa.llama(self, Vector3(6.2, 3.0, -4.0), Color("ffc98a"), 1.8, 6.0)
+	_camerinos()
+	for lado: float in [-1.0, 1.0]:
+		adornos.vela(Vector3(lado * 3.2, 5.1, -9.7), 1.2, 4.6, 0.0)
 	_focos.append(Casa.foco(self, Vector3(-4.5, 5.6, -6.0), Vector3(-1.0, 0.8, FILA), Color("ffe6c0"), 5.0, 14.0, 30.0, true))
 	_focos.append(Casa.foco(self, Vector3(4.5, 5.6, -6.0), Vector3(1.0, 0.8, FILA), Color("ffd0dc"), 4.0, 14.0, 30.0))
 	_focos.append(Casa.foco(self, Vector3(0.8, 5.2, -11.5), SITIO_CONDESA + Vector3(0, 1.4, 0), Color("cfd8ff"), 5.0, 9.0, 20.0))
 	colgar_cuadro(Vector3(-6.92, 1.1, -8.6), 90, 1.2)
+	for datos: Array in [[-3.2, 0], [3.2, 1], [-5.3, 6], [5.3, 14]]:
+		adornos.cuadro(Vector3(datos[0], 2.6, -0.01), 180, Vector2(1.1, 1.38), datos[1], datos[1] < 2, datos[0] * 0.7)
+	adornos.cuadro(Vector3(6.98, 2.3, -8.7), -90, Vector2(1.15, 1.44), 15, false, 3.0)
+	adornos.polvo(130, Color("ffdcae"), 0.55)
+	adornos.rincones(1.1)
+
+
+# El marco dorado del escenario, con su telón, sus máscaras y sus candilejas.
+func _embocadura(crema: Material, vino: Material, rojo: ShaderMaterial) -> void:
+	for lado: float in [-1.0, 1.0]:
+		_telon(Vector3(lado * 5.85, 0.6, -10.95), 2.3, 5.2, rojo)
+		var medio := _telon(Vector3(lado * 3.5, 0.6, -15.05), 7.0, 5.0, rojo)
+		medio.set_meta("lado", lado)
+		_telon_fondo.append(medio)
+		adornos.poner("columna", Vector3(lado * 6.62, 0, -10.42), 0, Vector3(1.25, 5.55 / 3.96, 1.25), Color("ffcf7a"), true)
+		adornos.obra.caja(Vector3(lado * 6.62, 5.62, -10.42), Vector3(0.95, 0.16, 0.95), adornos.oro, Basis.IDENTITY, 0.03)
+		for i in 4:
+			var x := lado * (1.65 + i * 1.1)
+			adornos.obra.caja(Vector3(x, 0.69, -10.5), Vector3(0.34, 0.2, 0.1), adornos.oro, Basis(Vector3.RIGHT, -0.35), 0.04)
+			adornos.halo(Vector3(x, 0.8, -10.66), 0.62, Color("ffc98a"), 0.45, 0.0)
+	Casa.caja(self, Vector3(0, 6.02, -10.72), Vector3(14, 0.78, 0.4), vino, false)
+	adornos.obra.caja(Vector3(0, 5.66, -10.6), Vector3(14, 0.1, 0.5), adornos.oro, Basis.IDENTITY, 0.03)
+	adornos.obra.caja(Vector3(0, ESCENARIO, -10.6), Vector3(14, 0.1, 0.16), adornos.oro, Basis.IDENTITY, 0.03)
+	adornos.obra.caja(Vector3(0, 0.06, -10.58), Vector3(14, 0.12, 0.06), adornos.oro, Basis.IDENTITY, 0.02)
+	for lado: float in [-1.0, 1.0]:
+		for i in 4:
+			adornos.obra.caja(Vector3(lado * (1.85 + i * 1.3), 0.32, -10.59), Vector3(1.08, 0.32, 0.05), vino, Basis.IDENTITY, 0.015)
+			adornos.obra.caja(Vector3(lado * (1.85 + i * 1.3), 0.32, -10.56), Vector3(0.15, 0.15, 0.03), adornos.oro, Basis(Vector3.BACK, PI * 0.25), 0.01)
+			adornos.obra.caja(Vector3(lado * (1.7 + i * 1.35), 6.04, -10.5), Vector3(0.24, 0.24, 0.05), adornos.oro, Basis(Vector3.BACK, PI * 0.25), 0.015)
+	adornos.obra.guardamalleta(Transform3D(Basis.IDENTITY, Vector3(0, 5.64, -10.9)), 13.2, 1.15, rojo, 7, 0.24)
+	adornos.poner("mascaras", Vector3(0, 5.95, -10.48), 0, 1.7)
+	adornos.obra.caja(Vector3(0, 6.05, -9.6), Vector3(11.0, 0.07, 0.07), crema, Basis.IDENTITY, 0.02)
+	for i in 6:
+		adornos.poner("foco_teatro", Vector3(-4.75 + i * 1.9, 6.02, -9.6), 180.0 + (i - 2.5) * 9.0, 1.15)
+
+
+# El decorado del concurso, todo de cartón.
+func _decorado_de_carton() -> void:
+	adornos.poner("castillo_carton", Vector3(-3.05, ESCENARIO, -14.55), 0, 1.3, Color.WHITE, true)
+	adornos.poner("arbol_carton", Vector3(-5.75, ESCENARIO, -14.35), 12, 1.35, Color.WHITE, true)
+	adornos.poner("arbol_carton", Vector3(2.35, ESCENARIO, -14.55), -6, 1.5, Color.WHITE, true)
+	adornos.poner("ola", Vector3(5.1, ESCENARIO, -14.6), 0, 1.25)
+	adornos.poner("ola", Vector3(4.6, ESCENARIO, -14.3), 0, 1.0)
+	adornos.colgar("luna_carton", Vector3(3.6, 6.3, -14.7), 0.9, 0, 1.35)
+	for datos: Array in [[-2.5, -10.95, 30.0], [2.2, -11.05, -50.0], [3.9, -10.95, 80.0]]:
+		adornos.poner("flores", Vector3(datos[0], ESCENARIO + 0.1, datos[1]), datos[2], 0.9, Color.WHITE, false, Vector3(82, 0, 0))
+
+
+# Un palco en la pared, con cortinas y con público de toda la vida. O de toda la muerte.
+func _palco(lado: float, z: float, crema: Material, vino: Material, rojo: ShaderMaterial) -> void:
+	var y := 2.8
+	var obra := adornos.obra
+	obra.caja(Vector3(lado * 6.42, y, z), Vector3(1.2, 0.14, 2.7), crema, Basis.IDENTITY, 0.03)
+	obra.caja(Vector3(lado * 5.93, y + 0.42, z), Vector3(0.1, 0.76, 2.62), vino, Basis.IDENTITY, 0.02)
+	obra.caja(Vector3(lado * 5.92, y + 0.83, z), Vector3(0.2, 0.08, 2.78), adornos.oro, Basis.IDENTITY, 0.03)
+	obra.caja(Vector3(lado * 5.9, y + 0.1, z), Vector3(0.14, 0.06, 2.72), adornos.oro, Basis.IDENTITY, 0.02)
+	for k: float in [-1.0, 0.0, 1.0]:
+		obra.caja(Vector3(lado * 5.87, y + 0.45, z + k * 0.82), Vector3(0.04, 0.24, 0.24), adornos.oro, Basis(Vector3.RIGHT, PI * 0.25), 0.015)
+	for k: float in [-1.0, 1.0]:
+		obra.caja(Vector3(lado * 6.42, y + 0.42, z + k * 1.28), Vector3(1.0, 0.76, 0.08), vino, Basis.IDENTITY, 0.02)
+		for paso: Array in [[0.16, 0.85], [0.33, 0.58], [0.5, 0.32]]:
+			obra.caja(Vector3(lado * (7.0 - paso[1] * 0.5), y - paso[0], z + k * 0.95), Vector3(paso[1], 0.19, 0.2), crema, Basis.IDENTITY, 0.04)
+		obra.cortina(Transform3D(Basis(Vector3.UP, -lado * PI * 0.5), Vector3(lado * 6.36, y + 2.55, z + k * 0.68)), 1.3, 1.8, rojo, k * lado, 0.62, 8)
+	obra.caja(Vector3(lado * 6.97, y + 1.35, z), Vector3(0.04, 2.5, 2.5), vino)
+	obra.caja(Vector3(lado * 6.55, y + 2.62, z), Vector3(0.95, 0.14, 2.86), crema, Basis.IDENTITY, 0.03)
+	obra.guardamalleta(Transform3D(Basis(Vector3.UP, -lado * PI * 0.5), Vector3(lado * 6.3, y + 2.56, z)), 2.74, 0.5, rojo, 4, 0.18)
+	adornos.vela(Vector3(lado * 5.6, y + 0.7, z), 0.9, 3.4, 0.0)
+	adornos.invitado(Vector3(lado * 6.55, y + 0.06, z - 0.5), -lado * 128.0, "chistera" if lado * z > 0.0 else "gorro_fiesta")
+	adornos.poner("fantasmita", Vector3(lado * 6.45, y + 0.72, z + 0.55), -lado * 115.0, 1.1)
+	adornos.poner("aplique", Vector3(lado * 6.98, 1.85, z), -lado * 90.0, 1.2)
+
+
+# Detrás del telón: trajes, espejo, baúl y el teléfono.
+func _camerinos() -> void:
+	var mesilla := Casa.mueble(self, "mesa", Vector3(2.3, 0, -17.4), 0, 0.85)
+	_telefono = Casa.mueble(mesilla, "telefono", Vector3(0, 0.69, 0), 0, 1.0, false)
+	adornos.apoyar("perchero", Vector3(-2.6, 0, -17.35), 15)
+	adornos.apoyar("espejo", Vector3(-4.6, 0, -17.4), 12, 1.05)
+	adornos.apoyar("baul", Vector3(-6.1, 0, -16.9), 50, 1.1)
+	adornos.apoyar("regalos", Vector3(4.6, 0, -17.35), -10, 1.1)
+	adornos.apoyar("caballito", Vector3(6.1, 0, -16.6), -60)
+	adornos.poner("globos", Vector3(5.6, 0, -17.6), 0, 1.0)
+	adornos.vela(Vector3(-3.4, 1.8, -16.6), 1.0, 4.2, 0.0)
+	adornos.vela(Vector3(3.2, 1.8, -16.6), 1.0, 4.2, 0.0)
 
 
 func _rampa(z: float, sentido: float, ancho: float) -> void:
 	var largo := 1.6
-	var cuerpo := Casa.caja(self, Vector3(0, ESCENARIO * 0.5 - 0.07, z + sentido * largo * 0.5), Vector3(ancho, 0.14, Vector2(largo, ESCENARIO).length()), Casa.color(Color("7a2440")), false)
+	var cuerpo := Casa.caja(self, Vector3(0, ESCENARIO * 0.5 - 0.07, z + sentido * largo * 0.5), Vector3(ancho, 0.14, Vector2(largo, ESCENARIO).length()), Casa.madera(Color("9c1f3c"), 0.0, 0.95), false)
 	cuerpo.rotation.x = sentido * atan2(ESCENARIO, largo)
 	var choque := Casa.choque(self, cuerpo.position, Vector3(ancho, 0.14, Vector2(largo, ESCENARIO).length()))
 	choque.rotation.x = cuerpo.rotation.x
@@ -135,6 +214,7 @@ func _telon(donde: Vector3, ancho: float, alto: float, material: Material) -> No
 		for y in 2:
 			var hondo := 0.09 if y == 0 else 0.05
 			tela.set_normal(Vector3(-cos(fase) * 0.75, 0, 1).normalized())
+			tela.set_uv(Vector2(t * ancho, y * alto))
 			tela.add_vertex(Vector3((t - 0.5) * ancho, y * alto, sin(fase) * hondo))
 	for i in pasos:
 		for k: int in [0, 1, 2, 2, 1, 3]:
@@ -325,8 +405,9 @@ func terminar() -> void:
 	todos("telefono")
 	await esperar(3.0)
 	await decir("telefono", "¿Es la pizzería? Quería una familiar. Sin prisa.")
-	await decir("telefono", "Es para la casa de enfrente. La de Doña Pura.")
-	if partida.jugadores().any(func(j: Jugador) -> bool: return j.personaje().id == "pura"):
+	var vecina := partida.jugadores().filter(func(j: Jugador) -> bool: return j.personaje().id == "pura")
+	await decir("telefono", "Es para la casa de enfrente. La de %s." % ((vecina[0] as Jugador).nombre() if vecina else "Doña Pura"))
+	if vecina:
 		await decir("pura", "¿La mía? …Pero si yo vivo sola.")
 	else:
 		await decir("abelardo", "Qué raro. Doña Pura vive sola.")
@@ -776,20 +857,13 @@ func _hacer_calle() -> void:
 		loma.material_override = Casa.color(Color(colina[3]))
 		calle.add_child(loma)
 	# La fachada de la mansión, para quien mire atrás.
-	var piedra := Casa.color(Color("4b3a5e"))
+	var piedra := Casa.madera(Color("5a4670"), 0.0, 0.9)
 	for lado: float in [-1.0, 1.0]:
 		Casa.caja(calle, Vector3(lado * (Casa.PUERTA.x * 0.5 + 8.0), 4.5, 0.05), Vector3(16.0, 9.0, 0.3), piedra, false)
-		for i in 2:
-			for alto: float in [2.0, 5.6]:
-				var hueco := Vector3(lado * (3.4 + i * 3.6), alto, -0.14)
-				Casa.caja(calle, hueco, Vector3(1.5, 2.0, 0.1), Casa.color(Color("2a1c38")), false)
-				Casa.caja(calle, hueco + Vector3(0, 0, -0.04), Vector3(1.2, 1.7, 0.08), Casa.color(Color("ffc870"), 0.6, 0.55 if (i + int(alto)) % 2 else 0.0), false)
 	Casa.caja(calle, Vector3(0, 5.8, 0.05), Vector3(Casa.PUERTA.x, 6.4, 0.3), piedra, false)
 	# Nadie se pierde por el campo.
 	for lado: float in [-1.0, 1.0]:
 		Casa.choque(calle, Vector3(lado * 7.0, 1.5, -5.0), Vector3(0.3, 3.0, 12.0))
-		for i in 3:
-			Casa.mueble(calle, "valla", Vector3(lado * (2.35 + i * 2.2), 0, -4.9), 0, 1.0, false)
 		for i in 5:
 			Casa.mueble(calle, "valla", Vector3(1.8 + lado * (2.0 + i * 2.2), 0, -9.0), 0, 1.0, false)
 	Casa.choque(calle, Vector3(0, 1.5, -8.0), Vector3(16, 3.0, 0.3))
@@ -818,6 +892,85 @@ func _hacer_calle() -> void:
 		cuerno.rotation.z = -lado * 0.4
 	Casa.luz(calle, Vector3(6.5, 5.0, -8.5), Color("ffc98f"), 4.2, 16.0)
 	Casa.luz(calle, Vector3(-5.0, 4.0, -3.5), Color("ff9f8a"), 1.8, 14.0)
+	_jardin(calle)
+
+
+# El jardín y la fachada, con todo lo que nadie ve al entrar porque es de noche.
+func _jardin(calle: Node3D) -> void:
+	var fuera := Decorado.new()
+	fuera.medidas = Vector3(30, 9, 20)
+	fuera.tono = Color("ffd08c")
+	calle.add_child(fuera)
+	var piedra := Casa.madera(Color("8a7a9c"), 0.0, 0.8)
+	fuera.pintar([piedra])
+	_fachada(fuera, piedra)
+	for lado: float in [-1.0, 1.0]:
+		fuera.poner("columna", Vector3(lado * 1.35, 0, -0.75), 180, Vector3(0.8, 0.78, 0.8), Color("b9a6c8"), true)
+		fuera.poner("farola", Vector3(lado * 1.75, 0, -4.3), lado * 30.0, 1.0, Color.WHITE, true)
+		fuera.halo(Vector3(lado * 1.75, 2.8, -4.3), 0.8, Color("ffd08c"), 0.5)
+		fuera.poner("calabaza", Vector3(lado * 1.9, 0, -1.0), 180.0 + lado * 25.0, 1.3)
+		for i in 3:
+			fuera.poner("verja", Vector3(lado * (2.75 + i * 2.05), 0, -4.9), 0, Vector3(1.0, 0.85, 1.0), Color.WHITE, true)
+		fuera.poner("lapida", Vector3(lado * 3.9, 0, -2.4), 180.0 + lado * 14.0, 1.0, Color.WHITE, true)
+		fuera.poner("flores", Vector3(lado * 3.5, 0, -2.75), 0, 1.0)
+	fuera.poner("lapida_pato", Vector3(5.4, 0, -2.9), 165, 1.05, Color.WHITE, true)
+	fuera.poner("lapida", Vector3(-5.6, 0, -3.1), 200, 1.15, Color.WHITE, true)
+	fuera.obra.caja(Vector3(0, 3.2, -0.6), Vector3(3.5, 0.2, 1.3), piedra, Basis.IDENTITY, 0.05)
+	fuera.obra.caja(Vector3(0, 3.36, -0.6), Vector3(3.8, 0.12, 1.5), piedra, Basis.IDENTITY, 0.04)
+	fuera.poner("busto_pato", Vector3(0, 3.42, -0.75), 180, 1.5)
+	fuera.poner("gato", Vector3(2.35, 0.98, -8.98), 180, 0.9)
+	fuera.cerrar()
+
+
+# Desde fuera, la mansión parece casi acogedora. En las ventanas, la familia dice adiós.
+func _fachada(fuera: Decorado, piedra: Material) -> void:
+	var sillares := [Casa.madera(Color("6b5684"), 0.0, 0.9), Casa.madera(Color("4d3b62"), 0.0, 0.9)]
+	var pizarra := Casa.madera(Color("3a3560"), 0.0, 0.7)
+	var suerte := RandomNumberGenerator.new()
+	suerte.seed = 1726
+	for i in 110:
+		var x := suerte.randf_range(-11.0, 11.0)
+		var y := 0.5 + suerte.randi() % 20 * 0.42
+		var ventana := absf(absf(absf(x) - 5.2) - 1.8) < 1.35 and fposmod(y - 0.75, 3.8) < 2.75
+		if absf(x) > 2.0 and not ventana:
+			fuera.obra.caja(Vector3(x, y, -0.105), Vector3(suerte.randf_range(0.5, 0.95), 0.34, 0.05), sillares[i % 2], Basis.IDENTITY, 0.02)
+	for y: float in [0.16, 4.02, 8.86]:
+		fuera.obra.caja(Vector3(0, y, -0.16) if y > 1.0 else Vector3(-6.4, y, -0.16), Vector3(23.0 if y > 1.0 else 10.0, 0.2, 0.2), piedra, Basis.IDENTITY, 0.04)
+	fuera.obra.caja(Vector3(6.4, 0.16, -0.16), Vector3(10.0, 0.2, 0.2), piedra, Basis.IDENTITY, 0.04)
+	var quienes := [3, 0, 1, 0, 0, 2, 0, 3]
+	for i in 8:
+		var lado := -1.0 if i % 2 else 1.0
+		var base := Transform3D(Basis(Vector3.UP, PI), Vector3(lado * (3.4 + (i / 2) % 2 * 3.6), 0.95 if i < 4 else 4.75, -0.1))
+		var dentro := ShaderMaterial.new()
+		dentro.shader = preload("res://juego/casa/encendida.gdshader")
+		dentro.set_shader_parameter("quien", quienes[i])
+		dentro.set_shader_parameter("fase", i * 0.29)
+		fuera.cristal(base.translated_local(Vector3(0, 1.15, 0.012)), Vector2(1.3, 2.3), dentro)
+		fuera.marco_ojival(base, Vector2(1.3, 2.3), piedra)
+	# San Pato, encima de la puerta.
+	var santo := ShaderMaterial.new()
+	santo.shader = preload("res://juego/casa/vidriera.gdshader")
+	santo.set_shader_parameter("tam", Vector2(1.9, 3.1))
+	santo.set_shader_parameter("fuerza", 1.25)
+	var arriba := Transform3D(Basis(Vector3.UP, PI), Vector3(0, 4.95, -0.1))
+	fuera.cristal(arriba.translated_local(Vector3(0, 1.55, 0.012)), Vector2(1.9, 3.1), santo)
+	fuera.obra.barrido(Obra.ojiva(1.9, 3.1), Obra.MARCO, arriba, piedra, false, 1.3)
+	fuera.obra.caja(Vector3(0, 4.88, -0.22), Vector3(2.5, 0.12, 0.3), piedra, Basis.IDENTITY, 0.03)
+	# Tejado de pizarra con tres hastiales, chimeneas y un gato que lo vigila todo.
+	for datos: Array in [[0.0, 5.2, 3.4], [-6.6, 3.6, 2.3], [6.6, 3.6, 2.3]]:
+		var hastial := MeshInstance3D.new()
+		hastial.mesh = PrismMesh.new()
+		hastial.mesh.size = Vector3(datos[1], datos[2], 0.3)
+		hastial.material_override = piedra
+		hastial.position = Vector3(datos[0], 8.95 + datos[2] * 0.5, 0.05)
+		fuera.add_child(hastial)
+		var falda := atan2(datos[2], datos[1] * 0.5)
+		for lado: float in [-1.0, 1.0]:
+			fuera.obra.caja(Vector3(datos[0] + lado * datos[1] * 0.25, 8.99 + datos[2] * 0.5, -0.1), Vector3(Vector2(datos[1] * 0.5, datos[2]).length() + 0.3, 0.2, 0.7), pizarra, Basis(Vector3.BACK, -lado * falda), 0.04)
+		fuera.obra.caja(Vector3(datos[0], 9.5 + datos[2] * 0.28, -0.12), Vector3(0.5, 0.5, 0.1), Casa.color(Color("ffcf7a"), 0.7, 0.9), Basis(Vector3.BACK, PI * 0.25), 0.03)
+	for x: float in [-3.7, 3.9, 9.6]:
+		fuera.obra.caja(Vector3(x, 9.9, 0.3), Vector3(0.7, 2.1, 0.6), piedra, Basis.IDENTITY, 0.04)
+		fuera.obra.caja(Vector3(x, 11.0, 0.3), Vector3(0.86, 0.16, 0.76), pizarra, Basis.IDENTITY, 0.04)
 
 
 func _timbre() -> void:
@@ -848,6 +1001,7 @@ func _fin(titulos: Array) -> void:
 	acabado = true
 	Sonido.musica("tema", 1.5)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	partida.raton_suelto = true
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 8)
 	caja.add_child(_centrado("ScaryNight", 76, Estilo.PIZZA, 1.5))
@@ -858,6 +1012,14 @@ func _fin(titulos: Array) -> void:
 		caja.add_child(_centrado("%s: %s" % [titulo[1], titulo[0]], 20, Estilo.SUAVE, 0.3))
 	caja.add_child(HSeparator.new())
 	caja.add_child(_centrado("Pulsa Intro para volver a jugar" if manda() else "Quien creó la partida puede empezar otra", 22, Estilo.PIZZA, 0.6))
+	if Propina.hay():
+		var aire := Control.new()
+		aire.custom_minimum_size.y = 18
+		caja.add_child(aire)
+		var invita := Propina.boton()
+		invita.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		invita.focus_mode = Control.FOCUS_NONE # Intro es para volver a jugar
+		caja.add_child(invita)
 	Marcador.colocar(partida.marcador.capa, caja, 0.5, 0.5)
 
 

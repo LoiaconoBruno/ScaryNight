@@ -96,3 +96,24 @@ static func tecla(frase: String, tam := 18) -> PanelContainer:
 	caja.add_child(etiqueta)
 	caja.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return caja
+
+
+## Una porción de pizza dibujada, de 36 por 46.
+static func porcion(tam := 1.0) -> Control:
+	var masa := Polygon2D.new()
+	masa.polygon = PackedVector2Array([Vector2(0, 6), Vector2(17, 0), Vector2(34, 6), Vector2(17, 44)])
+	masa.color = PIZZA
+	masa.scale = Vector2.ONE * tam
+	for donde: Vector2 in [Vector2(12, 13), Vector2(22, 12), Vector2(17, 25)]:
+		var rodaja := Polygon2D.new()
+		rodaja.color = Color("e5402f")
+		var bordes := PackedVector2Array()
+		for i in 10:
+			bordes.append(donde + Vector2.from_angle(TAU * i / 10.0) * 3.6)
+		rodaja.polygon = bordes
+		masa.add_child(rodaja)
+	var sitio := Control.new()
+	sitio.custom_minimum_size = Vector2(36, 46) * tam
+	sitio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sitio.add_child(masa)
+	return sitio

@@ -9,6 +9,8 @@ signal abandonada
 enum Fase { ESPERA, LLEGADA, PRESENTACION, JUEGO, RISA }
 
 const SALAS: Array[String] = ["vestibulo", "pasillo", "cocina", "baile", "biblioteca", "dormitorio", "teatro"]
+## «Uno es el malo» se juega aparte, en una sala que no sale en la noche de siempre.
+const CAZA := 7
 ## Lo que se puede quedar en la cabeza: cuánto sube y a qué tamaño.
 const SOMBREROS := {
 	"cojin": [0.0, 0.8], "pato": [0.0, 0.9], "piano": [-0.05, 0.36], "silla": [0.0, 0.5], "armario": [0.0, 0.26],
@@ -22,7 +24,13 @@ var fase := Fase.ESPERA
 var risa := 0.0
 ## Mi menú está abierto: la partida sigue, pero mis teclas no hacen nada.
 var pausa := false
+## En la pantalla del final el ratón queda libre, para poder pulsar botones.
+var raton_suelto := false
 var titulos: Array = []
+## A qué se va a jugar: a la noche de siempre o a «Uno es el malo».
+var de_caza := false
+## Quién hará de malo. 0: a suertes, entre quienes menos veces lo hayan sido.
+var malo := 0
 ## Lo que tarda un mensaje en ir y volver a quien está más lejos, en segundos.
 var retraso := 0.0
 
@@ -38,6 +46,11 @@ var _entorno := Environment.new()
 var _tuve_raton := false
 var _ecos: Dictionary[int, float] = {}
 var _otro_eco := 0.0
+var _veces_malo: Dictionary[int, int] = {}
+## Cómo ha pedido llamarse cada cual. Solo lo sabe el jugador 1.
+var _pedidos: Dictionary[int, String] = {}
+## Cómo se llama cada cual, ya sin repetidos.
+var _nombres := {}
 
 
 func _ready() -> void:
@@ -50,7 +63,9 @@ func _ready() -> void:
 	_entorno.tonemap_exposure = Ajustes.leer("brillo")
 	Ajustes.cambiado.connect(func(clave: String) -> void:
 		if clave == "brillo":
-			_entorno.tonemap_exposure = Ajustes.leer("brillo"))
+			_entorno.tonemap_exposure = Ajustes.leer("brillo")
+		elif clave == "nombre":
+			_decir_mi_nombre())
 	mundo.environment = _entorno
 	add_child(mundo)
 	marcador = Marcador.new()
@@ -67,6 +82,8 @@ func _ready() -> void:
 	reto = _construir(0, 0.0, true)
 	_ambientar(reto, 0.0)
 	_nuevo_jugador(multiplayer.get_unique_id())
+	if manda():
+		_decir_mi_nombre()
 	marcador.poner_sala("", hora())
 	Sonido.musica(reto.musica_previa)
 
@@ -106,15 +123,61 @@ func _nuevo_jugador(id: int) -> Jugador:
 	nuevo.position = reto.sitio(nuevo.puesto)
 	_gente.add_child(nuevo)
 	_lista.append(nuevo)
+	_nombrar(nuevo)
 	return nuevo
+
+
+# Cada uno dice cómo se llama y el jugador 1 los reparte.
+func _decir_mi_nombre() -> void:
+	_me_llamo.rpc_id(1, Jugador.nombre_limpio(Ajustes.leer("nombre")))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _me_llamo(como: String) -> void:
+	if manda():
+		_pedidos[multiplayer.get_remote_sender_id()] = Jugador.nombre_limpio(como)
+		_poner_nombres.rpc(_sin_repetidos())
+
+
+# Si dos quieren llamarse igual, quien llegó después lleva un número.
+func _sin_repetidos() -> Dictionary:
+	var cuales := {}
+	var usados: Array[String] = []
+	for alguien in _lista:
+		var quiere: String = _pedidos.get(alguien.id, "")
+		if quiere == "":
+			quiere = alguien.personaje().nombre
+		var queda := quiere
+		var veces := 1
+		while queda.to_lower() in usados:
+			veces += 1
+			queda = "%s %d" % [quiere, veces]
+		usados.append(queda.to_lower())
+		cuales[alguien.id] = queda
+	return cuales
+
+
+@rpc("authority", "call_local", "reliable")
+func _poner_nombres(cuales: Dictionary) -> void:
+	_nombres = cuales
+	for alguien in _lista:
+		_nombrar(alguien)
+
+
+func _nombrar(alguien: Jugador) -> void:
+	alguien.llamarse(str(_nombres.get(alguien.id, "")).left(Jugador.LARGO_NOMBRE + 2))
+	marcador.llamar(alguien.personaje().id, alguien.nombre())
 
 
 func _entra(id: int) -> void:
 	_nuevo_jugador(id)
 	yo().presentarse(id)
+	if id == 1:
+		_decir_mi_nombre()
 	Sonido.efecto("entra", -8.0)
 	if manda():
 		_poner_al_dia.rpc_id(id, sala, reto.position.z, fase, risa, titulos, reto.estado())
+		_elegir.rpc_id(id, de_caza, malo)
 		if pizza.visible:
 			pizza.contar_a(id)
 
@@ -125,6 +188,8 @@ func _sale(id: int) -> void:
 		return
 	var donde := quien.global_position
 	_ecos.erase(id)
+	_pedidos.erase(id)
+	_nombres.erase(id)
 	_lista.erase(quien)
 	quien.queue_free()
 	Sonido.efecto("sale", -8.0)
@@ -147,6 +212,7 @@ func _poner_al_dia(cual: int, z: float, que_fase: Fase, cuanta: float, los_titul
 		reto.entrada.poner(false)
 		_ambientar(reto, 0.0)
 		yo().colocar(reto.sitio(yo().puesto))
+		yo().linterna = true
 		marcador.poner_sala(reto.titulo, hora())
 		_poner_fase(que_fase)
 		_poner_risa(cuanta)
@@ -186,9 +252,54 @@ func _contestar(cuando: int) -> void:
 
 ## Desde la sala de espera, quien creó la partida da comienzo a la noche.
 func empezar() -> void:
-	if manda() and fase == Fase.ESPERA:
-		_cuentas.clear()
+	if not manda() or fase != Fase.ESPERA:
+		return
+	if de_caza and _lista.size() < 2:
+		marcador.poner_nota("Para que uno sea el malo hacen falta al menos dos", 3.0)
+		return
+	_cuentas.clear()
+	if de_caza:
+		_cazar()
+	else:
 		_noche()
+
+
+## Quien creó la partida decide a qué se juega y quién hará de malo.
+func elegir(caza: bool, quien: int) -> void:
+	if manda() and fase == Fase.ESPERA:
+		_elegir.rpc(caza, quien)
+
+
+@rpc("authority", "call_local", "reliable")
+func _elegir(caza: bool, quien: int) -> void:
+	de_caza = caza
+	malo = quien
+
+
+## A quién le toca hacer de malo: al elegido o a uno de los que menos veces lo han sido.
+func malo_de_turno() -> int:
+	var elegido := malo if jugador(malo) else 0
+	if elegido == 0:
+		var veces := func(j: Jugador) -> int: return _veces_malo.get(j.id, 0)
+		var menos: int = _lista.map(veces).min()
+		elegido = (_lista.filter(func(j: Jugador) -> bool: return veces.call(j) == menos).pick_random() as Jugador).id
+	_veces_malo[elegido] = _veces_malo.get(elegido, 0) + 1
+	return elegido
+
+
+# «Uno es el malo»: una sola sala, y al acabar, otra vez a la puerta.
+func _cazar() -> void:
+	_ir_a.rpc(CAZA)
+	_poner_fase.rpc(Fase.PRESENTACION)
+	await reto.presentar()
+	_poner_fase.rpc(Fase.JUEGO)
+	await reto.dirigir()
+	_poner_fase.rpc(Fase.RISA)
+	await reto.celebrar()
+	await _repartir_premios()
+	await esperar(3.5)
+	otra_vez()
+	_elegir.rpc(true, 0)
 
 
 ## Empieza la noche en otra sala. Solo lo usan las pruebas.
@@ -317,11 +428,11 @@ func _contar_atras(frase: String) -> void:
 
 
 func hora() -> String:
-	return "%d:00" % (12 if sala == 0 else sala)
+	return "3:33" if sala == CAZA else "%d:00" % (12 if sala == 0 else sala)
 
 
 func _construir(cual: int, z: float, con_entrada: bool) -> Reto:
-	var nuevo: Reto = load("res://juego/retos/" + SALAS[cual] + ".gd").new()
+	var nuevo: Reto = load("res://juego/retos/" + ("caza" if cual == CAZA else SALAS[cual]) + ".gd").new()
 	nuevo.name = "Sala%d" % cual
 	nuevo.numero = cual
 	nuevo.partida = self
@@ -426,7 +537,7 @@ func _repartir_premios() -> void:
 @rpc("authority", "call_local", "reliable")
 func _premiar(lista: Array) -> void:
 	titulos.append_array(lista)
-	marcador.premiar(lista)
+	marcador.premiar(lista, 5.0, reto.premios_abajo)
 	Sonido.efecto("premio", -5.0)
 
 
@@ -485,12 +596,15 @@ func _otra_vez() -> void:
 	fase = Fase.ESPERA
 	risa = 0.0
 	titulos = []
+	raton_suelto = false
 	pizza.lleva = 0
 	pizza.visible = false
 	pizza.en_juego = false
 	pizza.grados = 71.0
 	reto = _construir(0, 0.0, true)
 	_ambientar(reto, 0.0)
+	for alguien in _lista:
+		alguien.como_siempre()
 	var mio := yo()
 	mio.control = Jugador.Mando.LIBRE
 	mio.linterna = false
@@ -505,6 +619,7 @@ func _otra_vez() -> void:
 func _process(delta: float) -> void:
 	if manda():
 		_medir_retraso(delta)
+	_alumbrar_gente()
 	var mio := yo()
 	if not mio:
 		return
@@ -513,14 +628,30 @@ func _process(delta: float) -> void:
 	if pizza.visible and pizza.en_juego:
 		var texto := "La tienes tú" if pizza.lleva == mio.id else ("La lleva " + nombre_de(pizza.lleva) if pizza.lleva else "¡Está en el suelo!")
 		marcador.poner_pizza(pizza.grados, texto)
-	else:
+	elif not reto.lleva_reloj:
 		marcador.poner_pizza(-99.0, "")
 	_vigilar_raton()
+
+
+# A cada cual le dan las velas de la sala que pisa, no las de la que viene.
+func _alumbrar_gente() -> void:
+	for alguien in _lista:
+		alguien.alumbrar(_pintura_en(alguien.global_position))
+	pizza.alumbrar(_pintura_en(pizza.global_position))
+
+
+func _pintura_en(donde: Vector3) -> ShaderMaterial:
+	var cual := _anterior if _anterior and donde.z > reto.position.z else reto
+	return cual.pintura_en(donde)
 
 
 # En el navegador, Esc suelta el ratón sin avisar al juego: hay que darse cuenta.
 func _vigilar_raton() -> void:
 	if DisplayServer.get_name() == "headless":
+		return
+	if raton_suelto:
+		_tuve_raton = false
+		marcador.pedir_raton(false)
 		return
 	var atrapado := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	marcador.pedir_raton(not atrapado and not pausa)
@@ -534,7 +665,7 @@ func _vigilar_raton() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if pausa:
 		return
-	if evento is InputEventMouseButton and evento.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if evento is InputEventMouseButton and evento.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not raton_suelto:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 	elif evento.is_action_pressed("menu"):

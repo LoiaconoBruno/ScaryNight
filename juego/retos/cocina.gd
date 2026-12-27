@@ -46,25 +46,23 @@ func _init() -> void:
 	medidas = Vector3(11, 4.2, 11)
 	titulo = "La cocina"
 	quien = "remedios"
-	ambiente = [Color("6d8a5c"), 0.5, Color("111a14"), 0.018]
+	ambiente = [Color("8a8378"), 0.5, Color("111a14"), 0.018]
 	musica_previa = "cocina"
 	factor = 0.4
 
 
 func amueblar() -> void:
-	var moldura := Casa.color(Color("4a3a58"))
-	Casa.sala(self, medidas, Casa.papel(Color("28403a"), Color("365648"), Color("4d3d5c"), 1.0, 0.7), Casa.suelo(1, Color("76688c"), Color("352c48"), 0.75), Casa.color(Color("1c1c26")), moldura)
-	Casa.mueble(self, "caldero", CALDERO, 0, 1.15)
-	Casa.caja(self, Vector3(0, 0.25, -8.6), Vector3(2.4, 0.5, 1.4), Casa.color(Color("5b3d68")))
-	monstruo = poner_monstruo("remedios", Vector3(0, 0.5, -8.5))
-	Casa.mueble(self, "cocina", Vector3(-4.6, 0, -9.9), 20)
-	Casa.mueble(self, "estante", Vector3(-3.4, 1.7, -10.85), 0, 1.0, false)
-	Casa.mueble(self, "estante", Vector3(3.5, 1.7, -10.85), 0, 1.0, false)
-	Casa.mueble(self, "estante", Vector3(5.32, 1.6, -5.5), -90, 1.0, false)
-	Casa.mueble(self, "mesa_larga", Vector3(4.5, 0, -3.4), 90)
-	Casa.mueble(self, "calavera", Vector3(4.5, 0.93, -3.0), -70, 1.0, false)
-	Casa.mueble(self, "jarron", Vector3(4.6, 0.93, -4.0), 0, 0.8, false)
-	Casa.mueble(self, "planta", Vector3(-4.9, 0, -1.0))
+	var madera := Casa.madera(Color("70493a"))
+	var verde := Casa.madera(Color("3f7a66"))
+	var piedra := Casa.madera(Color("a9b0bc"), 0.0, 0.5)
+	adornos.tono = Color("ffd38a")
+	Casa.sala(self, medidas, Casa.papel(Color("1f4238"), Color("3a7a5c"), Color("70493a"), 0.0, 0.7, 2), Casa.suelo(1, Color("9298b0"), Color("2f3c4c"), 0.75), Casa.techo(3, Color("5a3c2c"), Color("33211c")), madera)
+	adornos.entramado(2.2, madera)
+	adornos.pintar([piedra])
+	_hogar(madera, verde)
+	_alacenas(madera, verde)
+	_fregadero(verde, piedra)
+	_despensa(madera)
 	for lado: float in [-1.0, 1.0]:
 		for i in 3:
 			var donde := Vector3(lado * (2.4 + i * 0.85), 0, -7.4 + i * 0.9)
@@ -72,11 +70,13 @@ func amueblar() -> void:
 			var sapo := poner_monstruo("sapo", donde + Vector3.UP * 0.88, -lado * (18.0 + i * 12.0))
 			sapo.escala = 1.25
 			_sapos.append(sapo)
-	Casa.mueble(self, "lampara", Vector3(0, 3.1, -3.0), 0, 1.1, false)
-	Casa.llama(self, Vector3(0, 2.9, -3.0), Color("c8ffb0"), 1.9, 7.0)
-	_fuego = Casa.llama(self, Vector3(0, 1.7, -6.0), Color("7dff8a"), 2.6, 7.5, true)
-	Casa.llama(self, Vector3(-4.2, 1.0, -9.0), Color("ff9a4a"), 1.8, 4.5)
-	colgar_cuadro(Vector3(-5.42, 0.9, -3.6), 90)
+	Casa.mueble(self, "lampara", Vector3(0, 3.1, -3.3), 0, 1.15, false)
+	Casa.llama(self, Vector3(0, 2.9, -3.0), Color("ffdca0"), 2.1, 8.0)
+	_fuego = Casa.llama(self, Vector3(0, 1.7, -5.6), Color("8dff9a"), 1.7, 5.6, true)
+	Casa.llama(self, Vector3(-3.9, 1.0, -8.8), Color("ff9a4a"), 1.8, 4.8)
+	colgar_cuadro(Vector3(-5.42, 0.9, -4.4), 90)
+	adornos.rincones(0.9)
+	adornos.polvo(60, Color("c8ff9e"))
 	_burbujas = _particulas(26, 1.6, Color("9cf07a"), 0.055)
 	_burbujas.position = Vector3(0, 1.12, -6.3)
 	_burbujas.emission_sphere_radius = 0.5
@@ -92,6 +92,106 @@ func amueblar() -> void:
 	_estallido.spread = 65.0
 	_estallido.initial_velocity_min = 4.0
 	_estallido.initial_velocity_max = 8.0
+
+
+# El caldero, con sus brasas verdes, y la tarima desde la que dirige Remedios.
+func _hogar(madera: Material, verde: Material) -> void:
+	adornos.alfombra(CALDERO + Vector3(0, 0, 0.1), Vector2(4.7, 4.7), Color("1f5140"), Color("c9dc74"), Color("40295c"), true)
+	Casa.mueble(self, "caldero", CALDERO, 0, 1.15)
+	adornos.fuego(CALDERO + Vector3(0, 0.02, 0.1), 0, Vector2(2.3, 0.75), Color("c8ff6a"), Color("22a850"), 0.42)
+	adornos.fuego(CALDERO + Vector3(0, 0.02, 0.85), 0, Vector2(1.2, 0.42), Color("c8ff6a"), Color("22a850"), 0.42)
+	adornos.vela(CALDERO + Vector3(0, 0.3, 0.9), 1.1, 3.4, 0.9, Color("6dff7a"))
+	for i in 9:
+		var a := i * TAU / 9.0
+		adornos.obra.caja(CALDERO + Vector3(cos(a) * 0.86, 0.07, sin(a) * 0.86), Vector3(0.6, 0.13, 0.13), madera, Basis(Vector3.UP, -a + 0.35), 0.045)
+	adornos.niebla(CALDERO, Vector2(5.4, 5.4), Color("7dff8a"), 0.14, 2)
+	Casa.caja(self, Vector3(0, 0.24, -8.6), Vector3(2.4, 0.48, 1.4), madera)
+	adornos.obra.caja(Vector3(0, 0.48, -8.6), Vector3(2.56, 0.07, 1.54), verde, Basis.IDENTITY, 0.02)
+	for x: float in [-0.9, -0.3, 0.3, 0.9]:
+		adornos.obra.caja(Vector3(x, 0.24, -7.89), Vector3(0.46, 0.28, 0.03), verde, Basis.IDENTITY, 0.012)
+	monstruo = poner_monstruo("remedios", Vector3(0, 0.5, -8.5))
+	for lado: float in [-1.0, 1.0]:
+		adornos.poner("velas", Vector3(lado * 1.02, 0.51, -8.05), lado * 40.0, 0.8)
+		adornos.colgar("farol", Vector3(lado * 2.0, 3.9, -9.9), 0.3, lado * 20.0, 1.2)
+		adornos.apoyar("calabaza", Vector3(lado * 1.62, 0, -8.1 - lado * 0.25), lado * -14.0, 1.35 + lado * 0.2, Color.WHITE, false)
+	adornos.vela(Vector3(0, 0.3, -7.6), 0.6, 2.6, 0.0, Color("ff9a3a"))
+	adornos.obra.caja(Vector3(0, 3.5, -10.95), Vector3(3.5, 0.78, 0.06), madera, Basis.IDENTITY, 0.02)
+	adornos.pizarra(Vector3(0, 3.5, -10.93), 0, Vector2(3.2, 0.72), ["Hoy: sopa de sapo", "Mañana: la que sobre"], verde)
+
+
+func _alacenas(madera: Material, verde: Material) -> void:
+	Casa.mueble(self, "cocina", Vector3(-4.6, 0, -10.1), 18)
+	adornos.vela(Vector3(-4.2, 0.8, -9.35), 1.0, 3.6, 0.8, Decorado.CALIDA)
+	adornos.poner("ollas", Vector3(-2.55, 3.35, -10.96), 0, 1.05)
+	Casa.mueble(self, "estante", Vector3(-2.5, 1.6, -10.84), 0, 1.0, false)
+	var baldas := adornos.alacena(Vector3(3.35, 0, -11.0), 0, Vector3(2.7, 2.75, 0.5), verde, madera)
+	adornos.en(baldas[0], "frascos", -0.72, 0, 1.0)
+	adornos.en(baldas[0], "jarron", 0.1, 30, 0.75)
+	adornos.en(baldas[0], "setas", 0.58, 0, 0.8)
+	adornos.en(baldas[0], "dentadura", 1.05, -20, 1.5)
+	adornos.en(baldas[1], "calavera", -1.05, 25, 1.1)
+	adornos.en(baldas[1], "frascos", -0.2, 180, 1.0, Color("ffe2c0"))
+	adornos.en(baldas[1], "libros", 0.85, -15, 1.2)
+	adornos.en(baldas[2], "frascos", 0.68, 0, 1.0, Color("d8ffd0"))
+	adornos.en(baldas[2], "tomate", -0.05, 0, 1.2)
+	adornos.en(baldas[2], "tomate", 0.12, 90, 1.0)
+	adornos.en(baldas[2], "jarron", -0.5, 0, 0.8, Color("9fd8c0"))
+	adornos.en(baldas[2], "palmatoria", -1.0, 0, 1.2)
+	adornos.en(baldas[3], "calabaza", -0.75, 12, 1.1)
+	adornos.en(baldas[3], "caldero", 0.3, 0, 0.42)
+	adornos.en(baldas[3], "velas", 1.0, 0, 0.9)
+	adornos.poner("escoba", Vector3(5.15, 0, -10.66), 30, 1.1, Color.WHITE, true, Vector3(-8, 0, -6))
+	adornos.apoyar("saco", Vector3(5.0, 0, -9.9), -40, 1.1)
+	Casa.mueble(self, "estante", Vector3(5.34, 1.6, -6.6), -90, 1.0, false)
+	Casa.mueble(self, "estante", Vector3(-5.34, 1.7, -2.2), 90, 1.0, false)
+
+
+# Bajo la ventana, el fregadero. El pato se baña en el cubo.
+func _fregadero(verde: Material, piedra: Material) -> void:
+	adornos.ventana(Vector3(-5.5, 1.35, -6.6), 90, Vector2(1.15, 2.15), verde, Vector2(-0.1, 0.32), 0.7)
+	adornos.cortinas(Vector3(-5.5, 3.72, -6.6), 90, 1.95, 1.75, Casa.tela(Color("c2503c"), Color("f2e4c4"), 0.06, 0.15), verde, 0.7)
+	adornos.obra.caja(Vector3(-5.18, 0.44, -6.6), Vector3(0.62, 0.88, 1.92), verde, Basis.IDENTITY, 0.02)
+	adornos.obra.caja(Vector3(-5.16, 0.92, -6.6), Vector3(0.72, 0.09, 2.02), piedra, Basis.IDENTITY, 0.03)
+	for i in 3:
+		adornos.obra.caja(Vector3(-4.86, 0.46, -7.22 + i * 0.62), Vector3(0.03, 0.66, 0.52), verde, Basis.IDENTITY, 0.012)
+		adornos.obra.caja(Vector3(-4.83, 0.52, -7.02 + i * 0.62), Vector3(0.04, 0.1, 0.035), adornos.oro, Basis.IDENTITY, 0.014)
+	Casa.choque(self, Vector3(-5.16, 0.48, -6.6), Vector3(0.7, 0.96, 2.0))
+	adornos.poner("cubo", Vector3(-5.14, 0.96, -6.25), 0, 0.85, Color("9fc4d8"))
+	adornos.poner("pato", Vector3(-5.14, 1.0, -6.25), 60, 0.85)
+	adornos.poner("jarron", Vector3(-5.22, 0.96, -7.3), 0, 0.8)
+	adornos.poner("setas", Vector3(-5.1, 0.96, -6.85), 70, 0.62)
+
+
+# La mesa de trabajo, los sacos y todo lo que cuelga de las vigas.
+func _despensa(madera: Material) -> void:
+	Casa.mueble(self, "mesa_larga", Vector3(4.5, 0, -3.4), 90)
+	adornos.poner("calavera", Vector3(4.45, 0.93, -3.35), -70)
+	adornos.poner("libros", Vector3(4.65, 0.93, -4.15), -60, 1.1)
+	adornos.poner("frascos", Vector3(4.78, 0.93, -3.1), -90, 0.8)
+	adornos.poner("palmatoria", Vector3(4.3, 0.93, -3.85), 200, 1.2)
+	adornos.poner("calabaza", Vector3(4.35, 0.93, -4.25), -100, 0.75)
+	adornos.poner("gato", Vector3(4.5, 0.93, -2.52), -90)
+	adornos.poner("ollas", Vector3(5.48, 3.0, -4.4), -90)
+	adornos.cuadro(Vector3(5.49, 2.6, -2.2), -90, Vector2(0.9, 1.12), 12, false, -4.0)
+	adornos.cuadro(Vector3(5.49, 2.7, -8.8), -90, Vector2(0.95, 1.18), 6, true, 3.0)
+	adornos.apoyar("planta", Vector3(-4.85, 0, -0.62))
+	adornos.apoyar("saco", Vector3(4.85, 0, -0.6), 200, 1.2)
+	adornos.apoyar("saco", Vector3(4.25, 0, -0.45), 160, 0.95)
+	adornos.apoyar("saco", Vector3(5.0, 0, -1.5), 230)
+	adornos.apoyar("calabaza", Vector3(3.6, 0, -0.55), 190, 1.3, Color.WHITE, false)
+	adornos.apoyar("calabaza", Vector3(-3.95, 0, -0.45), 150, 1.0, Color.WHITE, false)
+	for datos: Array in [[-5.15, -8.55, 1.3], [5.2, -8.1, 1.1], [-5.2, -5.3, 0.8], [1.75, -10.75, 0.85], [-1.6, -10.75, 1.0], [5.25, -5.4, 0.7]]:
+		adornos.poner("setas", Vector3(datos[0], 0, datos[1]), datos[1] * 77.0, datos[2])
+	var cuelga := {-3.3: [["ajos", -4.0], ["hierbas", -3.45], ["jamon", -2.85], ["ajos", -2.25], ["hierbas", 2.2], ["jamon", 2.8], ["ajos", 3.35], ["hierbas", 3.95]],
+		-7.7: [["jamon", -4.35], ["ajos", -3.75], ["hierbas", -3.2], ["ajos", 3.1], ["jamon", 3.7], ["hierbas", 4.3]], -5.5: [["hierbas", -4.2], ["ajos", 4.2]]}
+	for z: float in cuelga:
+		for cosa: Array in cuelga[z]:
+			adornos.poner(cosa[0], Vector3(cosa[1], 3.92, z + 0.14), cosa[1] * 50.0, 1.15)
+	for x: float in [-1.35, 1.5, 1.78]:
+		adornos.poner("murcielago", Vector3(x, 3.92, -5.5), x * 60.0, 0.95)
+	adornos.poner("arania", Vector3(-4.6, 3.1, -9.0), 30, 1.1)
+	adornos.obra.caja(Vector3(-4.6, 3.6, -9.0), Vector3(0.012, 1.0, 0.012), adornos.oro)
+	adornos.obra.caja(Vector3(0, 0.02, -0.75), Vector3(1.5, 0.04, 0.8), madera, Basis.IDENTITY, 0.015)
 
 
 func _particulas(cuantas: int, vida: float, tono: Color, tam: float) -> CPUParticles3D:
@@ -191,10 +291,6 @@ func premios() -> Array:
 
 
 # ---------- Todos ----------
-
-func al_presentar() -> void:
-	partida.yo().linterna = false
-
 
 # El coro canta en corro alrededor del caldero, para que cada uno vea a los demás.
 func al_empezar() -> void:

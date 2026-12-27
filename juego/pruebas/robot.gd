@@ -34,6 +34,25 @@ var _estuve := Vector3.ZERO
 var _mirar_en := 0.0
 var _rodea_hasta := 0.0
 var _lado := 1.0
+## «Uno es el malo»: con caza=1 se juega a eso. malo=2 lo hace el segundo que entró;
+## monstruo=remedios elige con quién.
+var _caza := false
+var _malo := 0
+var _monstruo := ""
+var _camino: RefCounted
+var _ruta := PackedVector2Array()
+var _otra_ruta := 0.0
+var _hacia := Vector3.INF
+var _ultima_vez := Vector3.INF
+var _contado := ""
+var _huye_hasta := 0.0
+## cebo=x,z: se queda ahí mirando venir al monstruo, para fotografiar lo que hace.
+var _cebo := ""
+var _acecha := false # el malo siempre sabe dónde hay alguien
+var _seva := 0.0 # quien hace de malo se marcha en ese segundo
+var _queda := false # al acabar no cierra el juego: se queda mirando la pantalla del final
+var _llamados := ""
+var _manso := "" # el malo no atrapa a nadie: se planta en una salida, «fondo» o «camerino»
 
 
 func _ready() -> void:
@@ -47,8 +66,24 @@ func _ready() -> void:
 		var par := trozo.trim_prefix("--").split("=")
 		opciones[par[0]] = par[1] if par.size() > 1 else "1"
 	modo = opciones.get("robot", "")
+	if opciones.has("nombre"):
+		_principal.menu._mi_nombre.text = str(opciones.nombre).uri_decode()
+	if opciones.has("propina"):
+		Propina.enlace = "https://ejemplo.test/pizza"
+		_principal.menu.inicio("")
 	if opciones.has("poses"):
 		_ensenar_poses.call_deferred(opciones.poses)
+	if opciones.has("mapa"):
+		_mirar_mapa.call_deferred()
+	if opciones.has("vistas"):
+		var fotografo: Node = load("res://juego/pruebas/fotografo.gd").new()
+		fotografo.principal = _principal
+		fotografo.vistas = opciones.vistas
+		fotografo.con_gente = opciones.has("gente")
+		fotografo.linternas = opciones.has("linternas")
+		fotografo.foco = opciones.get("foco", "")
+		add_child(fotografo)
+		modo = ""
 	if modo == "":
 		set_process(false)
 		return
@@ -70,6 +105,14 @@ func _ready() -> void:
 	if opciones.has("bonito"):
 		Ajustes.poner("graficos", 1)
 	_de_golpe = opciones.has("degolpe")
+	_caza = opciones.has("caza")
+	_malo = int(opciones.get("malo", "0"))
+	_cebo = opciones.get("cebo", "")
+	_acecha = opciones.has("acecha")
+	_seva = float(opciones.get("seva", "0"))
+	_queda = opciones.has("queda")
+	_manso = opciones.get("manso", "")
+	_monstruo = opciones.get("monstruo", "")
 	_mirador = opciones.get("camara", "")
 	_rapido = float(opciones.get("velocidad", "1"))
 	_calma = float(opciones.get("calma", "0"))
@@ -100,6 +143,9 @@ func _pedir_fotos(cada: float, fase: String) -> void:
 		var p: Partida = _principal.partida
 		if p and (fase == "" or Partida.Fase.keys()[p.fase] == fase):
 			n += 1
+			if ";" in _mirador:
+				_poner_mirador(p, n)
+				await get_tree().create_timer(0.3, true, false, true).timeout
 			diga("FOTO %d-%02d" % [p.sala, n])
 
 
@@ -184,6 +230,47 @@ func _ensenar_poses(cual: String) -> void:
 	ojo.make_current()
 
 
+# El ala prohibida vista desde arriba: comprueba que se llega a todo y que nada queda encerrado.
+func _mirar_mapa() -> void:
+	Red.solo()
+	await get_tree().process_frame
+	var p: Partida = _principal.partida
+	p._ir_a(Partida.CAZA)
+	for i in 4:
+		await get_tree().physics_frame
+	var camino: RefCounted = load("res://juego/pruebas/camino.gd").new()
+	camino.levantar(p.reto)
+	var desde := Vector3(0, 0, -2.0)
+	var vistas: Dictionary = camino.alcanzables(desde)
+	var marcas := {}
+	var espacio := p.get_world_3d().direct_space_state
+	for i in Caza.SITIOS.size():
+		var sitio: Vector3 = Caza.SITIOS[i]
+		marcas[camino.casilla(sitio)] = String.chr(65 + i)
+		var cerca := 99.0
+		var tapado := 0
+		for c: Vector2i in vistas:
+			var ojos: Vector3 = camino.punto(c) + Vector3.UP * Jugador.OJOS
+			var d := ojos.distance_to(sitio)
+			if d < Jugador.ALCANCE:
+				if espacio.intersect_ray(PhysicsRayQueryParameters3D.create(ojos, sitio, 1)).is_empty():
+					cerca = minf(cerca, d)
+				else:
+					tapado += 1
+		var dentro := not espacio.intersect_point(_en_punto(sitio)).is_empty()
+		diga("%s %s: a %.2f de los ojos · desde la entrada %.1f m%s" % [String.chr(65 + i), sitio, cerca, camino.distancia(desde, sitio), " · DENTRO DE UN MUEBLE" if dentro else ""])
+	print(camino.dibujo(desde, marcas))
+	diga("entrada → salida %.1f m · casillas %d" % [camino.distancia(desde, Vector3(0, 0, -22.4)), vistas.size()])
+	get_tree().quit()
+
+
+func _en_punto(donde: Vector3) -> PhysicsPointQueryParameters3D:
+	var consulta := PhysicsPointQueryParameters3D.new()
+	consulta.position = donde
+	consulta.collision_mask = 1
+	return consulta
+
+
 func diga(frase: String) -> void:
 	print("[%s %.1f] %s" % [modo, _t, frase])
 
@@ -216,6 +303,17 @@ func _process(delta: float) -> void:
 		return
 	if not p:
 		return
+	if _seva > 0.0 and _t > _seva and p.sala == Partida.CAZA and (p.reto as Caza).soy_malo():
+		diga("LIMITE el monstruo se marcha")
+		get_tree().quit(2)
+		return
+	# Con «seva=-1», la última visita libre se marcha y deja a la otra colgada.
+	if _seva < 0.0 and p.sala == Partida.CAZA:
+		var c := p.reto as Caza
+		if c._corre and not c.soy_malo() and c._colgados.size() == 1 and not c._colgados.has(p.yo().id):
+			diga("LIMITE me voy y dejo a alguien en el perchero")
+			get_tree().quit(2)
+			return
 	var ahora := "sala %d fase %s" % [p.sala, Partida.Fase.keys()[p.fase]]
 	if ahora != _visto:
 		_visto = ahora
@@ -225,7 +323,9 @@ func _process(delta: float) -> void:
 		diga("%s · %d jugadores · risa %.0f · pizza %d %.0f°" % [ahora, p.jugadores().size(), p.risa, p.pizza.lleva, p.pizza.grados])
 	if p.fase != Partida.Fase.ESPERA and una_vez("cartel"):
 		_mirar_cartel(p)
-	if p.sala > _hasta or p.sala == 6 and p.reto.get("acabado"):
+	if p.sala == Partida.CAZA:
+		_contar_caza(p, p.reto as Caza)
+	if (p.sala > _hasta and p.sala != Partida.CAZA) or p.sala == 6 and p.reto.get("acabado"):
 		if not una_vez("fin"):
 			return
 		_noches -= 1
@@ -237,7 +337,8 @@ func _process(delta: float) -> void:
 			return
 		set_process(false)
 		await get_tree().create_timer(1.0).timeout
-		get_tree().quit(0)
+		if not _queda:
+			get_tree().quit(0)
 		return
 	_jugar(p, delta)
 
@@ -246,9 +347,12 @@ func _process(delta: float) -> void:
 func _mirar_cartel(p: Partida) -> void:
 	await get_tree().create_timer(1.0).timeout
 	if is_instance_valid(p) and p.fase != Partida.Fase.ESPERA:
-		for letras: Label in p.marcador.capa.find_children("*", "Label", true, false):
-			if letras.text == "Código de la partida":
-				push_error("El cartel de la sala de espera sigue puesto en la sala %d" % p.sala)
+		for nodo in p.marcador.capa.get_children():
+			if nodo.is_queued_for_deletion():
+				continue
+			for letras: Label in nodo.find_children("*", "Label", true, false):
+				if letras.text == "Código de la partida":
+					push_error("El cartel de la sala de espera sigue puesto en la sala %d" % p.sala)
 
 
 func pulsar(accion: String, segundos := 0.12) -> void:
@@ -299,16 +403,31 @@ func de_lado(mio: Jugador, x: float) -> void:
 		Input.action_press("derecha" if falta > 0 else "izquierda")
 
 
-# Cámara suelta para las fotos: x,y,z,giro,inclinación dentro de la sala.
-func _poner_mirador(p: Partida) -> void:
-	var n := _mirador.split_floats(",")
-	var camara := Camera3D.new()
-	p.reto.add_child(camara)
+# Cámara suelta para las fotos: x,y,z,giro,inclinación dentro de la sala. Con varias separadas por «;», cambia en cada foto.
+func _poner_mirador(p: Partida, turno := 0) -> void:
+	var sitios := _mirador.split(";")
+	var n := sitios[turno % sitios.size()].split_floats(",")
+	var camara := p.reto.get_node_or_null("Mirador") as Camera3D
+	if not camara:
+		camara = Camera3D.new()
+		camara.name = "Mirador"
+		p.reto.add_child(camara)
 	camara.position = Vector3(n[0], n[1], n[2])
 	camara.rotation_degrees = Vector3(n[4], n[3], 0)
 	camara.fov = n[5] if n.size() > 5 else 74.0
 	camara.make_current()
 	p.yo().figura.visible = true
+	p.yo().manos.scale = Vector3.ONE * 0.001 # desde fuera ya se ven las de la figura
+
+
+# En pantalla nunca puede haber más de dos manos mías, ni salir a la vez las mías y las de mi figura.
+func _mirar_manos(mio: Jugador) -> void:
+	if not mio.manos or not mio.manos.visible:
+		return
+	if mio.manos.cuantas() > 2 and una_vez("manos"):
+		diga("FALLO se ven %d manos (pizza %s, linterna %s)" % [mio.manos.cuantas(), mio.lleva_pizza(), mio.linterna])
+	if mio.figura.visible and _mirador == "" and una_vez("manos y figura"):
+		diga("FALLO se ven mis manos y también mi figura")
 
 
 func _jugar(p: Partida, delta: float) -> void:
@@ -316,12 +435,23 @@ func _jugar(p: Partida, delta: float) -> void:
 	p.marcador._raton.modulate.a = 0.0
 	if _mirador != "" and una_vez("mirador"):
 		_poner_mirador(p)
+	var nombres := ", ".join(p.jugadores().map(func(j: Jugador) -> String: return "%s de %s" % [j.nombre(), j.personaje().id]))
+	if nombres != _llamados:
+		_llamados = nombres
+		diga("SE LLAMAN " + nombres)
+	_mirar_manos(mio)
 	_espera -= delta
 	match p.fase:
 		Partida.Fase.ESPERA:
-			if p.manda() and p.jugadores().size() >= _gente and una_vez("empezar"):
+			if _caza and _noches <= 0 and una_vez("fin de la caza"):
+				diga("FIN de vuelta en la puerta: %s · malo %d · figuras %s" % [p.de_caza, p.malo, ", ".join(p.jugadores().map(func(j: Jugador) -> String: return "%s%s%s" % [j.nombre(), "" if j.visible else " (no se ve)", " de " + j.convertido if j.convertido else ""]))])
 				await get_tree().create_timer(1.0).timeout
-				if _sala_inicial > 0:
+				get_tree().quit(0)
+			elif _noches > 0 and p.manda() and p.jugadores().size() >= _gente and una_vez("empezar"):
+				await get_tree().create_timer(1.0).timeout
+				if _caza:
+					_elegir_caza(p)
+				elif _sala_inicial > 0:
 					p.empezar_en(_sala_inicial)
 				else:
 					pulsar("empezar")
@@ -603,3 +733,191 @@ func _sala_6(p: Partida, mio: Jugador) -> void:
 			if _espera <= 0.0 and mio.aviso != "":
 				_espera = 1.0
 				pulsar("usar")
+
+
+# ---------- Uno es el malo ----------
+
+# Con las teclas de verdad: M cambia de juego y N pasa de uno a otro.
+func _elegir_caza(p: Partida) -> void:
+	if not p.de_caza:
+		_teclear(KEY_M)
+		await get_tree().create_timer(0.3).timeout
+	for i in _malo:
+		_teclear(KEY_N)
+		await get_tree().create_timer(0.3).timeout
+	diga("CAZA se juega a eso: %s · malo %s" % [p.de_caza, p.nombre_de(p.malo) if p.malo else "a suertes"])
+	pulsar("empezar")
+
+
+func _teclear(tecla: Key) -> void:
+	for abajo: bool in [true, false]:
+		var evento := InputEventKey.new()
+		evento.keycode = tecla
+		evento.pressed = abajo
+		Input.parse_input_event(evento)
+
+
+# Escribe cada cambio que se ve en esta pantalla, para comparar lo que ven todos.
+func _contar_caza(p: Partida, c: Caza) -> void:
+	var nombres := func(quienes: Array) -> String: return ", ".join(quienes.map(func(id: int) -> String: return p.nombre_de(id)))
+	var ahora := "%s de %s · faltan %d de %d · colgados [%s] · a salvo [%s]%s%s" % [p.nombre_de(c.malo), Caza.MONSTRUOS[c.cual].id if c.cual >= 0 else "?", c._porciones.size(), c._total, nombres.call(c._colgados.keys()), nombres.call(c._salvados.keys()), " · SALIDA" if c._abierta else "", "" if c._porciones.size() > 2 else " · en " + ", ".join(c._porciones.keys().map(func(i: int) -> String: return char(65 + c._donde[i])))]
+	if ahora != _contado:
+		_contado = ahora
+		diga("CAZA %3.0f s · %s" % [c._quedan, ahora])
+	if c._acabado and una_vez("acabada"):
+		_noches -= 1
+		diga("CAZA ACABADA %s" % " / ".join(p.marcador.capa.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return not l.is_queued_for_deletion()).map(func(l: Label) -> String: return l.text)))
+
+
+func _sala_7(p: Partida, mio: Jugador) -> void:
+	var c := p.reto as Caza
+	if not _camino:
+		if c._t < 1.0: # que dé tiempo a quitar los choques de la sala anterior
+			return
+		_camino = load("res://juego/pruebas/camino.gd").new()
+		_camino.levantar(c)
+	if c.malo == 0 or c._acabado:
+		Input.action_release("adelante")
+	elif c.soy_malo():
+		_de_malo(c, mio)
+	else:
+		_de_visita(p, c, mio)
+
+
+func _de_malo(c: Caza, mio: Jugador) -> void:
+	if c.cual < 0:
+		if _espera <= 0.0 and c._carta:
+			_espera = 0.6
+			pulsar("derecha" if _monstruo != "" and Caza.MONSTRUOS[c._elegido].id != _monstruo else "saltar")
+		return
+	if not c._corre or mio.control != Jugador.Mando.LIBRE:
+		Input.action_release("adelante")
+		return
+	if _manso != "":
+		_andar_hasta(mio, Vector3(0, 0, -21.4 if _manso == "fondo" else -2.0), 0.4)
+		return
+	# Solo sabe dónde está quien tiene a la vista o muy cerca.
+	var presa: Jugador = null
+	var cerca := 15.0
+	for alguien in c._visitas():
+		var d := alguien.global_position.distance_to(mio.global_position)
+		if c._atrapable(alguien.id) and (_acecha or d < cerca and (d < 4.0 or c._a_la_vista(mio.ojos(), alguien.ojos()))):
+			presa = alguien
+			cerca = d
+	if _acecha and una_vez("acecho %d" % int(_t / 3.0)):
+		diga("SITIOS malo en %s · presa %s a %.1f m · ruta %d · mando %d" % [mio.global_position.snappedf(0.1), presa.nombre() if presa else "ninguna", cerca, _ruta.size(), mio.control])
+	if presa:
+		_ultima_vez = presa.global_position
+	elif _ultima_vez == Vector3.INF or Vector2(mio.global_position.x - _ultima_vez.x, mio.global_position.z - _ultima_vez.z).length() < 1.5:
+		_ultima_vez = Caza.SITIOS.pick_random()
+	if presa and cerca < Caza.ALCANCE - 0.1 and c._a_la_vista(mio.ojos(), presa.ojos()):
+		Input.action_release("adelante")
+		apuntar_a(mio, presa.punto_de_uso()) # a quien tiene al lado lo mira de frente, como haría cualquiera
+	else:
+		_andar_hasta(mio, _ultima_vez, 1.0)
+	if presa and c._presa() and _espera <= 0.0:
+		_espera = 0.5
+		pulsar("lanzar")
+	elif presa and c._recarga <= 0.0 and cerca < 7.0 and una_vez("poder %d" % int(_t / 4.0)):
+		apuntar_a(mio, presa.punto_de_uso())
+		diga("PODER %s a %.1f m" % [Caza.MONSTRUOS[c.cual].poder, cerca])
+		pulsar("linterna")
+
+
+func _de_visita(p: Partida, c: Caza, mio: Jugador) -> void:
+	if c._corre and una_vez("ando %d" % int(_t / 8.0)):
+		diga("SITIOS estoy en %s · voy a %s · ruta %d · mando %d · huyo %s" % [mio.global_position.snappedf(0.1), _hacia.snappedf(0.1), _ruta.size(), mio.control, _t < _huye_hasta])
+	if c._colgados.has(mio.id):
+		Input.action_release("adelante")
+		if _espera <= 0.0:
+			_espera = 4.0
+			pulsar("usar")
+		return
+	if mio.control != Jugador.Mando.LIBRE:
+		Input.action_release("adelante")
+		return
+	if _cebo != "":
+		var n := _cebo.split_floats(",")
+		if _andar_hasta(mio, Vector3(n[0], 0, n[1]), 0.4):
+			apuntar_a(mio, p.jugador(c.malo).global_position + Vector3.UP * 1.2 if c._corre and p.jugador(c.malo) else Vector3(0, 1.2, 0))
+		return
+	if not c._corre: # a esconderse, cada uno en un sitio y lejos de la puerta
+		if una_vez("escondite"):
+			var fondo := Caza.SITIOS.filter(func(s: Vector3) -> bool: return s.z < -10.0)
+			_ultima_vez = fondo[(randi() + mio.puesto * 3) % fondo.size()]
+		_andar_hasta(mio, _ultima_vez, 0.9)
+		return
+	var coco := p.jugador(c.malo)
+	var lejos := coco.global_position.distance_to(mio.global_position) if coco and c._corre else 99.0
+	if lejos < 6.5 and c._a_la_vista(mio.ojos(), coco.ojos()) and _t > _huye_hasta:
+		_huye_hasta = _t + 3.0
+		var mejor := -99.0
+		for sitio: Vector3 in Caza.SITIOS:
+			var gana := sitio.distance_to(coco.global_position) - 0.7 * sitio.distance_to(mio.global_position) + randf() * 3.0
+			if gana > mejor:
+				mejor = gana
+				_ultima_vez = sitio
+	if _t < _huye_hasta:
+		# A veces se da la vuelta y alumbra.
+		if mio.puesto % 2 == 1 and lejos < 6.0 and lejos > 2.6 and int(_t * 0.7) % 3 == 0:
+			Input.action_release("adelante")
+			apuntar_a(mio, coco.ojos())
+		else:
+			_andar_hasta(mio, _ultima_vez, 0.8)
+		return
+	if c._abierta:
+		# Por la puerta que tenga más lejos el monstruo.
+		var z := mio.global_position.z
+		var fondo := (coco.global_position.z > -11.6 if coco else true) if z > -20.0 and z < -4.0 else z < -11.6
+		if absf(mio.global_position.x) < 0.7 and (z < -21.6 or z > -1.5) or z < -23.0 or z > -0.2:
+			ir(p, Vector3(0, 0, -25.4 if fondo else 2.4), 0.2)
+		else:
+			_andar_hasta(mio, Vector3(0, 0, -22.4 if fondo else -0.8), 0.4)
+		return
+	for id in c._colgados:
+		var amigo := p.jugador(id)
+		if amigo and coco.global_position.distance_to(amigo.global_position) > 7.0 and (id + mio.puesto) % 2 == 0:
+			if _andar_hasta(mio, amigo.global_position, 1.5):
+				_usar_eso(mio, amigo.punto_de_uso(), 0.35)
+			return
+	var mejor_i := -1
+	var menos := 999.0
+	for i in c._porciones:
+		var d: float = _camino.distancia(mio.global_position, Caza.SITIOS[c._donde[i]]) if _t > _otra_ruta or _hacia == Vector3.INF else (0.0 if Caza.SITIOS[c._donde[i]].distance_to(_hacia) < 0.1 else 500.0)
+		d += 25.0 * absf(float(i % 3) - float(mio.puesto % 3)) * 0.4
+		if d < menos:
+			menos = d
+			mejor_i = i
+	if mejor_i >= 0:
+		var sitio: Vector3 = Caza.SITIOS[c._donde[mejor_i]]
+		if _andar_hasta(mio, sitio, 1.3):
+			_usar_eso(mio, sitio, 0.6)
+
+
+func _usar_eso(mio: Jugador, punto: Vector3, cada: float) -> void:
+	apuntar_a(mio, punto)
+	if _espera <= 0.0 and mio.aviso != "":
+		_espera = cada
+		pulsar("usar")
+
+
+func _andar_hasta(mio: Jugador, donde: Vector3, cerca: float) -> bool:
+	var falta := donde - mio.global_position
+	falta.y = 0.0
+	if falta.length() < cerca:
+		Input.action_release("adelante")
+		return true
+	if _t > _otra_ruta or _hacia.distance_to(donde) > 1.0:
+		_otra_ruta = _t + 0.6
+		_hacia = donde
+		_ruta = _camino.ruta(mio.global_position, donde)
+	var yo_aqui := Vector2(mio.global_position.x, mio.global_position.z)
+	while _ruta.size() > 1 and yo_aqui.distance_to(_ruta[0]) < 0.5:
+		_ruta.remove_at(0)
+	if _ruta:
+		var rumbo := _ruta[0] - yo_aqui
+		if rumbo.length() > 0.05:
+			mio.giro = atan2(-rumbo.x, -rumbo.y)
+			mio.mirada = 0.0
+		Input.action_press("adelante")
+	return false

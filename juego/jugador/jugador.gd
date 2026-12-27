@@ -21,6 +21,12 @@ const OJOS_AGACHADO := 0.82
 const ENVIOS := 0.05
 const ALCANCE := 2.6
 const ANGULO := 74.0
+## Lo que se dejan de sitio unos a otros, en metros.
+const CORTESIA := 0.86
+const LARGO_NOMBRE := 16
+
+## Los monstruos sin piernas no pisan: flotan.
+const FLOTAN := {"trasto": 0.06, "paquito": 0.05, "condesa": 0.06, "murcielago_vuela": 0.08}
 
 const AGACHADO := 1
 const EN_AIRE := 2
@@ -30,6 +36,8 @@ var id := 1
 var puesto := 0
 var es_mio := false
 var partida: Partida
+## Cómo ha elegido llamarse. Vacío: como su personaje.
+var apodo := ""
 
 var control := Mando.LIBRE
 ## Hacia dónde mira, en radianes. El cuerpo solo gira de lado a lado.
@@ -40,12 +48,28 @@ var linterna := false
 ## Solo en mi ordenador: lo que pasaría al pulsar E.
 var aviso := ""
 
+## Lo que le hacen en «Uno es el malo».
+var es_malo := false
+## Cuánto más deprisa o más despacio anda de lo normal.
+var ritmo := 1.0
+## A qué altura tiene los ojos de pie.
+var vista := OJOS
+## Es un sapo: no anda, salta.
+var a_saltos := false
+## Es un perchero: ni se mueve ni lo mueven.
+var clavado := false
+## El modelo que lleva puesto cuando no es el suyo.
+var convertido := ""
+
 var figura: Muneco
 var camara: Camera3D
 var manos: Manos
 
 var _nombre: Label3D
+## La luz de mi linterna, pegada a mis ojos. La de los demás la lleva su figura.
 var _luz: SpotLight3D
+## La pintura con las velas que le dan ahora.
+var _velas_de: ShaderMaterial
 var _choque: CollisionShape3D
 var _capsula := CapsuleShape3D.new()
 var _aturdido := 0.0
@@ -54,9 +78,10 @@ var _altura := OJOS
 var _andado := 0.0
 var _en_suelo := true
 var _desde_envio := 0.0
-var _enviado := [Vector3.INF, 0.0, 0]
+var _enviado := [Vector3.INF, 0.0, 0.0, 0]
 var _destino := Vector3.ZERO
 var _destino_giro := 0.0
+var _destino_mirada := 0.0
 var _bits := 0
 var _velocidad_vista := Vector3.ZERO
 var _quitar_sombrero := 0.0
@@ -87,7 +112,7 @@ func _ready() -> void:
 	figura.cargar(personaje().id)
 
 	_nombre = Label3D.new()
-	_nombre.text = personaje().nombre
+	_nombre.text = nombre()
 	_nombre.modulate = personaje().color
 	_nombre.outline_modulate = Color("1e1029")
 	_nombre.outline_size = 14
@@ -102,14 +127,6 @@ func _ready() -> void:
 	if not es_mio:
 		add_to_group("usables")
 
-	_luz = SpotLight3D.new()
-	_luz.light_color = Color("fff0c9")
-	_luz.light_energy = 5.0
-	_luz.spot_range = 13.0
-	_luz.spot_angle = 27.0
-	_luz.spot_angle_attenuation = 0.7
-	_luz.visible = false
-
 	if es_mio:
 		figura.visible = false
 		camara = Camera3D.new()
@@ -122,13 +139,9 @@ func _ready() -> void:
 		manos = Manos.new()
 		manos.preparar(personaje())
 		camara.add_child(manos)
-		_luz.shadow_enabled = not Ajustes.rapidos()
-		_luz.add_to_group("sombras")
-		_luz.position = Vector3(0.22, -0.16, -0.1)
+		_luz = Linterna.foco()
+		_luz.visible = false
 		camara.add_child(_luz)
-	else:
-		_luz.position = Vector3(0.25, 1.15, -0.35)
-		add_child(_luz)
 	_destino = position
 
 
@@ -137,12 +150,33 @@ func personaje() -> Dictionary:
 
 
 func nombre() -> String:
-	return personaje().nombre
+	return apodo if apodo != "" else str(personaje().nombre)
+
+
+func llamarse(como: String) -> void:
+	apodo = como
+	_nombre.text = nombre()
+
+
+## Un nombre tal como lo pintará el juego: sin letras raras ni espacios de más.
+static func nombre_limpio(texto: String) -> String:
+	return " ".join(letras_validas(texto).split(" ", false)).left(LARGO_NOMBRE).strip_edges()
+
+
+## Quita lo que nuestra letra no sabe dibujar y lo que no se ve. El «%» estropearía las frases.
+static func letras_validas(texto: String) -> String:
+	var quedan := ""
+	for signo in texto:
+		var numero := signo.unicode_at(0)
+		var invisible := numero < 32 or (numero >= 127 and numero <= 160) or numero == 0xad or (numero >= 0x2000 and numero <= 0x200f) or (numero >= 0x2028 and numero <= 0x206f)
+		if not invisible and signo != "%" and Estilo.letra().has_char(numero):
+			quedan += signo
+	return quedan
 
 
 ## Punto a la altura de los ojos.
 func ojos() -> Vector3:
-	return global_position + Vector3.UP * (camara.position.y if es_mio else (OJOS_AGACHADO if agachado else OJOS))
+	return global_position + Vector3.UP * (_altura if es_mio else (minf(OJOS_AGACHADO, vista) if agachado else vista))
 
 
 ## Hacia dónde mira, contando arriba y abajo.
@@ -166,6 +200,9 @@ func _unhandled_input(evento: InputEvent) -> void:
 		mirada = clampf(mirada - arriba, -1.35, 1.35)
 	elif evento.is_action_pressed("usar"):
 		_usar()
+	elif evento.is_action_pressed("linterna") and not es_malo and not clavado:
+		linterna = not linterna
+		Sonido.efecto("clic", -7.0, 1.1 if linterna else 0.85)
 	elif evento.is_action_pressed("lanzar") and lleva_pizza() and control == Mando.LIBRE:
 		partida.pizza.lanzar(self)
 
@@ -176,8 +213,8 @@ func _physics_process(delta: float) -> void:
 	_aturdido = maxf(0.0, _aturdido - delta)
 	var manda := control == Mando.LIBRE and not partida.pausa and _aturdido <= 0.0
 	var quiere := Input.get_vector("izquierda", "derecha", "adelante", "atras") if manda else Vector2.ZERO
-	agachado = Input.is_action_pressed("agacharse") if not partida.pausa and control != Mando.NADA else false
-	var rapidez := VELOCIDAD_AGACHADO if agachado else VELOCIDAD
+	agachado = Input.is_action_pressed("agacharse") if not partida.pausa and control != Mando.NADA and not clavado else false
+	var rapidez := (VELOCIDAD_AGACHADO if agachado else VELOCIDAD) * ritmo
 	var rumbo := Basis(Vector3.UP, giro) * Vector3(quiere.x, 0, quiere.y) * rapidez
 	var agarre := 14.0 if is_on_floor() else 5.0
 	if _aturdido > 0.0:
@@ -187,7 +224,10 @@ func _physics_process(delta: float) -> void:
 	velocity.y -= GRAVEDAD * delta
 	if is_on_floor():
 		velocity.y = maxf(velocity.y, -1.0)
-		if manda and not agachado and Input.is_action_just_pressed("saltar"):
+		if manda and a_saltos and quiere != Vector2.ZERO:
+			velocity.y = 2.5
+			Sonido.efecto("salto", -16.0, randf_range(1.3, 1.6))
+		elif manda and not agachado and Input.is_action_just_pressed("saltar"):
 			velocity.y = SALTO
 			partida.apuntar_mio("saltos")
 			Sonido.efecto("salto", -10.0, randf_range(0.95, 1.1))
@@ -202,6 +242,9 @@ func _physics_process(delta: float) -> void:
 
 # Los jugadores se empujan, pero nadie puede bloquear una puerta.
 func _apartarse(delta: float) -> void:
+	if clavado:
+		velocity = Vector3(0, minf(velocity.y, 0.0), 0)
+		return
 	for otro in partida.jugadores():
 		if otro == self:
 			continue
@@ -210,9 +253,9 @@ func _apartarse(delta: float) -> void:
 			continue
 		lejos.y = 0.0
 		var d := lejos.length()
-		if d < 0.72:
+		if d < CORTESIA:
 			var lado := lejos / d if d > 0.01 else Vector3.RIGHT.rotated(Vector3.UP, float(id))
-			velocity += lado * (0.72 - d) * 60.0 * delta
+			velocity += lado * (CORTESIA - d) * 60.0 * delta
 
 
 func _pisar(delta: float) -> void:
@@ -232,17 +275,17 @@ func _enviar(delta: float) -> void:
 	if _desde_envio < ENVIOS:
 		return
 	var bits := (AGACHADO if agachado else 0) | (0 if _en_suelo else EN_AIRE) | (LINTERNA if linterna else 0)
-	if _enviado[0].distance_squared_to(position) < 0.00004 and absf(angle_difference(_enviado[1], giro)) < 0.01 and _enviado[2] == bits:
+	if _enviado[0].distance_squared_to(position) < 0.00004 and absf(angle_difference(_enviado[1], giro)) < 0.01 and absf(_enviado[2] - mirada) < 0.02 and _enviado[3] == bits:
 		return
 	_desde_envio = 0.0
-	_enviado = [position, giro, bits]
-	_recibir.rpc(position, giro, bits)
+	_enviado = [position, giro, mirada, bits]
+	_recibir.rpc(position, giro, mirada, bits)
 
 
 ## Le cuenta dónde estoy a quien acaba de llegar.
 func presentarse(a_quien: int) -> void:
 	if es_mio:
-		_recibir.rpc_id(a_quien, position, giro, _enviado[2])
+		_recibir.rpc_id(a_quien, position, giro, mirada, _enviado[3])
 
 
 ## Me coloca en otro sitio sin recorrer el camino.
@@ -330,11 +373,12 @@ func _usar() -> void:
 # ---------- Lo que ven los demás ----------
 
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _recibir(donde: Vector3, hacia: float, bits: int) -> void:
-	if not donde.is_finite() or not is_finite(hacia):
+func _recibir(donde: Vector3, hacia: float, arriba: float, bits: int) -> void:
+	if not donde.is_finite() or not is_finite(hacia) or not is_finite(arriba):
 		return
 	_destino = donde
 	_destino_giro = hacia
+	_destino_mirada = clampf(arriba, -1.35, 1.35)
 	_bits = bits
 	agachado = bits & AGACHADO
 	linterna = bits & LINTERNA
@@ -416,8 +460,10 @@ func _process(delta: float) -> void:
 		_seguir(delta)
 	figura.agachado = agachado
 	figura.lleva_pizza = lleva_pizza() and not partida.pizza.en_cabeza
-	figura.lleva_linterna = linterna and not lleva_pizza()
-	_luz.visible = linterna and not lleva_pizza()
+	figura.lleva_linterna = linterna
+	figura.mirada = mirada
+	if es_mio:
+		_luz.visible = linterna and not _camara_fija
 
 
 func _seguir(delta: float) -> void:
@@ -425,25 +471,79 @@ func _seguir(delta: float) -> void:
 	var ritmo := 1.0 - exp(-14.0 * delta)
 	position = position.lerp(_destino, ritmo)
 	giro = lerp_angle(giro, _destino_giro, ritmo)
+	mirada = lerpf(mirada, _destino_mirada, ritmo)
 	rotation.y = giro
 	if delta > 0.0:
 		var ahora := (Basis(Vector3.UP, giro).inverse() * ((position - antes) / delta)) * Vector3(-1, 0, -1)
 		_velocidad_vista = _velocidad_vista.lerp(ahora, 1.0 - exp(-10.0 * delta))
 	figura.velocidad = _velocidad_vista if _velocidad_vista.length() > 0.15 else Vector3.ZERO
+	# Si mi cámara se le mete en la cabeza, mejor no verla por dentro.
+	var ojo := get_viewport().get_camera_3d()
+	figura.visible = not ojo or ojo.global_position.distance_to(global_position + Vector3.UP * figura.alto * figura.escala * 0.75) > 0.55
 	figura.en_aire = _bits & EN_AIRE
 
 
 func _mirar(delta: float) -> void:
 	if _camara_fija:
 		return
-	_altura = lerpf(_altura, OJOS_AGACHADO if agachado else OJOS, 1.0 - exp(-13.0 * delta))
+	_altura = lerpf(_altura, minf(OJOS_AGACHADO, vista) if agachado else vista, 1.0 - exp(-13.0 * delta))
 	_temblor = move_toward(_temblor, 0.0, delta * 2.0)
 	var bote := 0.0
 	if Ajustes.leer("balanceo") and _en_suelo:
 		bote = sin(_andado * PI) * 0.03 * clampf(velocity.length() / VELOCIDAD, 0.0, 1.0)
 	camara.position = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _temblor * 0.05 + Vector3(0, _altura + bote, 0)
 	camara.rotation = Vector3(mirada, 0, randf_range(-1, 1) * _temblor * 0.02)
-	manos.mover(delta, velocity, self)
+	manos.mover(delta, velocity, lleva_pizza(), linterna)
+
+
+## Recibe la luz de las velas de la sala que pisa, y con él sus manos y lo que lleva puesto.
+func alumbrar(con: ShaderMaterial) -> void:
+	if not con or con == _velas_de:
+		return
+	_velas_de = con
+	if convertido != "murcielago_vuela": # las alas tienen su propia pintura
+		Modelo.vestir(figura, con)
+	if manos:
+		Modelo.vestir(manos, con)
+
+
+## Cambia de figura: un monstruo, un sapo, un perchero. Sin nombre, vuelve a ser quien era.
+func convertir(modelo := "", tam := 1.0) -> void:
+	convertido = modelo
+	clavado = modelo == "perchero"
+	figura.cargar(modelo if modelo != "" else str(personaje().id))
+	figura.escala = tam
+	figura.flota = FLOTAN.get(modelo, 0.0)
+	figura.position.y = 0.0
+	figura.pose = Muneco.Pose.NINGUNA
+	figura.visible = not es_mio or _camara_fija
+	_nombre.position.y = figura.alto * tam + 0.22
+	_velas_de = null
+
+
+## Su nombre encima de la cabeza. A través de las paredes, se lee igual de lejos que de cerca.
+func ver_nombre(se_ve: bool, a_traves := false) -> void:
+	_nombre.visible = se_ve
+	_nombre.no_depth_test = a_traves
+	_nombre.fixed_size = a_traves
+	_nombre.pixel_size = 0.0011 if a_traves else 0.0035
+	_nombre.visibility_range_begin = 0.0 if a_traves else 1.9
+
+
+## Deshace todo lo que le haya pasado.
+func como_siempre() -> void:
+	es_malo = false
+	a_saltos = false
+	clavado = false
+	ritmo = 1.0
+	vista = OJOS
+	visible = true
+	if convertido != "":
+		convertir()
+	figura.pose = Muneco.Pose.NINGUNA
+	ver_nombre(not es_mio)
+	if es_mio:
+		manos.vestir(personaje())
 
 
 ## Saca la cámara del cuerpo para verse bailar. Sin sitio: vuelve a primera persona.

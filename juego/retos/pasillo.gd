@@ -37,49 +37,57 @@ func _init() -> void:
 
 
 func amueblar() -> void:
-	var moldura := Casa.color(Color("33284f"))
-	Casa.sala(self, medidas, Casa.papel(Color("1d3a50"), Color("29546c"), Color("43355c"), 1.0, 0.5), Casa.suelo(0, Color("5d4a72"), Color("352a4c")), Casa.color(Color("17152c")), moldura)
-	Casa.caja(self, Vector3(0, 0.011, -medidas.z * 0.5), Vector3(4.2, 0.02, medidas.z - 1.0), Casa.suelo(2, Color("2d5570"), Color("d0a04e"), 1.4), false)
+	var madera := Casa.madera(Color("4d4275"))
+	var piedra := Casa.madera(Color("6b6496"), 0.0, 0.85)
+	var tela := Casa.tela(Color("1f6f86"))
+	adornos.tono = Color("8dffe0")
+	Casa.sala(self, medidas, Casa.papel(Color("1d4159"), Color("2c6482"), Color("4a3f6c"), 1.0, 0.42, 1), Casa.suelo(4, Color("75608e"), Color("3b3055")), Casa.techo(2, Color("1b2c48"), Color("33557a"), Vector2(2.6, 2.8)), madera)
+	adornos.pintar([piedra])
+	adornos.alfombra(Vector3(0, 0, -16.5), Vector2(3.3, 31.6), Color("1c566f"), Color("d0a04e"), Color("152c46"), false, 0.0, 1.65)
+	for i in 6:
+		var z := -1.7 - i * 5.6
+		adornos.arco(z, 2.55, piedra, Color("7f78a8"))
+		var lado := -1.0 if i % 2 else 1.0
+		adornos.poner("aplique", Vector3(lado * 2.6, 1.95, z - 0.62), -lado * 90.0, 1.1)
+		adornos.telarana(Vector3(-lado * 2.58, 2.5, z - 0.17), Vector3(lado, 0, 0), Vector3(0, 1, 0), 0.7)
 	for i in 5:
 		var z := -4.5 - i * 5.6
-		for lado: float in [-1.0, 1.0]:
-			var x := lado * medidas.x * 0.5
-			if (i + int(lado > 0)) % 2 == 0:
-				_puerta_falsa(Vector3(x, 0, z), -90.0 * lado)
-			else:
-				_retrato(Vector3(x - lado * 0.04, 1.95, z), -90.0 * lado, i)
-		_aplique(Vector3((-1.0 if i % 2 else 1.0) * (medidas.x * 0.5 - 0.12), 2.05, z - 2.6))
-	colgar_cuadro(Vector3(-2.52, 0.95, -2.3), 90)
+		adornos.colgar("farol", Vector3(0, 3.8, z), 0.18, i * 23.0, 1.15)
+		Casa.llama(self, Vector3(0, 2.75, z), Color("8dffe0"), 2.1, 6.4)
+		_pared(-1.0, z, ["puerta", "cuadros", "ventana", "cuadros", "puerta"][i], i, madera, tela)
+		_pared(1.0, z, ["ventana", "puerta", "cuadros", "puerta", "ventana"][i], i + 5, madera, tela)
+	adornos.rincones(0.9)
+	adornos.polvo(110, Color("a8d8ff"))
+	adornos.niebla(Vector3(0, 0, -16.5), Vector2(5.2, 33), Color("5f9ac0"), 0.16, 1)
+	for z: float in [-6.4, -11.8, -17.9, -23.2]:
+		adornos.poner("murcielago", Vector3(1.9 * sin(z * 3.0), 3.72, z), z * 40.0, 0.95)
+	adornos.poner("arania", Vector3(-1.7, 2.95, -8.1), 160)
+	adornos.obra.caja(Vector3(-1.7, 3.35, -8.1), Vector3(0.012, 0.8, 0.012), adornos.oro)
+	adornos.poner("escudo", Vector3(0, 3.15, -32.96), 0, 0.95)
+	colgar_cuadro(Vector3(-2.52, 0.95, -2.9), 90, 0.95)
 	monstruo = poner_monstruo("trasto", Vector3(0, 0.55, SALIDA - 1.2))
 	monstruo.flota = 0.16
 	monstruo.escala = 1.25
 	Casa.luz(self, Vector3(0, 2.4, SALIDA + 1.6), Color("b9a8ff"), 4.0, 8.0)
 
 
-func _puerta_falsa(donde: Vector3, giro: float) -> void:
-	var nodo := Casa.mueble(self, "puerta", donde, giro, 0.88, false)
-	Casa.caja(nodo, Vector3(0, 1.2, -0.02), Vector3(1.75, 2.45, 0.06), Casa.color(Color("2b2144")), false)
-
-
-func _retrato(donde: Vector3, giro: float, cual: int) -> void:
-	var nodo := Node3D.new()
-	nodo.position = donde
-	nodo.rotation_degrees = Vector3(0, giro, [-6.0, 3.0, 9.0][cual % 3])
-	add_child(nodo)
-	Casa.caja(nodo, Vector3.ZERO, Vector3(0.78, 0.96, 0.06), Casa.color(Color("a87a34"), 0.45), false)
-	Casa.caja(nodo, Vector3(0, 0, 0.02), Vector3(0.62, 0.8, 0.05), Casa.color(Color("1e4a4d")), false)
-	var figura := Modelo.traer(["pato", "sapo", "calavera", "pato", "dentadura"][cual])
-	figura.scale = Vector3(1, 1, 0.35) * [0.95, 1.0, 1.7, 0.95, 2.6][cual]
-	figura.position = Vector3(0, -0.34, 0.05)
-	nodo.add_child(figura)
-
-
-func _aplique(donde: Vector3) -> void:
-	var nodo := Modelo.traer("candelabro")
-	nodo.scale = Vector3.ONE * 0.5
-	nodo.position = donde - Vector3.UP * 0.4
-	add_child(nodo)
-	Casa.llama(self, donde + Vector3(-signf(donde.x) * 0.3, 0.3, 0), Color("8dffe0"), 2.3, 6.4)
+# Lo que hay en la pared entre dos arcos.
+func _pared(lado: float, z: float, que: String, cual: int, madera: Material, tela: ShaderMaterial) -> void:
+	var x := lado * medidas.x * 0.5
+	var giro := -90.0 * lado
+	match que:
+		"puerta":
+			var nodo := Casa.mueble(self, "puerta", Vector3(x, 0, z - 0.4), giro, 0.88, false)
+			Casa.caja(nodo, Vector3(0, 1.2, -0.02), Vector3(1.75, 2.45, 0.06), Casa.color(Color("2b2144")), false)
+			adornos.poner("trofeo" if cual % 2 else "escudo", Vector3(x, 2.95, z - 0.4), giro, 0.8)
+		"ventana":
+			adornos.ventana(Vector3(x, 1.25, z - 0.3), giro, Vector2(1.15, 2.15), madera, Vector2([0.0, 0.25, -0.2][cual % 3], 0.3), 0.9)
+			adornos.cortinas(Vector3(x, 3.5, z - 0.3), giro, 2.1, 3.3, tela, madera)
+		"cuadros":
+			adornos.cuadro(Vector3(x, 1.95, z - 0.3), giro, Vector2(0.95, 1.2), [6, 4, 13][cual % 3], cual % 2 == 0, [4.0, -5.0, 2.0][cual % 3])
+			adornos.cuadro(Vector3(x, 2.3, z + 0.95), giro, Vector2(0.5, 0.62), [8, 11, 14][cual % 3], true, -4.0)
+			adornos.cuadro(Vector3(x, 1.62, z + 0.95), giro, Vector2(0.44, 0.55), [12, 9, 10][cual % 3], false, 7.0)
+			adornos.cuadro(Vector3(x, 2.0, z - 1.5), giro, Vector2(0.52, 0.65), [15, 7, 1][cual % 3], false, -6.0)
 
 
 func sitio(puesto: int) -> Vector3:
@@ -144,7 +152,7 @@ func celebrar() -> void:
 
 
 func premios() -> Array:
-	return [["Más golpes de piano en la cara", "piano", 1], ["Imán para muebles", "golpes", 3], ["Atropellado por un pato", "pato", 1], ["Cintura de anguila", "aciertos", 6]]
+	return [["Más golpes de piano en la cara", "piano", 1], ["Imán para muebles", "golpes", 3], ["Un pato le pasó por encima", "pato", 1], ["Cintura de anguila", "aciertos", 6]]
 
 
 # ---------- Lo que ven todos ----------
