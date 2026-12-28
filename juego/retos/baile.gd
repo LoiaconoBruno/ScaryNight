@@ -21,11 +21,11 @@ const POSTURA := {
 const DESASTRE := [Muneco.Pose.ARMARIO, Muneco.Pose.POLLO, Muneco.Pose.ROBOT]
 const GRITOS := [
 	"¡Esas caderas! Y eso que yo no tengo.", "¡Que no decaiga, que ya decaí yo!", "¡Quiero ver huesos sueltos!",
-	"¡Esta va por mi viuda, que está en la mesa nueve!", "¡Los de la barra también, que os veo!", "¡Más deprisa, que nos cierran el salón!",
+	"¡Esta va por mi viuda, que está en la mesa nueve!", "¡Los de la barra también, que los veo!", "¡Más deprisa, que nos cierran el salón!",
 ]
 const DESPISTES := [
-	"¡La suegra me pide un vals! ¡Copiad a %s!", "¡Se me ha caído un ojo! ¡Copiad a %s mientras lo busco!",
-	"¡Voy a por un canapé! ¡Que os guíe %s!", "¡Me llama mi viuda! ¡Haced lo que haga %s!",
+	"¡La suegra me pide un vals! ¡Copien a %s!", "¡Se me ha caído un ojo! ¡Copien a %s mientras lo busco!",
+	"¡Voy a por un canapé! ¡Que los guíe %s!", "¡Me llama mi viuda! ¡Hagan lo que haga %s!",
 ]
 const FUNERAL := ["¡Ni uno! ¡En mi entierro se bailó mejor!", "¡Qué desastre! ¡Me ha dado un escalofrío, y yo no tengo nervios!"]
 
@@ -260,7 +260,7 @@ func presentar() -> void:
 	await esperar(1.0)
 	await decir("evaristo", "¡Buenas noches, Malasombra! ¡Y enhorabuena a los novios, estén donde estén!")
 	await decir("evaristo", "Me dio un patatús en mitad de esta canción, y en la mitad sigo. ¡Necesito acabarla!")
-	await decir("abelardo", "Se llama «La Macabrena». Pulsad cada flecha cuando llegue al círculo. Si él se despista, copiad a quien os diga.")
+	await decir("abelardo", "Se llama «La Macabrena». Pulsen cada flecha cuando llegue al círculo. Si él se despista, copien a quien les diga.")
 	await decir("evaristo", "¡Todos a la pista! ¡Esas caderas! Y eso que yo no tengo.")
 
 
@@ -285,7 +285,7 @@ func dirigir() -> void:
 				partida.decir("evaristo", (DESPISTES.pick_random() % ("el pato" if guia == -1 else partida.nombre_de(guia))).replace(" a el ", " al "), 2.6)
 				partida.apuntar(guia, "guia")
 			elif vuelta == 4:
-				partida.decir("evaristo", "¡Uy! Nada, nada: los brazos, que van a su aire. ¡Seguid, seguid!", 2.6)
+				partida.decir("evaristo", "¡Uy! Nada, nada: los brazos, que van a su aire. ¡Sigan, sigan!", 2.6)
 			elif vuelta > 0 and randf() < 0.7:
 				partida.decir("evaristo", GRITOS.pick_random(), 2.2)
 			var votos := await esperar_votos(_inicio(vuelta) + (ANTES + BAILE) * _pulso(vuelta) + 1.2 - _tiempo)
@@ -321,7 +321,7 @@ func _inventar(vuelta: int, sencilla: bool) -> Array:
 func celebrar() -> void:
 	await esperar(2.6)
 	await decir("evaristo", "¡La he acabado! ¡He acabado la canción! ¡Ya puedo morirme tranquilo! Ah, no, que eso ya.")
-	await decir("evaristo", "¿Firmar? ¡Con mucho gusto! …Cuando encuentre los brazos. Pasad, pasad.")
+	await decir("evaristo", "¿Firmar? ¡Con mucho gusto! …Cuando encuentre los brazos. Pasen, pasen.")
 
 
 func premios() -> Array:

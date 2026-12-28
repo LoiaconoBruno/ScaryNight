@@ -2,7 +2,7 @@
 
 Render recoge el juego de una copia que hay en GitHub y lo pone en internet en su plan gratis. Falta un paso, y te toca a ti.
 
-**Antes de empezar:** esa copia es la del 24 de diciembre, sin la casa decorada ni «Uno es el malo». Pídeme que ponga la nueva y sigue cuando te diga que está.
+Esa copia ya es la última, la del 28 de diciembre: puedes empezar cuando quieras.
 
 ## Crear la web en Render
 

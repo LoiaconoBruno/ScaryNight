@@ -19,10 +19,12 @@ const PAPELES := {
 	"susurra": ["susurra…", "Mantén la flecha abajo", Color("a9c4ff")],
 	"sapo": ["¡HAZ DE SAPO!", "Toca una flecha de lado en cada nota", Color("8dd06a")],
 }
+## La pista de cada papel cuando se canta con la propia voz.
+const CON_VOZ := {"grita": "Grita de verdad", "susurra": "Bajito, casi al oído", "sapo": "Un «croac» en cada nota"}
 const LARGAS := [[[0.0, 2.6], [4.0, 2.8]], [[0.0, 1.5], [2.0, 1.5], [4.0, 2.8]], [[1.0, 2.4], [4.0, 1.4], [6.0, 1.4]]]
 const CORTAS := [[0.0, 2.0, 4.0, 5.0, 6.0], [0.0, 1.0, 2.0, 4.0, 5.0, 6.0], [1.0, 3.0, 4.0, 5.0, 7.0], [0.0, 0.5, 1.0, 3.0, 4.0, 4.5, 5.0, 7.0]]
-const BRONCAS := ["¿Eso era cantar? He destripado murciélagos con más oído.", "Me echaron de once coros. Con vosotros, once me parecen pocos.", "¡Desde el diafragma! El que tengáis más a mano.", "Los sapos están llorando. Y no tienen lagrimales."]
-const HALAGOS := ["¡Eso! ¡Así se estropea una sopa!", "Casi parecéis vivos. Qué horror.", "¡Mis sapos os odian! ¡Es una gran señal!"]
+const BRONCAS := ["¿Eso era cantar? He destripado murciélagos con más oído.", "Me echaron de once coros. Con ustedes, once me parecen pocos.", "¡Desde el diafragma! El que tengan más a mano.", "Los sapos están llorando. Y no tienen lagrimales."]
+const HALAGOS := ["¡Eso! ¡Así se estropea una sopa!", "Casi parecen vivos. Qué horror.", "¡Mis sapos los odian! ¡Es una gran señal!"]
 
 var _sapos: Array[Muneco] = []
 var _burbujas: CPUParticles3D
@@ -33,6 +35,7 @@ var _letra: Control
 var _letra_clara: Label
 var _papel: Label
 var _pista: Label
+var _borra_aviso: Tween
 var _suena := false
 var _tiempo := 0.0
 var _pulso := -1
@@ -223,10 +226,10 @@ func _inicio(verso: int) -> float:
 
 func presentar() -> void:
 	await esperar(1.0)
-	await decir("remedios", "¡Llegáis tarde al ensayo! Me echaron de once coros, pero este es mío. Son sapos. Y le faltan voces.")
-	await decir("abelardo", "Os tocará gritar, susurrar o hacer de sapo. Cambia en cada verso. Mirad la tira de abajo.")
+	await decir("remedios", "¡Llegan tarde al ensayo! Me echaron de once coros, pero este es mío. Son sapos. Y le faltan voces.")
+	await decir("abelardo", "Les tocará gritar, susurrar o hacer de sapo. Cambia en cada verso. Miren la tira de abajo.")
 	todos("micro")
-	await decir("abelardo", "Si os da igual la dignidad, pulsad M y cantad con vuestra propia voz.")
+	await decir("abelardo", "Si les da igual la dignidad, pulsen M y canten con su propia voz.")
 	await decir("remedios", "«Sopa de sapo», en re menor. ¡Y que nadie la pruebe!")
 
 
@@ -375,9 +378,18 @@ func al_pasar(clave: String, datos: Variant) -> void:
 				create_tween().tween_property(sapo, "escala", 1.25, 1.0).set_delay(1.8)
 			Sonido.en(_sapos[0], "ronquido", 2.0)
 		"micro":
-			if Micro.hay() and not Micro.listo():
-				partida.marcador.poner_cuenta("M: cantar con el micrófono (solo mide el volumen, no graba nada)")
-				create_tween().tween_callback(partida.marcador.poner_cuenta.bind("")).set_delay(9.0)
+			if Micro.hay():
+				_avisar_un_rato("Cantas con el micrófono. M: apagarlo" if Micro.listo() else "M: cantar con el micrófono (solo mide el volumen, no graba nada)")
+
+
+# El último aviso manda: el que había antes ya no lo borra.
+func _avisar_un_rato(frase: String) -> void:
+	partida.marcador.poner_cuenta(frase)
+	if _borra_aviso:
+		_borra_aviso.kill()
+	if frase:
+		_borra_aviso = create_tween()
+		_borra_aviso.tween_callback(partida.marcador.poner_cuenta.bind("")).set_delay(9.0)
 
 
 func _nuevo_verso(ronda: int, verso: int, papeles: Dictionary) -> void:
@@ -404,7 +416,7 @@ func _nuevo_verso(ronda: int, verso: int, papeles: Dictionary) -> void:
 		caja.size = Vector2(ancho, 60)
 	_papel.text = PAPELES[_mio][0]
 	_papel.add_theme_color_override("font_color", PAPELES[_mio][2])
-	_pista.text = PAPELES[_mio][1] if not Micro.listo() else {"grita": "Grita de verdad", "susurra": "Bajito, casi al oído", "sapo": "Un «croac» en cada nota"}[_mio]
+	_pista.text = CON_VOZ[_mio] if Micro.listo() else PAPELES[_mio][1]
 	Sonido.efecto("papel", -7.0)
 	for alguien in partida.jugadores():
 		if not alguien.es_mio and papeles.has(alguien.id):
@@ -426,9 +438,16 @@ func _croac() -> void:
 
 func _unhandled_key_input(evento: InputEvent) -> void:
 	if evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_M and Micro.hay():
-		Ajustes.poner("microfono", true)
-		Micro.pedir()
-		partida.marcador.poner_cuenta("")
+		var cantaba := Micro.listo()
+		Ajustes.poner("microfono", not cantaba)
+		if not cantaba:
+			Micro.pedir()
+		var frase := "Micrófono apagado" if cantaba else "Enciendo el micrófono"
+		if _pista: # cantando, el aviso va con la pista: arriba está la letra
+			_avisar_un_rato("")
+			_pista.text = "%s. %s" % [frase, PAPELES[_mio][1] if cantaba else CON_VOZ[_mio]]
+		else:
+			_avisar_un_rato(frase)
 
 
 func _process(delta: float) -> void:

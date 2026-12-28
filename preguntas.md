@@ -2,7 +2,7 @@
 
 El juego ya se puede jugar entero. En cada duda elegí una opción para no parar, y casi todas se cambian rápido. Contesta solo las que quieras: lo que no contestes se queda como está.
 
-Para jugar en este Mac, ejecuta `node servidor/preparar.mjs`, que tarda más o menos un minuto y solo hace falta después de un cambio. Luego ejecuta `node servidor/servidor.mjs` y abre <http://127.0.0.1:8140> en Chrome.
+Para jugar en este Mac, haz doble clic en `Jugar ScaryNight.command`. Prepara el juego si hay cambios y lo abre en Chrome.
 
 ## Para jugar con tus amigos
 
@@ -18,9 +18,7 @@ Hace falta para que cada uno juegue desde su casa. Está todo preparado para Ren
 La cuenta la tienes que crear tú. Son unos cinco minutos, sin tarjeta, y los pasos están en [poner-en-internet.md](poner-en-internet.md). Yo pagaría solo si tus amigos piden otra partida.
 
 **2. ¿Subo lo nuevo a GitHub y cambio también la copia que usará Render?**
-En GitHub está el juego hasta el 27 de diciembre. Lo de esta última tanda todavía no: los arreglos, el equilibrio, la letra, la foto de recuerdo y lo demás.
-
-Render no usa eso, sino una copia aparte, que es la del 24 de diciembre: sin decorar, sin linternas, sin nombres y sin «Uno es el malo». Cuando me digas que sí, pongo la nueva en los dos sitios. Hazlo antes de crear la web.
+Contestada: dijiste que sí el 28 de diciembre, y las dos tienen ya la última versión. Puedes crear la web cuando quieras.
 
 ## Lo que solo puedes juzgar tú
 
@@ -31,7 +29,7 @@ La música, los efectos y las voces los fabriqué con código. He medido que est
 Ahora los personajes hablan en un idioma de balbuceos y se lee el subtítulo. También las pueden grabar tú y tus amigos, y seguro que hace más gracia.
 
 **5. ¿Que digan «vosotros» o «ustedes»?**
-Ahora hablan como en España, que le pega a una familia de hace trescientos años. Si prefieres que hablen como tú, lo cambio.
+Contestada: dijiste que sí a «ustedes» el 28 de diciembre, y ya hablan así.
 
 **6. ¿Más miedo o más risa?**
 Ahora mandan las risas y solo la Condesa va en serio.

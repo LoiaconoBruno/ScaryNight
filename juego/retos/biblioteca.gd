@@ -36,7 +36,7 @@ const POSTURAS := [
 	Muneco.Pose.SALUDA, Muneco.Pose.CROAC, Muneco.Pose.ROBOT, Muneco.Pose.ARMARIO, Muneco.Pose.GRITA,
 ]
 const GORROS := ["", "", "cojin", "", "pato", "lampara", "", "jarron", "sapo", "cubo"]
-const VICTORIA := ["¡Muertoz de miedo! ¡Zoy impar…! ¡AY! ¡La lámpara!", "¡Oz tengo! ¡Oz ten…! ¡AY! ¿Quién la ha colgado tan baja?", "¡Temblad! ¡Tem…! ¡AY! ¡Todaz laz nochez igual!"]
+const VICTORIA := ["¡Muertoz de miedo! ¡Zoy impar…! ¡AY! ¡La lámpara!", "¡Oz tengo! ¡Oz ten…! ¡AY! ¿Quién la ha colgado tan baja?", "¡Tiemblen! ¡Tiem…! ¡AY! ¡Todaz laz nochez igual!"]
 const LLAVE_DICE := ["¡Una! ¡Ya zolo me aprieta cuando rezpiro!", "¡Doz! ¡Noto el labio! ¡Hola, labio!", "¡Tres! ¡Se afloja! ¡Eses! ¡Puedo decir eses!"]
 
 var _registros: Array[Usable] = []
@@ -180,11 +180,11 @@ func _ventanales(madera: Material, clara: Material) -> void:
 func presentar() -> void:
 	_esconder_llave()
 	await esperar(1.0)
-	await decir("colmillo", "¡Temblad, mortalez! ¡Zoy el conde Colmillo, el terror de…! ¡Au! Perdón. El aparato.")
+	await decir("colmillo", "¡Tiemblen, mortalez! ¡Zoy el conde Colmillo, el terror de…! ¡Au! Perdón. El aparato.")
 	await decir("colmillo", "En 1790 perdí laz trez llavez que lo aflojan. Eztán por ezta zala. Yo no buzco: yo acecho.")
 	await decir("abelardo", "Se mueve cuando nadie lo mira. Que alguien lo vigile mientras los demás registran los muebles con la E.")
 	if partida.jugadores().size() > 1:
-		await decir("abelardo", "La vista se cansa, así que turnaos. Y avisad antes de parpadear, por educación.")
+		await decir("abelardo", "La vista se cansa, así que túrnense. Y avisen antes de parpadear, por educación.")
 	else:
 		await decir("abelardo", "Y tú solo, sin nadie que vigile. Mira, corre, registra y vuelve a mirar. Suerte con eso.")
 
@@ -289,7 +289,7 @@ func _dar_llave(cual: int) -> void:
 	if cual < LLAVES:
 		await decir("colmillo", LLAVE_DICE[cual - 1])
 		if jugando():
-			soltar("abelardo", ["Faltan dos. Y los muebles se han vuelto a llenar solos: aquí ordenan los fantasmas.", "La última. Está donde menos os apetezca meter la mano."][cual - 1])
+			soltar("abelardo", ["Faltan dos. Y los muebles se han vuelto a llenar solos: aquí ordenan los fantasmas.", "La última. Está donde menos les apetezca meter la mano."][cual - 1])
 
 
 # Cuantos más buscan, más muebles hacen falta: así cuatro no acaban en un suspiro.

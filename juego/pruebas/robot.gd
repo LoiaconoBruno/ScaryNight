@@ -507,6 +507,9 @@ func _mirar_llegada(p: Partida) -> void:
 		if _llega_en == "cubos" and p.manda() and son == 1:
 			FileAccess.open(_fichero + ".ya", FileAccess.WRITE).store_string("ya")
 		await get_tree().create_timer(1.5).timeout
+		# Con el ordenador atascado, un solo tirón se come ese segundo y medio: se dan unas imágenes más de margen.
+		for i in 12:
+			await get_tree().process_frame
 		if is_instance_valid(p) and p.sala == 5 and p.reto.get("_acto") == "cubos" and not p.reto.get("_hallado") and son == p.jugadores().size():
 			var sin_cubo := p.jugadores().filter(func(j: Jugador) -> bool: return not is_instance_valid(j.figura._sombrero))
 			diga("CUBOS: %d figuras falsas, %s" % [p.reto.get("_falsos").size(), "todos con cubo" if sin_cubo.is_empty() else "FALLO %d jugadores sin cubo" % sin_cubo.size()])

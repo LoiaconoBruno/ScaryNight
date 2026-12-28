@@ -8,10 +8,10 @@ export default async ({ abre, foto, evalua, pide, pausa }) => {
   const lista = async s => { for (let i = 0; i < 120; i++) { if (await evalua(s, `!document.getElementById('carga')`)) return; await pausa(.25); } throw Error('no termina de cargar'); };
   const prepara = async (q, i) => { const s = await abre(q, i); await pide('Page.addScriptToEvaluateOnNewDocument', { source: ESPIA }, s); await pide('Page.reload', {}, s); await pausa(1); await lista(s); await pausa(2.5); return s; };
 
-  const a = await prepara('', 0); await raton(a, 312, 334);
+  const a = await prepara('', 0); await raton(a, 312, 364);
   let codigo; for (let i = 0; i < 40 && !codigo; i++) { await pausa(.25); codigo = await evalua(a, 'window.CODIGO'); }
   console.log('código', codigo); if (!codigo) { await foto(a, 'dos-fallo'); throw Error('no se crea la partida'); }
-  const b = await prepara('sala=' + codigo, 1); await foto(b, 'dos-1-invitacion'); await raton(b, 312, 462);
+  const b = await prepara('sala=' + codigo, 1); await foto(b, 'dos-1-invitacion'); await raton(b, 312, 493);
   for (let i = 0; i < 40; i++) { await pausa(.25); if ((await evalua(b, 'window.AVISOS') ?? []).includes('dentro')) break; }
   console.log('quien crea recibe', await evalua(a, 'window.AVISOS'), '· quien entra recibe', await evalua(b, 'window.AVISOS'));
   await pausa(4); await foto(a, 'dos-2-espera-a'); await foto(b, 'dos-2-espera-b');
