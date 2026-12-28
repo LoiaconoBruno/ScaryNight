@@ -13,6 +13,7 @@ const INICIALES := {
 	"brillo": 1.0,
 	"invertir": false,
 	"balanceo": true,
+	"sacudidas": true,
 	"microfono": false,
 	"graficos": 0,
 }
@@ -29,7 +30,7 @@ func _ready() -> void:
 	if archivo.load(ARCHIVO) != OK:
 		return
 	for clave: String in INICIALES:
-		var valor = archivo.get_value("juego", clave, INICIALES[clave])
+		var valor: Variant = archivo.get_value("juego", clave, INICIALES[clave])
 		if typeof(valor) == typeof(INICIALES[clave]):
 			_valores[clave] = valor
 

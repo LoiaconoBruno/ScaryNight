@@ -203,8 +203,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 	elif evento.is_action_pressed("linterna") and not es_malo and not clavado:
 		linterna = not linterna
 		Sonido.efecto("clic", -7.0, 1.1 if linterna else 0.85)
-	elif evento.is_action_pressed("lanzar") and lleva_pizza() and control == Mando.LIBRE:
+	elif evento.is_action_pressed("lanzar") and lleva_pizza() and control == Mando.LIBRE and not clic_para_mirar(evento):
 		partida.pizza.lanzar(self)
+
+
+## Con el ratón suelto, el clic solo sirve para volver a mirar con él.
+static func clic_para_mirar(evento: InputEvent) -> bool:
+	return evento is InputEventMouseButton and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
 
 
 func _physics_process(delta: float) -> void:
@@ -309,7 +314,8 @@ func golpear(empuje: Vector3) -> void:
 
 
 func sacudir(fuerza: float) -> void:
-	_temblor = maxf(_temblor, fuerza)
+	if Ajustes.leer("sacudidas"):
+		_temblor = maxf(_temblor, fuerza)
 
 
 # ---------- La tecla E ----------
@@ -540,10 +546,13 @@ func como_siempre() -> void:
 	visible = true
 	if convertido != "":
 		convertir()
+	_quitar_sombrero = 0.0
+	figura.ponerse("")
 	figura.pose = Muneco.Pose.NINGUNA
 	ver_nombre(not es_mio)
 	if es_mio:
 		manos.vestir(personaje())
+		manos.tapar_vista("", 1.0)
 
 
 ## Saca la cámara del cuerpo para verse bailar. Sin sitio: vuelve a primera persona.

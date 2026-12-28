@@ -34,6 +34,8 @@ var entrada: Puerta
 var adornos: Decorado
 
 var _huecos: Array[Vector3] = []
+## El rato que se deja para leer la frase de ahora.
+var _leyendo: Tween
 var _ronda := 0
 var _votos: Dictionary[int, bool] = {}
 
@@ -179,8 +181,16 @@ func esperar(segundos: float) -> void:
 ## Una frase entera: sigue cuando acaba.
 func decir(cual: String, frase: String, segundos := 0.0) -> void:
 	var dura := segundos if segundos > 0.0 else 1.3 + frase.length() * 0.052
-	partida.decir(cual, frase, dura)
-	await esperar(dura + 0.2)
+	partida.decir(cual, frase, dura, true)
+	_leyendo = create_tween()
+	_leyendo.tween_interval(dura + 0.2)
+	await _leyendo.finished
+
+
+## Quien creó la partida ya ha leído la frase y quiere la siguiente.
+func pasar_frase() -> void:
+	if _leyendo and _leyendo.is_running():
+		_leyendo.custom_step(60.0)
 
 
 ## Una frase al vuelo: no detiene nada.
@@ -239,6 +249,8 @@ func esperar_votos(tope: float) -> Dictionary[int, bool]:
 ## Se divide entre la raíz del número de jugadores: así cuatro no acaban cuatro
 ## veces antes, pero tampoco se eternizan cuando unos aciertan y otros no.
 func puntuar(votos: Dictionary[int, bool]) -> int:
+	if not jugando(): # se ha saltado la sala mientras se esperaban los votos
+		return 0
 	var bien := votos.values().count(true)
 	var mal := votos.size() - bien
 	var puntos := (10.0 * bien + 4.0 * mal) / sqrt(maxf(votos.size(), 1.0))

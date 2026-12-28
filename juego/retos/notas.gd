@@ -5,6 +5,9 @@ extends Control
 
 signal juzgada(nota: Dictionary, bien: bool)
 
+## Con mi menú abierto, las teclas son para el menú y no para la canción.
+static var sordas := false
+
 ## Tecla → acciones que valen, color y lo que se dibuja: ángulo de flecha o letrero.
 const TECLAS := {
 	"arriba": [["flecha_arriba"], Color("ffc145"), 0.0],
@@ -110,13 +113,13 @@ func _juzgar(nota: Dictionary, bien: bool) -> void:
 func sujeta(tecla: String) -> bool:
 	if micro and (Micro.grita() if tecla == "grita" else Micro.susurra()):
 		return true
-	return TECLAS[tecla][0].any(func(a: String) -> bool: return Input.is_action_pressed(a))
+	return not sordas and TECLAS[tecla][0].any(func(a: String) -> bool: return Input.is_action_pressed(a))
 
 
 func _process(delta: float) -> void:
 	_destello = maxf(0.0, _destello - delta * 4.0)
 	for tecla: String in ["arriba", "abajo", "izquierda", "derecha", "vuelta", "agacha"]:
-		if Input.is_action_just_pressed(TECLAS[tecla][0][0]):
+		if not sordas and Input.is_action_just_pressed(TECLAS[tecla][0][0]):
 			tocar("sapo" if tecla in ["izquierda", "derecha"] and actual().get("k") == "sapo" else tecla)
 	if micro:
 		_oir_croac()

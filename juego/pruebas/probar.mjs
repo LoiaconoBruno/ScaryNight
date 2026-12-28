@@ -2,6 +2,7 @@
 // node juego/pruebas/probar.mjs --gente 2 --empieza 0 --hasta 0 --velocidad 6 [--torpe 0.2] [--limite 300]
 // Con --caza 1 --malo 2 --monstruo colmillo se juega a «Uno es el malo»; --mas "cebo=1,-3&acecha=1" pasa más opciones al robot.
 // Con --seva 2:45 el segundo robot se marcha a los 45 segundos; con --seva malo:45, el que hace de malo.
+// Con --tarde 0.1 --mas llega=cubos, quien se une lo hace justo en esa ronda del dormitorio; con llega=reto, al empezar el de la sala; con llega=calle, en el final, y con llega=foto, tras la caza; --mas salta=20 se salta cada sala a los 20 segundos.
 // Con --nombres "Ana,Ana,,Zoë" cada robot escribe el suyo antes de entrar.
 // Con --retraso 150 --vaiven 40, cada mensaje tarda en llegar esos milisegundos, como por internet.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import net from 'node:net'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -29,7 +30,7 @@ const lanzar = i => new Promise(ok => {
 });
 const detalle = new Map(), corte = setTimeout(() => { console.log('TIEMPO AGOTADO'); procesos.forEach(p => p.kill()); }, +o.espera * 1000);
 const codigos = await Promise.all(Array.from({ length: n }, (_, i) => lanzar(i))); clearTimeout(corte);
-cable.close(); servidor.close(); servidor.closeAllConnections?.(); fs.rmSync(fichero, { force: true });
+cable.close(); servidor.close(); servidor.closeAllConnections?.(); [fichero, `${fichero}.ya`].forEach(f => fs.rmSync(f, { force: true }));
 console.log('salidas', codigos.join(' '), '· avisos distintos', errores.size, '· fallos', fallos, '· el servidor envió', (enviado / 1e6).toFixed(2), 'MB');
 for (const [k, v] of [...errores].slice(0, +(o.avisos ?? 12))) console.log(`  ×${v} ${k.slice(0, 230)}\n      ${(detalle.get(k) ?? []).slice(0, 3).join('\n      ')}`);
 process.exit(codigos.every(c => c === 0) && !fallos ? 0 : 1);

@@ -437,3 +437,9 @@ func celebrar() -> void:
 
 func premios() -> Array:
 	return [["Reverencia con crujido", "fallos", 2], ["Modales de palacio", "aciertos", 3]]
+
+
+# Quien llega cuando la puerta ya se ha cerrado se perdió el portazo, pero no la música.
+func poner_estado(_datos: Variant) -> void:
+	if partida.fase != Partida.Fase.PRESENTACION and partida.fase != Partida.Fase.ESPERA:
+		Sonido.musica("vestibulo")

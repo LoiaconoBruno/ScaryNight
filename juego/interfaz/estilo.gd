@@ -10,17 +10,25 @@ const HUESO := Color("f7eefc")
 const SUAVE := Color("d6c4e6")
 const ROJO := Color("ff6a5c")
 
+## La letra de la casa, modelada como los personajes: sale de arte/taller/letra.mjs.
+const PLASTILINA: FontFile = preload("res://juego/interfaz/letra.ttf")
+
 static var _letras: Dictionary[float, FontVariation] = {}
+static var _dibujos: Dictionary[String, ImageTexture] = {}
 
 
-## Letra más o menos gorda, siempre a partir de la que trae Godot.
+## A partir de 0,5 es la de la casa, para títulos, botones y carteles. Por debajo, la que
+## trae Godot, que cansa menos en las frases largas.
 static func letra(gordo := 0.0) -> FontVariation:
+	if gordo >= 0.5:
+		gordo = 1.0
 	if not _letras.has(gordo):
 		var variante := FontVariation.new()
-		variante.base_font = ThemeDB.fallback_font
-		variante.variation_embolden = gordo
-		if gordo > 0.8:
-			variante.spacing_glyph = 1
+		variante.base_font = PLASTILINA if gordo >= 0.5 else ThemeDB.fallback_font
+		if gordo >= 0.5:
+			variante.fallbacks = [ThemeDB.fallback_font] # los nombres pueden llevar letras que la nuestra no tiene
+		else:
+			variante.variation_embolden = gordo
 		_letras[gordo] = variante
 	return _letras[gordo]
 
@@ -74,11 +82,54 @@ static func boton(frase: String, principal := false) -> Button:
 	nodo.add_theme_stylebox_override("hover", fondo(base.lightened(0.14), 10, 22))
 	nodo.add_theme_stylebox_override("pressed", fondo(base.darkened(0.14), 10, 22))
 	nodo.add_theme_stylebox_override("disabled", fondo(Color(base, 0.45), 10, 22))
-	var foco := fondo(Color.TRANSPARENT, 12, 22, HUESO)
-	foco.set_expand_margin_all(3)
-	nodo.add_theme_stylebox_override("focus", foco)
+	nodo.add_theme_stylebox_override("focus", _foco())
 	nodo.pressed.connect(func() -> void: Sonido.efecto("boton", -8.0))
 	return nodo
+
+
+## Una bolita, sola o en su carril: para las barras y los interruptores.
+static func bolita(ancho: int, alto: int, donde: float, tono: Color, carril := Color.TRANSPARENT) -> ImageTexture:
+	var clave := "%d %d %.1f %s %s" % [ancho, alto, donde, tono.to_html(), carril.to_html()]
+	if not _dibujos.has(clave):
+		# Al doble de tamaño, para que en pantallas grandes no se vea borrosa.
+		var imagen := Image.create_empty(ancho * 2, alto * 2, false, Image.FORMAT_RGBA8)
+		var radio := float(alto)
+		for x in ancho * 2:
+			for y in alto * 2:
+				var punto := Vector2(x + 0.5, y + 0.5)
+				var fuera := punto.distance_to(Vector2(clampf(punto.x, radio, ancho * 2 - radio), radio)) - radio
+				var bola := punto.distance_to(Vector2(lerpf(radio, ancho * 2 - radio, donde), radio)) - radio + (7.0 if carril.a > 0.0 else 1.0)
+				var color := Color(carril, carril.a * clampf(0.5 - fuera, 0.0, 1.0))
+				imagen.set_pixel(x, y, color.blend(Color(tono, clampf(0.5 - bola, 0.0, 1.0))))
+		_dibujos[clave] = ImageTexture.create_from_image(imagen)
+		_dibujos[clave].set_size_override(Vector2i(ancho, alto))
+	return _dibujos[clave]
+
+
+static func vestir_barra(barra: Slider) -> void:
+	var carril := fondo(VIOLETA.darkened(0.25), 5, 0)
+	carril.content_margin_top = 5
+	carril.content_margin_bottom = 5
+	var lleno := carril.duplicate() as StyleBoxFlat
+	lleno.bg_color = PIZZA
+	barra.add_theme_stylebox_override("slider", carril)
+	for estado: String in ["grabber_area", "grabber_area_highlight"]:
+		barra.add_theme_stylebox_override(estado, lleno)
+	for estado: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		barra.add_theme_icon_override(estado, bolita(24, 24, 0.5, HUESO))
+	barra.add_theme_stylebox_override("focus", _foco())
+
+
+static func vestir_interruptor(casilla: CheckButton) -> void:
+	casilla.add_theme_icon_override("checked", bolita(50, 28, 1.0, NOCHE, PIZZA))
+	casilla.add_theme_icon_override("unchecked", bolita(50, 28, 0.0, SUAVE, VIOLETA.darkened(0.25)))
+	casilla.add_theme_stylebox_override("focus", _foco())
+
+
+static func _foco() -> StyleBoxFlat:
+	var foco := fondo(Color.TRANSPARENT, 12, 22, HUESO)
+	foco.set_expand_margin_all(3)
+	return foco
 
 
 ## Una tecla dibujada, para los avisos.

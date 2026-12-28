@@ -10,17 +10,34 @@ var _portada: Portada
 var _en_pausa := false
 var _codigo: LineEdit
 var _mi_nombre: LineEdit
+## Lo que el navegador llama al pegar. Hay que guardarlo, o deja de existir.
+var _al_pegar: JavaScriptObject
 
 
 func _ready() -> void:
 	layer = 10
+	add_to_group("tapan_la_foto")
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_raiz)
+	if OS.has_feature("web"):
+		_al_pegar = JavaScriptBridge.create_callback(func(datos: Array) -> void: pegar(str(datos[0])))
+		JavaScriptBridge.get_interface("window").PEGAR = _al_pegar
 	inicio("")
 	var invitacion := Red.codigo_del_enlace()
 	if invitacion != "":
 		_invitado(invitacion)
+
+
+## Escribe un texto copiado en la casilla que tenga el cursor.
+func pegar(texto: String) -> void:
+	var casilla := get_viewport().gui_get_focus_owner() as LineEdit
+	if not casilla:
+		return
+	if casilla.has_selection():
+		casilla.delete_text(casilla.get_selection_from_column(), casilla.get_selection_to_column())
+	casilla.insert_text_at_caret(texto.strip_escapes())
+	casilla.text_changed.emit(casilla.text)
 
 
 func esconder() -> void:
@@ -63,7 +80,9 @@ func inicio(aviso: String) -> void:
 		_esperando("Abriendo la mansión…")
 		Red.crear(), perdida == "")
 	_opcion("Unirse con un código", _pedir_codigo)
-	_opcion("Jugar en solitario", func() -> void: Red.solo())
+	_opcion("Jugar en solitario", func() -> void:
+		Micro.recordar()
+		Red.solo())
 	_opcion("Ajustes", _ajustes.bind(inicio.bind("")))
 	if aviso == "": # con el aviso y el botón de volver no cabría todo
 		_columna.add_child(_hueco(4))
@@ -106,15 +125,17 @@ func _pedir_codigo() -> void:
 	_columna.add_child(Estilo.texto("Escribe el código de cuatro letras", 20, Estilo.HUESO, 0.3, 6))
 	_codigo = _campo(Red.LARGO_CODIGO, 44, 74, 1.1)
 	_codigo.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_codigo.keep_editing_on_text_submit = true # si falta una letra al pulsar Intro, se sigue escribiendo
+	_codigo.max_length = 200 # se puede pegar con espacios, o el enlace entero: Red.limpiar deja las cuatro letras
 	_columna.add_child(_codigo)
 	var entrar := _opcion("Entrar", func() -> void: _probar_codigo(), true)
 	entrar.disabled = true
 	_opcion("Volver", inicio.bind(""))
 	_codigo.text_changed.connect(func(texto: String) -> void:
 		var puesto := _codigo.caret_column
-		_codigo.text = texto.to_upper()
-		_codigo.caret_column = puesto
-		entrar.disabled = texto.length() < Red.LARGO_CODIGO)
+		_codigo.text = Red.limpiar(texto)
+		_codigo.caret_column = Red.limpiar(texto.left(puesto)).length()
+		entrar.disabled = _codigo.text.length() < Red.LARGO_CODIGO)
 	_codigo.text_submitted.connect(func(_texto: String) -> void: _probar_codigo())
 	_codigo.grab_focus()
 
@@ -127,12 +148,14 @@ func _probar_codigo() -> void:
 
 
 func _esperando(frase: String) -> void:
+	Micro.recordar()
 	_empezar_columna()
 	_rotulo()
 	var letra := Estilo.texto(frase, 24, Estilo.HUESO, 0.4, 6)
 	_columna.add_child(letra)
-	# En internet, el servidor puede estar dormido: que se sepa por qué tarda.
-	letra.create_tween().tween_callback(letra.set_text.bind("La familia estaba durmiendo.\nTarda un minuto en levantarse…")).set_delay(5.0)
+	# Que se sepa por qué tarda: en internet, el servidor puede estar dormido; tras un corte, mi sitio sigue ocupado.
+	letra.create_tween().tween_callback(func() -> void:
+		letra.text = "Tu sitio aún figura como ocupado.\nEn medio minuto queda libre…" if Red.respuesta == "llena" else "La familia estaba durmiendo.\nTarda un minuto en levantarse…").set_delay(5.0)
 	_opcion("Cancelar", func() -> void:
 		Red.salir()
 		inicio(""))
@@ -141,26 +164,48 @@ func _esperando(frase: String) -> void:
 # ---------- Ajustes ----------
 
 func _ajustes(volver: Callable) -> void:
-	_empezar_columna()
+	_empezar_columna(true)
 	_columna.add_child(Estilo.texto("Ajustes", 44, Estilo.HUESO, 1.2, 12))
+	_columna.add_child(_hueco(2))
+	var entera := _columna
+	var lados := HBoxContainer.new()
+	lados.add_theme_constant_override("separation", 72)
+	entera.add_child(lados)
+	_columna = _media_columna(lados)
 	_casilla_nombre()
 	for fila: Array in [["musica", "Música"], ["efectos", "Efectos"], ["voces", "Voces"]]:
 		_regla(fila[0], fila[1], 0.0, 1.0)
 	_regla("raton", "Velocidad del ratón", 0.2, 3.0)
 	_regla("brillo", "Brillo", 0.6, 2.0)
+	_columna = _media_columna(lados)
 	var graficos := _opcion("", func() -> void: pass)
 	var escribir := func() -> void: graficos.text = "Gráficos: " + Ajustes.GRAFICOS[Ajustes.leer("graficos")]
 	graficos.pressed.connect(func() -> void:
 		Ajustes.poner("graficos", (int(Ajustes.leer("graficos")) + 1) % Ajustes.GRAFICOS.size())
 		escribir.call())
 	escribir.call()
+	_interruptor("Pantalla completa", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN).toggled.connect(func(puesta: bool) -> void:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if puesta else DisplayServer.WINDOW_MODE_WINDOWED))
 	_casilla("invertir", "Invertir arriba y abajo")
 	_casilla("balanceo", "Balanceo al caminar")
+	_casilla("sacudidas", "Sacudidas de la cámara")
 	if Micro.hay():
-		_casilla("microfono", "Cantar con el micrófono")
+		_vigilar_micro(_casilla("microfono", "Cantar con el micrófono"))
+	_columna = entera
+	_columna.add_child(_hueco(2))
 	var atras := _opcion("Volver", volver, true)
+	atras.custom_minimum_size.x = 420
+	atras.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_mi_nombre.text_submitted.connect(func(_texto: String) -> void: atras.grab_focus())
 	atras.grab_focus()
+
+
+func _media_columna(en: Control) -> VBoxContainer:
+	var columna := VBoxContainer.new()
+	columna.add_theme_constant_override("separation", 14)
+	columna.custom_minimum_size.x = 420
+	en.add_child(columna)
+	return columna
 
 
 func _regla(clave: String, nombre: String, desde: float, hasta: float) -> void:
@@ -175,6 +220,7 @@ func _regla(clave: String, nombre: String, desde: float, hasta: float) -> void:
 	barra.value = Ajustes.leer(clave)
 	barra.custom_minimum_size = Vector2(210, 34)
 	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Estilo.vestir_barra(barra)
 	barra.value_changed.connect(func(valor: float) -> void:
 		Ajustes.poner(clave, valor)
 		if clave not in ["raton", "brillo"]:
@@ -183,10 +229,31 @@ func _regla(clave: String, nombre: String, desde: float, hasta: float) -> void:
 	_columna.add_child(fila)
 
 
-func _casilla(clave: String, nombre: String) -> void:
+func _casilla(clave: String, nombre: String) -> CheckButton:
+	var casilla := _interruptor(nombre, Ajustes.leer(clave))
+	casilla.toggled.connect(func(puesto: bool) -> void:
+		Ajustes.poner(clave, puesto)
+		if clave == "microfono" and puesto:
+			Micro.pedir())
+	return casilla
+
+
+# Si el navegador no deja usar el micrófono, el interruptor vuelve a su sitio y lo dice.
+func _vigilar_micro(casilla: CheckButton) -> void:
+	var frase := casilla.text
+	casilla.create_tween().set_loops().tween_callback(func() -> void:
+		if not casilla.button_pressed:
+			return
+		casilla.text = "El navegador no deja usar el micrófono" if Micro.negado() else frase
+		if Micro.negado():
+			Ajustes.poner("microfono", false)
+			casilla.set_pressed_no_signal(false)).set_delay(0.25)
+
+
+func _interruptor(nombre: String, puesto: bool) -> CheckButton:
 	var casilla := CheckButton.new()
 	casilla.text = nombre
-	casilla.button_pressed = Ajustes.leer(clave)
+	casilla.button_pressed = puesto
 	casilla.custom_minimum_size = Vector2(420, 40)
 	casilla.add_theme_font_override("font", Estilo.letra(0.3))
 	casilla.add_theme_font_size_override("font_size", 20)
@@ -194,11 +261,10 @@ func _casilla(clave: String, nombre: String) -> void:
 		casilla.add_theme_color_override(estado, Estilo.HUESO)
 	casilla.add_theme_color_override("font_outline_color", Estilo.NOCHE)
 	casilla.add_theme_constant_override("outline_size", 5)
-	casilla.toggled.connect(func(puesto: bool) -> void:
-		Ajustes.poner(clave, puesto)
-		if clave == "microfono" and puesto:
-			Micro.pedir())
+	Estilo.vestir_interruptor(casilla)
+	casilla.toggled.connect(func(_puesto: bool) -> void: Sonido.efecto("boton", -10.0))
 	_columna.add_child(casilla)
+	return casilla
 
 
 # ---------- Pausa ----------
@@ -216,21 +282,52 @@ func vigilar(partida: Partida) -> void:
 func _pausa(partida: Partida) -> void:
 	_empezar_columna(true)
 	_columna.add_child(Estilo.texto("Un respiro", 50, Estilo.HUESO, 1.3, 12))
-	_columna.add_child(Estilo.texto("Tus amigos siguen jugando." if not Red.en_solitario else "La casa sigue ahí fuera.", 19, Estilo.SUAVE, 0.2, 5))
+	var solos := partida.jugadores().size() == 1
+	_columna.add_child(Estilo.texto("La casa sigue ahí fuera." if solos else "Tus amigos siguen jugando.", 19, Estilo.SUAVE, 0.2, 5))
 	if Red.codigo != "":
 		_columna.add_child(Estilo.texto("Código: " + Red.codigo, 28, Estilo.PIZZA, 0.9, 7))
-	_opcion("Seguir", func() -> void:
-		partida.pausa = false
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED, true).grab_focus()
+	_opcion("Seguir", _seguir.bind(partida), true).grab_focus()
 	_opcion("Controles", _controles.bind(partida))
 	_opcion("Ajustes", _ajustes.bind(_pausa.bind(partida)))
-	_opcion("Salir de la mansión", func() -> void: salir_de_la_partida.emit())
+	var a_medias := partida.fase != Partida.Fase.ESPERA
+	# Quien creó la partida tiene una salida si algo se atasca, y decide por todos.
+	if partida.manda() and a_medias:
+		if partida.fase == Partida.Fase.JUEGO and partida.sala != Partida.CAZA:
+			_opcion("Saltar esta sala", _seguro.bind(partida, "El reto se da por ganado\ny se abre la puerta.", "Saltar esta sala", partida.saltar_sala))
+		_opcion("Volver a la sala de espera", _seguro.bind(partida, "La noche se queda a medias." if solos else "La noche se queda a medias para todos.\nNadie tiene que volver a entrar.", "Volver a la sala de espera", partida.otra_vez))
+	var salir := func() -> void: salir_de_la_partida.emit()
+	if partida.manda() and not solos:
+		_opcion("Salir de la mansión", _seguro.bind(partida, "Creaste tú la partida:\nsi sales, se acaba para todos.", "Salir de la mansión", salir, false))
+	else:
+		_opcion("Salir de la mansión", salir)
+
+
+func _seguir(partida: Partida) -> void:
+	partida.pausa = false
+	# En la pantalla final hay botones que pulsar: el ratón se queda suelto.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if partida.raton_suelto else Input.MOUSE_MODE_CAPTURED
+
+
+# Lo que no tiene vuelta atrás se pregunta dos veces. Al salir no se sigue jugando: si se pidiera el
+# ratón para jugar, el navegador lo daría tarde, ya en la portada.
+func _seguro(partida: Partida, frase: String, accion: String, hacer: Callable, y_seguir := true) -> void:
+	_empezar_columna(true)
+	_columna.add_child(Estilo.texto("¿Seguro?", 50, Estilo.HUESO, 1.3, 12))
+	_columna.add_child(Estilo.texto(frase, 22, Estilo.HUESO, 0.3, 6))
+	_columna.add_child(_hueco(6))
+	_opcion(accion, func() -> void:
+		if y_seguir:
+			_seguir(partida)
+		hacer.call())
+	_opcion("Mejor no", _pausa.bind(partida), true).grab_focus()
 
 
 func _controles(partida: Partida) -> void:
 	_empezar_columna(true)
 	_columna.add_child(Estilo.texto("Controles", 44, Estilo.HUESO, 1.2, 12))
 	var teclas := [["W A S D", "Caminar"], ["Ratón", "Mirar"], ["Espacio", "Saltar"], ["C", "Agacharse"], ["E", "Agarrar, pasar, buscar, acusar"], ["F", "Encender la linterna"], ["Clic", "Lanzar la pizza"], ["Flechas", "Cantar y bailar"], ["P", "Abrir este menú"]]
+	if partida.manda():
+		teclas.append(["Intro", "Pasar a la frase siguiente"])
 	if partida.sala == Partida.CAZA:
 		teclas = [["W A S D", "Caminar"], ["Ratón", "Mirar"], ["Espacio", "Saltar"], ["C", "Agacharse"], ["E", "Agarrar porciones y descolgar amigos"], ["F", "Encender la linterna"], ["P", "Abrir este menú"]]
 		if partida.yo().es_malo:
@@ -296,6 +393,7 @@ func _aviso(frase: String, tono: Color) -> void:
 func _campo(largo: int, tam: int, alto: float, gordo: float) -> LineEdit:
 	var campo := LineEdit.new()
 	campo.max_length = largo
+	campo.context_menu_enabled = false # su «Pegar» no va bien en el navegador; con las teclas sí
 	campo.custom_minimum_size = Vector2(0, alto)
 	campo.add_theme_font_override("font", Estilo.letra(gordo))
 	campo.add_theme_font_size_override("font_size", tam)

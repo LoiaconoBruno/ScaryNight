@@ -50,6 +50,16 @@ func _cargar(nombre: String) -> AudioStream:
 	return _cache[nombre]
 
 
+## Deja listos unos cuantos sonidos: el navegador los prepara enteros la primera vez
+## que suenan, y con una canción larga eso es un tirón. Los reparte en «total» tandas.
+func preparar(tanda: int, total: int) -> void:
+	var nombres := Array(ResourceLoader.list_directory(CARPETA)).filter(func(cual: String) -> bool: return cual.ends_with(".wav"))
+	for i in range(tanda, nombres.size(), total):
+		var sonido := _cargar(nombres[i].get_basename())
+		if sonido and sonido.can_be_sampled() and not AudioServer.is_stream_registered_as_sample(sonido):
+			AudioServer.register_stream_as_sample(sonido)
+
+
 ## Cambia de música con un fundido. Vacío: silencio.
 func musica(nombre: String, fundido := 1.2, volumen_db := 0.0, desde := 0.0) -> void:
 	if nombre == _sonando and fundido > 0.0:
@@ -59,18 +69,17 @@ func musica(nombre: String, fundido := 1.2, volumen_db := 0.0, desde := 0.0) -> 
 	_turno = 1 - _turno
 	var entra := _musicas[_turno]
 	if sale.playing:
-		var paso := create_tween()
-		paso.tween_property(sale, "volume_db", -50.0, fundido)
-		paso.tween_callback(func() -> void:
-			if sale != _musicas[_turno]:
-				sale.stop())
+		var apaga := Relevo.paso(self, sale)
+		apaga.tween_property(sale, "volume_db", -50.0, fundido)
+		apaga.tween_callback(sale.stop)
+	# Puede que este altavoz aún se estuviera apagando: con el relevo, deja de hacerlo.
+	var enciende := Relevo.paso(self, entra)
 	entra.stop()
 	entra.stream = _cargar(nombre) if nombre else null
 	if entra.stream:
 		entra.volume_db = volumen_db if fundido < 0.1 else -30.0
 		entra.play(desde)
-		if fundido >= 0.1:
-			create_tween().tween_property(entra, "volume_db", volumen_db, fundido)
+	enciende.tween_property(entra, "volume_db", volumen_db, fundido)
 
 
 ## Ajusta un reloj a la música que suena. Si no hay audio, el reloj va por su cuenta.

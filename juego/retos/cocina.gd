@@ -77,12 +77,12 @@ func amueblar() -> void:
 	colgar_cuadro(Vector3(-5.42, 0.9, -4.4), 90)
 	adornos.rincones(0.9)
 	adornos.polvo(60, Color("c8ff9e"))
-	_burbujas = _particulas(26, 1.6, Color("9cf07a"), 0.055)
+	_burbujas = _particulas(26, 1.0, Color("9cf07a"), 0.055)
 	_burbujas.position = Vector3(0, 1.12, -6.3)
 	_burbujas.emission_sphere_radius = 0.5
-	_burbujas.gravity = Vector3(0, 0.6, 0)
-	_burbujas.initial_velocity_min = 0.2
-	_burbujas.initial_velocity_max = 0.6
+	_burbujas.gravity = Vector3(0, 0.25, 0)
+	_burbujas.initial_velocity_min = 0.15
+	_burbujas.initial_velocity_max = 0.45
 	_estallido = _particulas(70, 1.3, Color("b8f06a"), 0.11)
 	_estallido.position = _burbujas.position
 	_estallido.one_shot = true
@@ -235,6 +235,8 @@ func dirigir() -> void:
 	while jugando():
 		todos("cancion")
 		await esperar(_inicio(0) - 3.0 * PULSO)
+		if not jugando():
+			return
 		for verso in LETRA.size():
 			var papeles := _repartir(antes)
 			antes = papeles
@@ -356,7 +358,8 @@ func al_pasar(clave: String, datos: Variant) -> void:
 		"cancion":
 			_arrancar(0.0)
 		"verso":
-			_nuevo_verso(datos[0], datos[1], datos[2])
+			if jugando():
+				_nuevo_verso(datos[0], datos[1], datos[2])
 		"silencio":
 			_suena = false
 			Sonido.musica("cocina", 0.5)

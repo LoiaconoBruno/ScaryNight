@@ -35,9 +35,11 @@ var _acto := ""
 var _donde := -1
 var _mirados: Array[int] = []
 var _hallado := false
+var _susto: Tween
 var _extra := 0.0
 ## El que sobra y los percheros que pasean para despistar. El primero es Paquito.
 var _figuras: Array[Muneco] = []
+var _falsos: Array = [] # quiénes se han disfrazado en la ronda de los cubos
 var _metas: Array[Vector3] = []
 var _pausas: Array[float] = []
 var _luces: Array[OmniLight3D] = []
@@ -312,6 +314,11 @@ func al_pasar(clave: String, datos: Variant) -> void:
 			_encontrar(datos[0], datos[1])
 		"cubos":
 			_acto = "cubos"
+			_falsos = datos[0]
+			# Los sitios se apuntan ya, por si alguien entra en la casa durante el apagón.
+			_guardar()
+			for sitio: Vector3 in datos[1]:
+				_metas.append(sitio - position)
 			_apagon(datos[0], datos[1], datos[2])
 		"paseo":
 			if datos[0] < _figuras.size():
@@ -370,7 +377,8 @@ func _encontrar(i: int, id: int) -> void:
 	_temblar(_puntos[i].get_meta("mueble"), 0.12)
 	_relampago(2.6)
 	monstruo.temblar(3.0)
-	var paso := create_tween()
+	_susto = create_tween()
+	var paso := _susto
 	paso.tween_property(monstruo, "escala", 0.72, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	paso.tween_interval(2.4)
 	paso.tween_property(monstruo, "escala", 0.05, 0.25)
@@ -401,9 +409,24 @@ func _apagon(quienes: Array, sitios: Array, donde: Dictionary) -> void:
 	partida.marcador.oscurecer(1.0, 0.1)
 	mio.control = Jugador.Mando.QUIETO
 	await esperar(0.6)
+	if _acto != "cubos": # se han saltado la sala en pleno apagón
+		return
+	_disfrazar(quienes, sitios.map(func(s: Vector3) -> Vector3: return s - position))
+	if donde.has(mio.id):
+		mio.colocar(donde[mio.id], randf() * TAU)
+	mio.ponerse("cubo", 9999.0)
+	await esperar(0.5)
+	if _acto != "cubos":
+		return
+	partida.marcador.oscurecer(0.0, 0.5)
+	mio.control = Jugador.Mando.LIBRE
+
+
+# Paquito y los percheros, cada uno con su cubo y un nombre que no cuela.
+func _disfrazar(quienes: Array, sitios: Array) -> void:
 	_guardar()
 	for i in quienes.size():
-		var figura := poner_monstruo(quienes[i], sitios[i] - position)
+		var figura := poner_monstruo(quienes[i], sitios[i])
 		var gorro: Array = partida.SOMBREROS.cubo
 		figura.ponerse("cubo", gorro[0], gorro[1])
 		_figuras.append(figura)
@@ -423,12 +446,6 @@ func _apagon(quienes: Array, sitios: Array, donde: Dictionary) -> void:
 		var punto := usable(Vector3.ZERO, _que_acusar.bind(letra.text), _acusar.bind(-i), 0.4)
 		punto.reparent(figura, false)
 		punto.position = Vector3.UP * figura.alto * 0.62
-	if donde.has(mio.id):
-		mio.colocar(donde[mio.id], randf() * TAU)
-	mio.ponerse("cubo", 9999.0)
-	await esperar(0.5)
-	partida.marcador.oscurecer(0.0, 0.5)
-	mio.control = Jugador.Mando.LIBRE
 
 
 func _guardar() -> void:
@@ -556,6 +573,8 @@ func al_reir() -> void:
 	partida.yo().ponerse("", 0.01)
 	_guardar()
 	_acto = ""
+	if _susto:
+		_susto.kill()
 	partida.penumbra(3.2, 0.8)
 	create_tween().tween_callback(func() -> void:
 		monstruo.ponerse("")
@@ -568,11 +587,22 @@ func al_reir() -> void:
 
 
 func estado() -> Variant:
-	return [_acto, _donde, _mirados]
+	return [_acto, _donde, _mirados, _falsos if _acto == "cubos" and not _hallado else [], _metas]
 
 
 func poner_estado(datos: Variant) -> void:
+	if jugando(): # quien entra a mitad también busca a media luz
+		partida.penumbra(0.6, 0.1)
 	if datos is Array:
 		_acto = datos[0] if datos[0] == "busca" else ""
 		_donde = datos[1]
 		_mirados.assign(datos[2])
+		# Quien llega con los cubos puestos encuentra a los mismos sospechosos.
+		if datos[3] and datos[4].size() == datos[3].size():
+			_acto = "cubos"
+			_falsos = datos[3]
+			_disfrazar(_falsos, datos[4])
+			var gorro: Array = partida.SOMBREROS.cubo
+			for alguien in partida.jugadores(): # los demás ya lo llevaban puesto
+				alguien.figura.ponerse("cubo", gorro[0], gorro[1])
+			partida.yo().ponerse("cubo", 9999.0)

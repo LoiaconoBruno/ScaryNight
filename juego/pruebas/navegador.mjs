@@ -2,14 +2,17 @@
 // node juego/pruebas/navegador.mjs --web carpeta --salida carpeta --fotos 4,9 "robot=solo&empieza=1" ["robot=…" …]
 // Con --direccion https://… prueba un ScaryNight que ya está abierto en otro sitio.
 // Con --hasta «texto» acaba en cuanto el juego lo escribe, o a los segundos de --tope.
+// Pase lo que pase, a los segundos de --limite cierra Chrome y sale con error.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { crearServidor } from '../../servidor/servidor.mjs';
-const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), o = { web: path.join(raiz, 'web'), salida: '.', fotos: '6', ancho: 1280, alto: 720, nombre: 'foto', calidad: 80 }, paginas = [];
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), o = { web: path.join(raiz, 'web'), salida: '.', fotos: '6', ancho: 1280, alto: 720, nombre: 'foto', calidad: 80, limite: 600 }, paginas = [];
 for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else paginas.push(a); }
 if (!paginas.length) paginas.push('');
 const servidor = crearServidor({ web: o.web }); await new Promise(r => servidor.listen(0, '127.0.0.1', r)); const puerto = servidor.address().port;
-const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'scary-')), chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, ...(o.chrome ? o.chrome.split(' ') : []), '--no-first-run', '--no-default-browser-check', '--use-angle=metal', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--window-size=${o.ancho},${o.alto}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'scary-')), chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--use-angle=metal', ...(o.chrome ? o.chrome.split(' ') : []), '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--window-size=${o.ancho},${o.alto}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const cierra = async c => { chrome.kill(); servidor.close(); servidor.closeAllConnections?.(); await new Promise(r => setTimeout(r, 400)); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(c); };
+setTimeout(() => { console.log(`FALLO Chrome sigue abierto a los ${o.limite} segundos y lo he cerrado.`); cierra(1); }, o.limite * 1000);
+for (const corte of ['SIGTERM', 'SIGINT', 'SIGALRM', 'SIGHUP']) process.once(corte, () => cierra(1));
 const dir = await new Promise((ok, mal) => { let t = ''; chrome.stderr.on('data', d => { t += d; const m = t.match(/ws:\/\/\S+/); if (m) ok(m[0]); }); setTimeout(() => mal(Error('Chrome no abre')), 15000); });
 const ws = new WebSocket(dir); await new Promise(r => ws.onopen = r); let k = 0; const pend = new Map(), oyentes = [];
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { pend.get(m.id)?.(m); pend.delete(m.id); } else oyentes.forEach(f => f(m)); };

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
+import { pipeline } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 const WEB = fileURLToPath(new URL('../web/', import.meta.url));
@@ -16,7 +17,7 @@ const PUERTO = 8140;
 const MAX_JUGADORES = 4;
 const MAX_PARTIDAS = 100;
 const MAX_ENTRADAS = 40; // intentos de entrar por minuto desde una misma casa
-const MAX_MENSAJE = 64 * 1024;
+const MAX_MENSAJE = 65535; // el mayor largo que cabe en la cabecera de los que salen
 const MAX_PENDIENTE = 512 * 1024; // lo que se acumula para un jugador que no lee
 const CAUDAL = 32 * 1024; // bytes por segundo: un jugador normal no manda ni la décima parte
 const RAFAGA = 512 * 1024;
@@ -26,7 +27,7 @@ const LETRAS = 'BCDFGHJKLMNPQRSTVWXZ'; // sin vocales, para que no salgan palabr
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.wasm': 'application/wasm',
-  '.pck': 'application/octet-stream', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.pck': 'application/octet-stream', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf',
 };
 
 /** Doce letras que resumen el contenido de un archivo. */
@@ -44,6 +45,7 @@ class Canal {
     this.alMensaje = alMensaje;
     this.recibido = Buffer.alloc(0);
     this.trozos = [];
+    this.largo = 0; // lo que suman los trozos
     this.tipo = 0;
     this.callado = 0;
     this.saldo = RAFAGA;
@@ -84,13 +86,15 @@ class Canal {
   }
 
   trama(fin, codigo, carga) {
+    if (!this.gastar(carga.length + 60)) return this.cerrar(1008); // también cuentan los trozos vacíos
     if (codigo === 8) return this.cerrar(1000);
     if (codigo === 9) return this.enviar(carga, 10);
     if (codigo === 10) return;
     if (codigo > 2) return this.cerrar(1002);
-    if (codigo) { this.trozos = []; this.tipo = codigo; }
+    if (codigo) { this.trozos = []; this.largo = 0; this.tipo = codigo; }
     this.trozos.push(carga);
-    if (this.trozos.reduce((t, c) => t + c.length, 0) > MAX_MENSAJE) return this.cerrar(1009);
+    this.largo += carga.length;
+    if (this.largo > MAX_MENSAJE) return this.cerrar(1009);
     if (!fin) return;
     const mensaje = Buffer.concat(this.trozos);
     this.trozos = [];
@@ -133,11 +137,13 @@ class Canal {
 // ---------- Partidas ----------
 
 // alojado: el servidor está detrás de otro, que es quien sabe de dónde viene cada visita.
-export function crearServidor({ web = WEB, alojado = false, latido = LATIDO } = {}) {
+// direccion: la suya en internet, como https://scarynight.example. Hace falta para la tarjeta del enlace.
+export function crearServidor({ web = WEB, alojado = false, latido = LATIDO, direccion = '' } = {}) {
   web = path.resolve(web);
   const partidas = new Map(); // código → { codigo, siguiente, jugadores: Map(id → { id, puesto, canal }) }
   const canales = new Set();
   const entradas = new Map(); // de dónde viene → veces que ha llamado en este minuto
+  let version = ''; // la del juego que se entrega ahora: quien tenga abierta una página de antes se entera al entrar
 
   function insiste(pide) {
     const quien = (alojado && pide.headers['x-forwarded-for']?.split(',')[0].trim()) || pide.socket.remoteAddress;
@@ -171,7 +177,6 @@ export function crearServidor({ web = WEB, alojado = false, latido = LATIDO } = 
   // Los 4 primeros bytes dicen para quién es (0: todos, negativo: todos menos ese)
   // y salen cambiados por quién lo envía, así nadie puede hacerse pasar por otro.
   function repartir(partida, jugador, mensaje) {
-    if (!jugador.canal.gastar(mensaje.length + 60)) return jugador.canal.cerrar(1008);
     if (mensaje.length < 5) return;
     const para = mensaje.readInt32LE(0);
     mensaje.writeInt32LE(jugador.id, 0);
@@ -197,7 +202,7 @@ export function crearServidor({ web = WEB, alojado = false, latido = LATIDO } = 
     const otros = [...partida.jugadores.values()];
     jugador = { id: partida.siguiente++, puesto, canal };
     partida.jugadores.set(jugador.id, jugador);
-    canal.avisar({ t: 'dentro', codigo: partida.codigo, id: jugador.id, puesto, otros: otros.map(o => ({ id: o.id, puesto: o.puesto })) });
+    canal.avisar({ t: 'dentro', codigo: partida.codigo, id: jugador.id, puesto, version, otros: otros.map(o => ({ id: o.id, puesto: o.puesto })) });
     for (const otro of otros) otro.canal.avisar({ t: 'entra', id: jugador.id, puesto });
   }
 
@@ -215,6 +220,16 @@ export function crearServidor({ web = WEB, alojado = false, latido = LATIDO } = 
     return valor;
   }
 
+  // Al mandar el enlace por un chat sale una tarjeta con su imagen, y esos sitios solo entienden
+  // direcciones enteras: la página las trae a medias y aquí se completan. Si el enlace es para
+  // entrar en una partida, la tarjeta lo dice.
+  async function portada(archivo, pide) {
+    const sala = /[?&]sala=([A-Za-z]{4})(?:&|$)/.exec(pide.url)?.[1].toUpperCase();
+    let texto = (await fsp.readFile(archivo, 'utf8')).replaceAll('content="/', `content="${direccion}/`);
+    if (sala) texto = texto.replace(/(property="og:title" content=")[^"]*/, `$1Te esperan en la Mansión Malasombra. Partida ${sala}`);
+    return Buffer.from(texto);
+  }
+
   async function atender(pide, da) {
     const fallo = (estado, texto) => { da.writeHead(estado, { 'Content-Type': 'text/plain; charset=utf-8' }); da.end(texto); };
     if (pide.method !== 'GET' && pide.method !== 'HEAD') return fallo(405, 'No permitido');
@@ -227,8 +242,10 @@ export function crearServidor({ web = WEB, alojado = false, latido = LATIDO } = 
     if (!archivo.startsWith(web + path.sep) || !tipo) return fallo(404, 'No encontrado');
     const datos = await fsp.stat(archivo).catch(() => null);
     if (!datos?.isFile()) return fallo(404, 'No encontrado. ¿Falta sacar la versión para navegador? Se hace con: node servidor/preparar.mjs');
-    const marca = await huella(archivo, datos), admite = pide.headers['accept-encoding'] ?? '';
-    let cual = archivo, peso = datos.size, forma = '';
+    const pagina = direccion && path.basename(archivo) === 'index.html' ? await portada(archivo, pide) : null;
+    const marca = pagina ? crypto.createHash('sha256').update(pagina).digest('hex').slice(0, 12) : await huella(archivo, datos);
+    const admite = pagina ? '' : pide.headers['accept-encoding'] ?? '';
+    let cual = archivo, peso = pagina?.length ?? datos.size, forma = '';
     // Las copias comprimidas llevan en el nombre la huella de su original: una copia vieja no se manda nunca.
     for (const como of ['br', 'gz']) {
       if (!new RegExp(`\\b${como === 'gz' ? 'gzip' : como}\\b`).test(admite)) continue;
@@ -241,27 +258,31 @@ export function crearServidor({ web = WEB, alojado = false, latido = LATIDO } = 
     if ((pide.headers['if-none-match'] ?? '').split(',').some(e => e.trim().replace(/^W\//, '') === etiqueta)) { da.writeHead(304, cabeceras); return da.end(); }
     if (forma) cabeceras['Content-Encoding'] = forma === 'gz' ? 'gzip' : forma;
     da.writeHead(200, { ...cabeceras, 'Content-Length': peso });
-    if (pide.method === 'HEAD') return da.end();
-    fs.createReadStream(cual).on('error', () => da.destroy()).pipe(da);
+    if (pide.method === 'HEAD' || pagina) return da.end(pide.method === 'HEAD' ? undefined : pagina);
+    if (da.destroyed) return; // se ha ido antes de empezar
+    pipeline(fs.createReadStream(cual), da, () => {}); // si alguien se va a mitad, el archivo se cierra
   }
 
   // Para el alojamiento: dice si todo está en su sitio, qué versión es y cuánta gente juega.
   async function salud(da) {
     const juego = path.join(web, 'index.pck'), datos = await fsp.stat(juego).catch(() => null);
     const jugadores = [...partidas.values()].reduce((n, p) => n + p.jugadores.size, 0);
+    version = datos ? await huella(juego, datos) : '';
     da.writeHead(datos ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    da.end(JSON.stringify({ bien: !!datos, version: datos ? await huella(juego, datos) : '', partidas: partidas.size, jugadores }));
+    da.end(JSON.stringify({ bien: !!datos, version, partidas: partidas.size, jugadores }));
   }
 
+  huellaDe(path.join(web, 'index.pck')).then(v => { version = v; }, () => {});
   const servidor = http.createServer((pide, da) => { atender(pide, da).catch(error => { console.error(error); da.destroy(); }); });
   // El alojamiento reutiliza las conexiones. Si se cierran antes que las suyas, alguna visita falla.
   servidor.keepAliveTimeout = 120_000;
   servidor.headersTimeout = 125_000;
 
   servidor.on('upgrade', (pide, socket, resto) => {
-    const ruta = /^\/partida(?:\/([A-Za-z]{4}))?$/.exec(pide.url);
+    socket.on('error', () => socket.destroy()); // sin esto, un corte aquí apagaría el servidor entero
+    const ruta = /^\/partida(?:\/([^/?#]{1,40}))?$/.exec(pide.url);
     const clave = pide.headers['sec-websocket-key'];
-    if (!ruta || !clave || pide.headers.upgrade?.toLowerCase() !== 'websocket') return socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');
+    if (!ruta || !clave || pide.headers.upgrade?.toLowerCase() !== 'websocket') return socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n', () => socket.destroy());
     const acepta = crypto.createHash('sha1').update(clave + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
     socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${acepta}\r\n\r\n`);
     if (resto.length) socket.unshift(resto);
@@ -281,7 +302,8 @@ export function crearServidor({ web = WEB, alojado = false, latido = LATIDO } = 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // Un alojamiento dice su puerto en PORT, y solo entonces se aceptan visitas de fuera.
   const alojado = Number(process.env.PORT), puerto = alojado || Number(process.argv[2]) || PUERTO;
-  const servidor = crearServidor({ alojado: !!alojado });
+  const direccion = (process.env.DIRECCION || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+  const servidor = crearServidor({ alojado: !!alojado, direccion: /^https?:\/\/[\w.:-]+$/.test(direccion) ? direccion : '' });
   servidor.on('error', e => {
     console.error(e.code === 'EADDRINUSE' ? `El puerto ${puerto} ya está en uso. ¿Está abierto en otra ventana?` : e.message);
     process.exit(1);

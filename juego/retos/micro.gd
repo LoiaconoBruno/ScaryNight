@@ -58,6 +58,16 @@ static func pedir() -> void:
 		_objeto = JavaScriptBridge.get_interface("scaryMicro")
 
 
+## Lo encendí otro día: al entrar en la casa se vuelve a pedir, o no oiría nada.
+static func recordar() -> void:
+	if Ajustes.leer("microfono") and not listo() and hay():
+		pedir()
+
+
+static func negado() -> bool:
+	return _objeto != null and str(_objeto.estado) == "no"
+
+
 static func listo() -> bool:
 	return Ajustes.leer("microfono") and _objeto != null and str(_objeto.estado) == "listo"
 

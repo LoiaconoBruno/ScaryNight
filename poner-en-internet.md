@@ -19,8 +19,8 @@ Son unos cinco minutos, y solo hay que hacerlo una vez.
 
 ## Jugar con tus amigos
 
-1. Pulsa «Crear partida», y luego la tecla **L** para copiar el enlace. Mándaselo a tus amigos.
-2. Que cree la partida quien tenga la mejor conexión. Si se corta la suya, se acaba para todos. A los demás les sale un botón para volver a entrar.
+1. Pulsa «Crear partida», y luego la tecla **L** para copiar el enlace. Mándaselo a tus amigos. En el chat sale una tarjeta con la imagen del juego y el código de la partida.
+2. Que cree la partida quien tenga la mejor conexión. Si se corta la suya, se acaba para todos y hay que crear otra. Si se corta la de otro, la partida sigue y le sale un botón para volver.
 3. Hablen por una llamada aparte, y con auriculares.
 
 ## Qué esperar del plan gratis

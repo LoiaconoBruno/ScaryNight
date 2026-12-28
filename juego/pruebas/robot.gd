@@ -25,6 +25,9 @@ var _jugada := 0
 var _rapido := 1.0
 ## Segundos de verdad que tarda en unirse quien llega tarde, y noches que se juegan seguidas.
 var _tarde := 0.0
+## En qué momento justo entra quien llega tarde: «reto», al empezar el de la sala; «cubos», en el
+## dormitorio; «calle», en el final; «foto», cuando posan tras la caza.
+var _llega_en := ""
 var _noches := 1
 ## Canta con el micrófono en vez de con las teclas.
 var _voz := false
@@ -37,6 +40,9 @@ var _lado := 1.0
 ## «Uno es el malo»: con caza=1 se juega a eso. malo=2 lo hace el segundo que entró;
 ## monstruo=remedios elige con quién.
 var _caza := false
+## Lo que tarda una persona en ver al monstruo y echar a correr.
+const REFLEJOS := 0.45
+
 var _malo := 0
 var _monstruo := ""
 var _camino: RefCounted
@@ -45,14 +51,42 @@ var _otra_ruta := 0.0
 var _hacia := Vector3.INF
 var _ultima_vez := Vector3.INF
 var _contado := ""
+var _salio := 0.0
+var _salio_en := 0
+## Los sitios del ala prohibida que ya ha mirado: solo sabe de las porciones que ha visto.
+var _mirados: Dictionary[int, bool] = {}
+var _meta := -1
 var _huye_hasta := 0.0
+var _otra_huida := 0.0
+var _persigue := -1.0
+var _persigue_a := 0.0
+var _lo_noto := 0.0 # cuánto hace que tengo al monstruo encima
+var _otra_luz := 0.0 # hasta entonces no merece la pena alumbrarle
+var _alumbro_hasta := 0.0
+## Los últimos pasos de una persecución, para saber por qué me han atrapado.
+var _pasos := PackedStringArray()
+var _otro_paso := 0.0
+var _antes_en := Vector3.ZERO
 ## cebo=x,z: se queda ahí mirando venir al monstruo, para fotografiar lo que hace.
 var _cebo := ""
 var _acecha := false # el malo siempre sabe dónde hay alguien
+var _corte := 0.0 # al cuarto jugador se le va internet en ese segundo
+var _fantasma: ParSala
+var _salta := 0.0 # quien creó la partida se salta cada sala tras esos segundos de reto
+var _jugados := 0.0
+var _pasada := 0.0
 var _seva := 0.0 # quien hace de malo se marcha en ese segundo
 var _queda := false # al acabar no cierra el juego: se queda mirando la pantalla del final
 var _llamados := ""
 var _manso := "" # el malo no atrapa a nadie: se planta en una salida, «fondo» o «camerino»
+## Pasa las frases con Intro en cuanto salen.
+var _con_prisa := false
+var _otro_intro := 0.0
+## vuelve=0-32: vuelve a la sala de espera desde cada sala y cada momento, y mira que todo quede limpio.
+var _vuelve := false
+var _vueltas := 0
+var _vueltas_hasta := 32
+var _estuve_dentro := false
 
 
 func _ready() -> void:
@@ -92,7 +126,7 @@ func _ready() -> void:
 	if opciones.has("compas"):
 		_medir_compas()
 	if opciones.has("peso"):
-		_medir_peso()
+		_medir_peso(opciones.peso)
 	_fichero = opciones.get("fichero", "")
 	_sala_inicial = int(opciones.get("empieza", "0"))
 	_hasta = int(opciones.get("hasta", "99"))
@@ -100,6 +134,7 @@ func _ready() -> void:
 	_limite = float(opciones.get("limite", "600"))
 	_codigo = opciones.get("codigo", "")
 	_tarde = float(opciones.get("tarde", "0"))
+	_llega_en = opciones.get("llega", "")
 	_noches = int(opciones.get("noches", "1"))
 	_voz = opciones.has("voz")
 	if opciones.has("bonito"):
@@ -110,19 +145,32 @@ func _ready() -> void:
 	_cebo = opciones.get("cebo", "")
 	_acecha = opciones.has("acecha")
 	_seva = float(opciones.get("seva", "0"))
+	_salta = float(opciones.get("salta", "0"))
+	_corte = float(opciones.get("corte", "0"))
 	_queda = opciones.has("queda")
 	_manso = opciones.get("manso", "")
 	_monstruo = opciones.get("monstruo", "")
+	_con_prisa = opciones.has("prisa")
+	_vuelve = opciones.has("vuelve")
+	if _vuelve:
+		var tramo: PackedStringArray = str(opciones.vuelve).split("-")
+		_vueltas = int(tramo[0])
+		_vueltas_hasta = int(tramo[1])
 	_mirador = opciones.get("camara", "")
 	_rapido = float(opciones.get("velocidad", "1"))
 	_calma = float(opciones.get("calma", "0"))
 	Engine.time_scale = _rapido
-	Engine.max_fps = 60
+	# Lo que se ve de los demás llega con un par de imágenes de retraso. Si el juego va al triple
+	# hacen falta el triple de imágenes, o el que persigue atrapa a dos metros.
+	Engine.max_fps = int(opciones.get("cuadros", "60"))
 	Engine.max_physics_steps_per_frame = 64
 	if opciones.has("cada"):
 		_pedir_fotos(float(opciones.cada), opciones.get("fase", ""))
 	seed(int(opciones.get("semilla", "1")))
-	Red.salido.connect(func(texto: String) -> void: diga("SALIDO " + texto))
+	Red.salido.connect(func(texto: String) -> void:
+		diga("SALIDO " + texto)
+		if _vuelve:
+			get_tree().quit(0))
 	Red.entrado.connect(func() -> void:
 		diga("DENTRO %s" % Red.codigo)
 		if modo == "crear" and _fichero != "":
@@ -160,7 +208,8 @@ func _medir_compas() -> void:
 
 
 # Quita cosas de una en una y mide cuánto tarda cada imagen: así se ve qué es lo que pesa.
-func _medir_peso() -> void:
+# peso=1 las prueba todas; peso=total solo mide la imagen entera; peso=luces busca las que lleven esa palabra.
+func _medir_peso(cuales: String) -> void:
 	await get_tree().create_timer(5.0).timeout
 	var luces := _principal.find_children("*", "Light3D", true, false)
 	var con_sombra := luces.filter(func(l: Light3D) -> bool: return l.shadow_enabled)
@@ -168,31 +217,59 @@ func _medir_peso() -> void:
 	var pintadas := mallas.filter(func(m: MeshInstance3D) -> bool: return m.material_override is ShaderMaterial)
 	var pinturas := pintadas.map(func(m: MeshInstance3D) -> Material: return m.material_override)
 	var figuras := mallas.filter(func(m: MeshInstance3D) -> bool: return m.mesh is ArrayMesh)
+	var obras := pintadas.filter(func(m: MeshInstance3D) -> bool: return m.mesh is ArrayMesh and m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 	var lisa := StandardMaterial3D.new()
+	var escala := get_viewport().scaling_3d_scale
+	var gente := _principal.find_children("*", "Jugador", true, false)
 	var pruebas := {
 		"todo": func(_no: bool) -> void: pass,
 		"sin sombras": func(no: bool) -> void:
 			for l: Light3D in con_sombra: l.shadow_enabled = not no,
+		"sin sombra de linterna": func(no: bool) -> void:
+			for l: Light3D in con_sombra: l.shadow_enabled = not no or not l is SpotLight3D,
+		"sin sombra de lámpara": func(no: bool) -> void:
+			for l: Light3D in con_sombra: l.shadow_enabled = not no or l is SpotLight3D,
+		"molduras sin sombra": func(no: bool) -> void:
+			for m: MeshInstance3D in obras: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if no else GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
+		"sin la calle": func(no: bool) -> void:
+			for c: Node3D in _principal.find_children("Calle", "", true, false): c.visible = not no,
+		"sin jugadores": func(no: bool) -> void:
+			for g: Node3D in gente: g.visible = not no,
 		"sin luces": func(no: bool) -> void:
 			for l: Light3D in luces: l.visible = not no,
 		"sin dibujo en paredes": func(no: bool) -> void:
 			for i in pintadas.size(): pintadas[i].material_override = lisa if no else pinturas[i],
 		"sin figuras": func(no: bool) -> void:
 			for m: MeshInstance3D in figuras: m.visible = not no,
-		"a media resolución": func(no: bool) -> void: get_viewport().scaling_3d_scale = 0.5 if no else 1.0,
+		"a media resolución": func(no: bool) -> void: get_viewport().scaling_3d_scale = escala * (0.5 if no else 1.0),
 		"sin nada en 3D": func(no: bool) -> void: get_viewport().disable_3d = no,
 	}
-	diga("PESO %d luces, %d con sombra, %d mallas, %d figuras" % [luces.size(), con_sombra.size(), mallas.size(), figuras.size()])
+	diga("PESO %d luces, %d con sombra, %d mallas, %d figuras · escala %.2f · ventana %s" % [luces.size(), con_sombra.size(), mallas.size(), figuras.size(), escala, get_viewport().get_visible_rect().size])
+	# Cada cosa se compara con la imagen entera de justo antes y justo después: el Mac no va siempre igual de rápido.
+	await get_tree().create_timer(8.0).timeout # la gráfica tarda en ponerse a su velocidad
+	var entera := await _ritmo()
+	if cuales == "total":
+		diga("PESO total: %.2f ms por imagen" % [(entera + await _ritmo() + await _ritmo() + await _ritmo()) / 4.0])
 	for nombre: String in pruebas:
+		if cuales != "1" and not nombre.contains(cuales):
+			continue
 		pruebas[nombre].call(true)
-		await get_tree().create_timer(0.6).timeout
-		var desde := Time.get_ticks_usec()
-		var antes := Engine.get_frames_drawn()
-		await get_tree().create_timer(2.2).timeout
-		var cuadros := Engine.get_frames_drawn() - antes
-		diga("PESO %s: %.1f ms por imagen · %d dibujos · %d triángulos · juego %.1f ms · física %.1f ms" % [nombre, (Time.get_ticks_usec() - desde) / 1000.0 / maxi(cuadros, 1), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
+		var sin_ella := await _ritmo()
+		var pintado := "%d dibujos · %d mil triángulos" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]
 		pruebas[nombre].call(false)
+		var luego := await _ritmo()
+		diga("PESO %s: %.1f ms por imagen · quita %.1f · %s" % [nombre, sin_ella, (entera + luego) * 0.5 - sin_ella, pintado])
+		entera = luego
 	diga("PESO fin")
+
+
+# Milisegundos por imagen durante un rato corto. Sin freno solo si la página lleva cuadros=0.
+func _ritmo() -> float:
+	await get_tree().create_timer(0.3).timeout
+	var desde := Time.get_ticks_usec()
+	var antes := Engine.get_frames_drawn()
+	await get_tree().create_timer(1.0).timeout
+	return (Time.get_ticks_usec() - desde) / 1000.0 / maxi(Engine.get_frames_drawn() - antes, 1)
 
 
 # Todas las posturas de una figura, en dos filas, para mirarlas en una foto.
@@ -282,6 +359,8 @@ func _unirse() -> void:
 	while not FileAccess.file_exists(_fichero):
 		await get_tree().create_timer(0.2, true, false, true).timeout
 	await get_tree().create_timer(0.3 + _tarde, true, false, true).timeout
+	while _llega_en and _tarde > 0.0 and not FileAccess.file_exists(_fichero + ".ya"):
+		await get_tree().create_timer(0.1, true, false, true).timeout
 	Red.unirse(FileAccess.get_file_as_string(_fichero))
 	while _tarde > 0.0:
 		await get_tree().create_timer(2.0, true, false, true).timeout
@@ -325,6 +404,18 @@ func _process(delta: float) -> void:
 		_mirar_cartel(p)
 	if p.sala == Partida.CAZA:
 		_contar_caza(p, p.reto as Caza)
+	if _vuelve:
+		if una_vez("vuelta"):
+			_dar_la_vuelta(p)
+	_mirar_llegada(p)
+	if _corte > 0.0 and _t > _corte and p.jugadores().size() == 4 and p.yo().puesto == 3 and una_vez("corte"):
+		# El servidor no se entera: su sitio sigue ocupado hasta que lo da por perdido.
+		diga("CORTE a mitad de la sala %d" % p.sala)
+		_fantasma = Red._par
+		Red._al_cortarse()
+		return
+	if _salta > 0.0 and p.sala != Partida.CAZA:
+		_probar_salto(p, delta)
 	if (p.sala > _hasta and p.sala != Partida.CAZA) or p.sala == 6 and p.reto.get("acabado"):
 		if not una_vez("fin"):
 			return
@@ -341,6 +432,134 @@ func _process(delta: float) -> void:
 			get_tree().quit(0)
 		return
 	_jugar(p, delta)
+
+
+# Deja a medias cada sala en cada momento y comprueba que se vuelve a la puerta sin rastros.
+# Manda quien creó la partida; los demás solo miran cómo les queda la pantalla.
+func _dar_la_vuelta(p: Partida) -> void:
+	var cual := _vueltas / 4
+	if p.fase == Partida.Fase.ESPERA:
+		if _estuve_dentro:
+			await get_tree().create_timer(1.2).timeout
+			_mirar_limpio(p)
+		_estuve_dentro = false
+		if not p.manda():
+			return
+		await get_tree().create_timer(1.8).timeout
+		if _vueltas == _vueltas_hasta:
+			diga("FIN de las vueltas")
+			await get_tree().create_timer(1.0).timeout
+			get_tree().quit(0)
+		elif p.jugadores().size() < _gente:
+			_hecho.erase("vuelta")
+		else:
+			p.elegir(cual == 7, 0)
+			p.empezar_en(cual if cual < 7 else 0)
+		return
+	_estuve_dentro = true
+	if not p.manda():
+		return
+	# El teatro y la caza no tienen puerta siguiente: ahí se vuelve desde lo último que tengan.
+	var toca: Partida.Fase = [Partida.Fase.PRESENTACION, Partida.Fase.JUEGO, Partida.Fase.RISA, Partida.Fase.LLEGADA][_vueltas % 4]
+	if cual == 7 and _vueltas % 4 > 1:
+		toca = Partida.Fase.JUEGO
+	elif cual == 6 and toca == Partida.Fase.LLEGADA:
+		toca = Partida.Fase.RISA
+	var antes := _vueltas
+	if p.fase == toca:
+		await get_tree().create_timer(randf_range(0.0, 7.0)).timeout
+		if p.fase == toca and _vueltas == antes:
+			_vueltas += 1
+			diga("VUELTA %d: a la puerta desde la sala %d, fase %s" % [_vueltas, p.sala, Partida.Fase.keys()[p.fase]])
+			p.otra_vez()
+	elif p.fase == Partida.Fase.JUEGO:
+		await get_tree().create_timer(randf_range(0.2, 2.0)).timeout
+		p.saltar_sala()
+
+
+# Lo que encuentra quien llega a mitad del baile o de la ronda de los cubos.
+func _mirar_llegada(p: Partida) -> void:
+	if _llega_en == "calle" and p.sala == 6 and p.reto.get("_ventana"):
+		if p.manda() and una_vez("calle"):
+			FileAccess.open(_fichero + ".ya", FileAccess.WRITE).store_string("ya")
+		for alguien in p.jugadores():
+			if alguien.position.y < -0.6 and una_vez("cae%d" % alguien.id):
+				diga("FALLO %s se cae al vacío en la calle" % alguien.nombre())
+	if _llega_en == "calle" and p.sala == 6 and p.reto.get("acabado") and una_vez("calle al final"):
+		diga("CALLE %s" % ("abierta" if p.reto.get("_ventana") else "FALLO cerrada"))
+	if _llega_en == "foto" and p.sala == Partida.CAZA and p.reto.get("_acabado"):
+		if p.manda() and una_vez("foto"):
+			FileAccess.open(_fichero + ".ya", FileAccess.WRITE).store_string("ya")
+		elif p.reto.get("malo") == 0 and una_vez("foto tarde"):
+			await get_tree().create_timer(0.8).timeout
+			var fuera := p.yo().global_position.z > p.reto.global_position.z + 2.0
+			diga("FOTO %s, %s" % ["fuera de cuadro" if fuera else "FALLO salgo en medio", "quieto" if p.yo().control == Jugador.Mando.NADA else "FALLO suelto"])
+	if p.fase != Partida.Fase.JUEGO:
+		return
+	var son := p.jugadores().size()
+	if _llega_en == "reto" and p.manda() and una_vez("reto"):
+		FileAccess.open(_fichero + ".ya", FileAccess.WRITE).store_string("ya")
+	if _tarde > 0.0 and not p.manda() and p.sala in [0, 1, 4, 5] and una_vez("musica"):
+		await get_tree().create_timer(1.0).timeout
+		var toca := "vestibulo" if p.sala == 0 else p.reto.musica_previa
+		diga("MUSICA %s%s · luz %.2f" % ["" if Sonido._sonando == toca else "FALLO tocaba %s y suena " % toca, Sonido._sonando, p._entorno.ambient_light_energy / float(p.reto.ambiente[1])])
+	if p.sala == 5 and p.reto.get("_acto") == "cubos" and not p.reto.get("_hallado") and una_vez("cubos%d" % son):
+		if _llega_en == "cubos" and p.manda() and son == 1:
+			FileAccess.open(_fichero + ".ya", FileAccess.WRITE).store_string("ya")
+		await get_tree().create_timer(1.5).timeout
+		if is_instance_valid(p) and p.sala == 5 and p.reto.get("_acto") == "cubos" and not p.reto.get("_hallado") and son == p.jugadores().size():
+			var sin_cubo := p.jugadores().filter(func(j: Jugador) -> bool: return not is_instance_valid(j.figura._sombrero))
+			diga("CUBOS: %d figuras falsas, %s" % [p.reto.get("_falsos").size(), "todos con cubo" if sin_cubo.is_empty() else "FALLO %d jugadores sin cubo" % sin_cubo.size()])
+	elif p.sala == 3 and una_vez("pista%d" % son):
+		await get_tree().create_timer(1.0).timeout
+		if is_instance_valid(p) and p.sala == 3:
+			diga("PISTA " + ", ".join(p.jugadores().map(func(j: Jugador) -> String: return "%s %.2f" % [j.nombre(), j.position.x])))
+
+
+# Tras saltarse una sala, lo que quedaba de ella tiene que callarse en todas las pantallas.
+func _probar_salto(p: Partida, delta: float) -> void:
+	if p.fase == Partida.Fase.JUEGO:
+		_jugados += delta
+		if _jugados > _salta and p.manda() and una_vez("salto%d" % p.sala):
+			diga("SALTO de la sala %d a los %.0f s" % [p.sala, _jugados])
+			p.saltar_sala()
+		return
+	if p.fase == Partida.Fase.RISA and _jugados > 0.0:
+		if p.sala == 6 and p.pizza.en_juego and p.reto.monstruo.visible and _pasada > 1.0 and una_vez("caja"):
+			diga("FALLO la pizza sigue en juego después de saltarse el teatro")
+		_pasada += delta
+		if p.reto.get("_suena") == true and una_vez("suena%d" % p.sala):
+			diga("FALLO la canción sigue después de saltarse la sala %d" % p.sala)
+		if p.reto.get("_tira") != null and is_instance_valid(p.reto.get("_tira")) and p.sala == 6 and una_vez("tira"):
+			diga("FALLO el concurso sigue después de saltárselo")
+	elif p.fase != Partida.Fase.RISA:
+		_jugados = 0.0
+		_pasada = 0.0
+
+
+func _mirar_limpio(p: Partida) -> void:
+	var mal: Array[String] = []
+	var m := p.marcador
+	if p.fase != Partida.Fase.ESPERA or p.sala != 0:
+		mal.append("no se está en la sala de espera")
+	if p.find_children("*", "Reto", false, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).size() != 1:
+		mal.append("queda alguna sala vieja")
+	if m._velo.color.a > 0.01 or m._parpados[0].offset_bottom > 1.0:
+		mal.append("la pantalla sigue tapada")
+	if m._voz.visible or m._cuenta.text != "" or m._risa.visible or m._premios.modulate.a > 0.01 or m._grito.modulate.a > 0.01 or m._titulo.modulate.a > 0.01:
+		mal.append("quedan letras en pantalla")
+	if not is_equal_approx(p._entorno.ambient_light_energy, p.reto.ambiente[1]) or not is_equal_approx(p._entorno.fog_density, p.reto.ambiente[3]):
+		mal.append("la luz no es la de la sala de espera")
+	if p.pizza.visible or p.pizza.lleva != 0:
+		mal.append("queda una pizza")
+	for alguien in p.jugadores():
+		if alguien.convertido != "" or alguien.es_malo or alguien.clavado or alguien.ritmo != 1.0 or is_instance_valid(alguien.figura._sombrero) or alguien.figura.pose != Muneco.Pose.NINGUNA:
+			mal.append("%s no ha vuelto a ser como siempre" % alguien.nombre())
+	var mio := p.yo()
+	if mio.control != Jugador.Mando.LIBRE or mio._camara_fija or not mio.manos.visible or mio.figura.visible or mio.global_position.z > 6.0 or mio.global_position.z < -8.0:
+		mal.append("no puedo andar como siempre (control %s, sitio %s)" % [mio.control, mio.global_position])
+	for falla in mal:
+		diga("FALLO después de volver: " + falla)
 
 
 # El código de la partida solo se enseña en la sala de espera.
@@ -440,6 +659,9 @@ func _jugar(p: Partida, delta: float) -> void:
 		_llamados = nombres
 		diga("SE LLAMAN " + nombres)
 	_mirar_manos(mio)
+	if _con_prisa and p.manda() and p.fase != Partida.Fase.ESPERA and _t > _otro_intro:
+		_otro_intro = _t + 0.4
+		pulsar("empezar", 0.05)
 	_espera -= delta
 	match p.fase:
 		Partida.Fase.ESPERA:
@@ -447,6 +669,8 @@ func _jugar(p: Partida, delta: float) -> void:
 				diga("FIN de vuelta en la puerta: %s · malo %d · figuras %s" % [p.de_caza, p.malo, ", ".join(p.jugadores().map(func(j: Jugador) -> String: return "%s%s%s" % [j.nombre(), "" if j.visible else " (no se ve)", " de " + j.convertido if j.convertido else ""]))])
 				await get_tree().create_timer(1.0).timeout
 				get_tree().quit(0)
+			elif _vuelve:
+				pass
 			elif _noches > 0 and p.manda() and p.jugadores().size() >= _gente and una_vez("empezar"):
 				await get_tree().create_timer(1.0).timeout
 				if _caza:
@@ -764,8 +988,16 @@ func _contar_caza(p: Partida, c: Caza) -> void:
 	if ahora != _contado:
 		_contado = ahora
 		diga("CAZA %3.0f s · %s" % [c._quedan, ahora])
+	if c._corre and una_vez("sale el malo"):
+		_salio = _t
+		_salio_en = Engine.get_process_frames()
+		_mirados.clear()
+		_meta = -1
 	if c._acabado and una_vez("acabada"):
 		_noches -= 1
+		var suma := func(que: String) -> int: return c._visitas().reduce(func(van: int, alguien: Jugador) -> int: return van + p.cuenta(que, alguien.id), 0)
+		diga("CAZA RESULTADO %s gana=%s dura=%d porciones=%d de=%d percheros=%d salvados=%d capturas=%d rescates=%d deslumbres=%d" % [Caza.MONSTRUOS[c.cual].id, "visitas" if c._salvados else "monstruo", roundi(_t - _salio), c._total - c._porciones.size(), c._total, c._colgados.size(), c._salvados.size(), suma.call("colgadas"), suma.call("rescates"), suma.call("deslumbres")])
+		diga("CAZA IMAGENES %.0f por segundo de juego" % ((Engine.get_process_frames() - _salio_en) / maxf(_t - _salio, 0.1)))
 		diga("CAZA ACABADA %s" % " / ".join(p.marcador.capa.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return not l.is_queued_for_deletion()).map(func(l: Label) -> String: return l.text)))
 
 
@@ -796,12 +1028,13 @@ func _de_malo(c: Caza, mio: Jugador) -> void:
 	if _manso != "":
 		_andar_hasta(mio, Vector3(0, 0, -21.4 if _manso == "fondo" else -2.0), 0.4)
 		return
-	# Solo sabe dónde está quien tiene a la vista o muy cerca.
+	# Solo sabe dónde está quien tiene delante de los ojos o muy cerca.
 	var presa: Jugador = null
 	var cerca := 15.0
 	for alguien in c._visitas():
 		var d := alguien.global_position.distance_to(mio.global_position)
-		if c._atrapable(alguien.id) and (_acecha or d < cerca and (d < 4.0 or c._a_la_vista(mio.ojos(), alguien.ojos()))):
+		var delante := (alguien.ojos() - mio.ojos()).normalized().dot(-mio.camara.global_basis.z) > 0.4
+		if c._atrapable(alguien.id) and (_acecha or d < cerca and (d < 4.0 or delante and c._a_la_vista(mio.ojos(), alguien.ojos()))):
 			presa = alguien
 			cerca = d
 	if _acecha and una_vez("acecho %d" % int(_t / 3.0)):
@@ -828,6 +1061,10 @@ func _de_visita(p: Partida, c: Caza, mio: Jugador) -> void:
 	if c._corre and una_vez("ando %d" % int(_t / 8.0)):
 		diga("SITIOS estoy en %s · voy a %s · ruta %d · mando %d · huyo %s" % [mio.global_position.snappedf(0.1), _hacia.snappedf(0.1), _ruta.size(), mio.control, _t < _huye_hasta])
 	if c._colgados.has(mio.id):
+		if _persigue >= 0.0:
+			diga("SITIOS pasos " + " | ".join(_pasos))
+			diga("SITIOS me cuelga tras %.1f s de persecución, que empezó a %.1f m · estaba en %s · iba a %s" % [_t - _persigue, _persigue_a, mio.global_position.snappedf(0.1), _ultima_vez.snappedf(0.1)])
+		_persigue = -1.0
 		Input.action_release("adelante")
 		if _espera <= 0.0:
 			_espera = 4.0
@@ -849,17 +1086,34 @@ func _de_visita(p: Partida, c: Caza, mio: Jugador) -> void:
 		return
 	var coco := p.jugador(c.malo)
 	var lejos := coco.global_position.distance_to(mio.global_position) if coco and c._corre else 99.0
-	if lejos < 6.5 and c._a_la_vista(mio.ojos(), coco.ojos()) and _t > _huye_hasta:
-		_huye_hasta = _t + 3.0
-		var mejor := -99.0
-		for sitio: Vector3 in Caza.SITIOS:
-			var gana := sitio.distance_to(coco.global_position) - 0.7 * sitio.distance_to(mio.global_position) + randf() * 3.0
-			if gana > mejor:
-				mejor = gana
-				_ultima_vez = sitio
+	if _t > _otro_paso:
+		_pasos.append("%.1fm v%.1f %s%s" % [lejos, _antes_en.distance_to(mio.global_position) / 0.3, "huye" if _t < _huye_hasta else "-", " luz" if _t < _alumbro_hasta else ""])
+		if _pasos.size() > 14:
+			_pasos.remove_at(0)
+		_antes_en = mio.global_position
+		_otro_paso = _t + 0.3
+	# Lo ve venir de lejos, y sin verlo se fía del corazón, que suena desde los diez metros.
+	# Huye hasta perderlo de vista.
+	if lejos < 8.0 or lejos < 11.0 and c._a_la_vista(mio.ojos(), coco.ojos()):
+		_lo_noto += get_process_delta_time()
+		if _lo_noto > REFLEJOS: # nadie sale corriendo en el mismo instante en que lo ve
+			if _persigue < 0.0 or _t > _huye_hasta:
+				_persigue = _t
+				_persigue_a = lejos
+				_otra_huida = 0.0
+			_huye_hasta = _t + 2.0
+	elif _t > _huye_hasta:
+		_lo_noto = 0.0
+	if _t < _huye_hasta and _t > _otra_huida:
+		_otra_huida = _t + 0.9
+		_ultima_vez = _por_donde_huir(mio, coco)
 	if _t < _huye_hasta:
-		# A veces se da la vuelta y alumbra.
-		if mio.puesto % 2 == 1 and lejos < 6.0 and lejos > 2.6 and int(_t * 0.7) % 3 == 0:
+		# Con el monstruo a media distancia y sin las gafas puestas, algunos se dan la vuelta
+		# y alumbran un momento. Si no sirve, siguen corriendo.
+		if mio.puesto % 2 == 1 and _t > _otra_luz and lejos < 6.5 and lejos > 3.8 and c._a_la_vista(mio.ojos(), coco.ojos()):
+			_otra_luz = _t + Caza.GAFAS + 1.0
+			_alumbro_hasta = _t + 0.8
+		if _t < _alumbro_hasta and lejos > 2.8:
 			Input.action_release("adelante")
 			apuntar_a(mio, coco.ojos())
 		else:
@@ -880,18 +1134,53 @@ func _de_visita(p: Partida, c: Caza, mio: Jugador) -> void:
 			if _andar_hasta(mio, amigo.global_position, 1.5):
 				_usar_eso(mio, amigo.punto_de_uso(), 0.35)
 			return
-	var mejor_i := -1
-	var menos := 999.0
-	for i in c._porciones:
-		var d: float = _camino.distancia(mio.global_position, Caza.SITIOS[c._donde[i]]) if _t > _otra_ruta or _hacia == Vector3.INF else (0.0 if Caza.SITIOS[c._donde[i]].distance_to(_hacia) < 0.1 else 500.0)
-		d += 25.0 * absf(float(i % 3) - float(mio.puesto % 3)) * 0.4
-		if d < menos:
-			menos = d
-			mejor_i = i
-	if mejor_i >= 0:
-		var sitio: Vector3 = Caza.SITIOS[c._donde[mejor_i]]
-		if _andar_hasta(mio, sitio, 1.3):
+	# Como una persona: va a la porción que ha visto y, si no ha visto ninguna, sigue mirando.
+	for s in Caza.SITIOS.size():
+		if not _mirados.has(s) and mio.ojos().distance_to(Caza.SITIOS[s]) < 9.0 and c._a_la_vista(mio.ojos(), Caza.SITIOS[s]):
+			_mirados[s] = true
+	var hay := c._porciones.keys().map(func(i: int) -> int: return c._donde[i])
+	if _t > _otra_ruta or _meta < 0 or (_mirados.has(_meta) and _meta not in hay):
+		_meta = -1
+		var menos := 999.0
+		for s in Caza.SITIOS.size():
+			if _mirados.has(s) and s not in hay:
+				continue
+			var d: float = _camino.distancia(mio.global_position, Caza.SITIOS[s]) + (0.0 if _mirados.has(s) else 6.0) + 10.0 * absf(float(s % 3) - float(mio.puesto % 3))
+			if _t < _huye_hasta + 5.0 and Caza.SITIOS[s].distance_to(coco.global_position) < 8.0:
+				d += 30.0 # acaba de verlo por ahí
+			if d < menos:
+				menos = d
+				_meta = s
+	if _meta >= 0:
+		var sitio: Vector3 = Caza.SITIOS[_meta]
+		if _andar_hasta(mio, sitio, 1.3) and _meta in hay:
 			_usar_eso(mio, sitio, 0.6)
+
+
+# Adonde se llega con más ventaja, andando. Los caminos que pasan por delante del monstruo no
+# valen, salvo que no quede otro.
+func _por_donde_huir(mio: Jugador, coco: Jugador) -> Vector3:
+	var mejor := -999.0
+	var adonde := _ultima_vez
+	var suyo_ahora := Vector2(coco.global_position.x, coco.global_position.z)
+	for sitio: Vector3 in Caza.SITIOS:
+		var pasos: PackedVector2Array = _camino.ruta(mio.global_position, sitio)
+		if pasos.is_empty():
+			continue
+		var ando := 0.0
+		var apuro := 99.0 # por cuántos metros me libro en el punto más comprometido
+		for i in range(1, pasos.size()):
+			ando += pasos[i].distance_to(pasos[i - 1])
+			apuro = minf(apuro, suyo_ahora.distance_to(pasos[i]) - ando)
+		if ando < 4.0: # quedarse quieto en un rincón no es huir
+			continue
+		var gana: float = 1.3 * _camino.distancia(coco.global_position, sitio) - ando + (3.0 if sitio == _ultima_vez else 0.0)
+		if apuro < 0.6 and ando > 1.0:
+			gana -= 60.0 - apuro
+		if gana > mejor:
+			mejor = gana
+			adonde = sitio
+	return adonde
 
 
 func _usar_eso(mio: Jugador, punto: Vector3, cada: float) -> void:

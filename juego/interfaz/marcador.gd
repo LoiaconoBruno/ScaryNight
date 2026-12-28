@@ -28,6 +28,8 @@ const SOBRE_TIRA := -214.0
 var capa := Control.new()
 
 var _raiz := Control.new()
+## Todo lo que se lee. El velo y los párpados van aparte.
+var _letreros := Control.new()
 var _barra: ProgressBar
 var _risa: VBoxContainer
 var _de_quien: Label
@@ -40,10 +42,10 @@ var _aviso_texto: Label
 var _voz: PanelContainer
 var _voz_quien: Label
 var _voz_texto: Label
+var _voz_pasa: HBoxContainer
 var _grito: Label
 var _cuenta: Label
 var _nota: Label
-var _paso_nota: Tween
 var _titulo: Label
 var _punto: Panel
 var _premios: BoxContainer
@@ -72,9 +74,12 @@ func _ready() -> void:
 	_velo.color = Color(0, 0, 0, 0)
 	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(_velo)
+	_letreros.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_letreros.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.add_child(_letreros)
 	capa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	capa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_raiz.add_child(capa)
+	_letreros.add_child(capa)
 	_hacer_risa()
 	_hacer_esquinas()
 	_hacer_avisos()
@@ -170,7 +175,17 @@ func _hacer_voz() -> void:
 	_voz_texto = Estilo.texto("", 24, Estilo.HUESO, 0.3)
 	_voz_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_voz_texto.custom_minimum_size.x = 740
-	letras.add_child(_voz_quien)
+	var arriba := HBoxContainer.new()
+	arriba.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_voz_quien.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arriba.add_child(_voz_quien)
+	_voz_pasa = HBoxContainer.new()
+	_voz_pasa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_voz_pasa.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	_voz_pasa.add_child(Estilo.tecla("Intro", 13))
+	_voz_pasa.add_child(Estilo.texto("Siguiente", 15, Estilo.SUAVE, 0.2))
+	arriba.add_child(_voz_pasa)
+	letras.add_child(arriba)
 	letras.add_child(_voz_texto)
 	_voz.add_child(letras)
 	_colocar(_voz, 0.5, 1.0, 0, -12)
@@ -179,7 +194,7 @@ func _hacer_voz() -> void:
 
 # Ancla un control en un punto de la pantalla y lo deja crecer desde ahí.
 func _colocar(nodo: Control, x: float, y: float, mas_x: float, mas_y: float) -> void:
-	colocar(_raiz, nodo, x, y, mas_x, mas_y)
+	colocar(_letreros, nodo, x, y, mas_x, mas_y)
 
 
 static func colocar(padre: Control, nodo: Control, x: float, y: float, mas_x := 0.0, mas_y := 0.0) -> void:
@@ -196,6 +211,16 @@ static func colocar(padre: Control, nodo: Control, x: float, y: float, mas_x := 
 	padre.add_child(nodo)
 
 
+## Con el menú abierto, lo del juego no se lee por debajo.
+func apartar(si: bool) -> void:
+	_letreros.visible = not si
+
+
+## Nada por delante de la imagen: ni letreros, ni fundidos, ni párpados.
+func despejar_para_la_foto(si: bool) -> void:
+	_raiz.visible = not si
+
+
 func _process(delta: float) -> void:
 	_barra.value = lerpf(_barra.value, _meta_risa, 1.0 - exp(-5.0 * delta))
 	_hasta_voz -= delta
@@ -208,7 +233,7 @@ func poner_sala(nombre: String, hora: String) -> void:
 	if nombre == "":
 		return
 	_titulo.text = nombre
-	var paso := create_tween()
+	var paso := Relevo.paso(self, _titulo)
 	paso.tween_property(_titulo, "modulate:a", 1.0, 0.5)
 	paso.tween_interval(2.4)
 	paso.tween_property(_titulo, "modulate:a", 0.0, 0.8)
@@ -248,11 +273,9 @@ func poner_cuenta(frase: String) -> void:
 func poner_nota(frase: String, segundos := 2.6) -> void:
 	_nota.text = frase
 	_nota.modulate.a = 1.0
-	if _paso_nota:
-		_paso_nota.kill()
-	_paso_nota = create_tween()
-	_paso_nota.tween_interval(segundos)
-	_paso_nota.tween_property(_nota, "modulate:a", 0.0, 0.4)
+	var paso := Relevo.paso(self, _nota)
+	paso.tween_interval(segundos)
+	paso.tween_property(_nota, "modulate:a", 0.0, 0.4)
 
 
 func poner_punto(visto: bool) -> void:
@@ -267,11 +290,13 @@ func llamar(personaje: String, nombre: String) -> void:
 	_apodos[personaje] = nombre
 
 
-func decir(quien: String, frase: String, segundos: float) -> void:
+## Con «se_pasa», enseña la tecla con la que se salta a la frase siguiente.
+func decir(quien: String, frase: String, segundos: float, se_pasa := false) -> void:
 	var datos: Array = QUIENES.get(quien, ["", Estilo.HUESO])
 	_voz_quien.text = _apodos.get(quien, datos[0])
 	_voz_quien.add_theme_color_override("font_color", datos[1])
 	_voz_quien.visible = datos[0] != ""
+	_voz_pasa.visible = se_pasa
 	_voz_texto.text = frase
 	_voz.reset_size()
 	_voz.visible = true
@@ -288,7 +313,7 @@ func gritar(frase: String, tono := Estilo.PIZZA, segundos := 1.0) -> void:
 	_grito.modulate.a = 1.0
 	# Con un nombre largo se encoge lo justo para caber.
 	var cabe := minf(1.0, (_raiz.size.x - 60.0) / maxf(_grito.size.x, 1.0))
-	var paso := create_tween()
+	var paso := Relevo.paso(self, _grito)
 	paso.tween_property(_grito, "scale", Vector2.ONE * cabe, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	paso.tween_interval(segundos)
 	paso.tween_property(_grito, "modulate:a", 0.0, 0.25)
@@ -322,7 +347,7 @@ func premiar(lista: Array, segundos := 5.0, abajo := false) -> void:
 		fila.add_child(letras)
 		_premios.add_child(fila)
 	_premios.modulate.a = 0.0
-	var paso := create_tween()
+	var paso := Relevo.paso(self, _premios)
 	paso.tween_property(_premios, "modulate:a", 1.0, 0.3)
 	paso.tween_interval(segundos)
 	paso.tween_property(_premios, "modulate:a", 0.0, 0.5)
@@ -338,12 +363,29 @@ func parpadear(cierre: float) -> void:
 ## Tiñe la pantalla y la aclara poco a poco.
 func fundir(tono: Color, segundos: float) -> void:
 	_velo.color = tono
-	create_tween().tween_property(_velo, "color:a", 0.0, segundos)
+	Relevo.paso(self, _velo).tween_property(_velo, "color:a", 0.0, segundos)
 
 
 func oscurecer(cuanto: float, segundos: float) -> void:
 	_velo.color = Color(0.04, 0.01, 0.07, _velo.color.a)
-	create_tween().tween_property(_velo, "color:a", cuanto, segundos)
+	Relevo.paso(self, _velo).tween_property(_velo, "color:a", cuanto, segundos)
+
+
+## La pantalla como al principio, se dejara como se dejara.
+func despejar() -> void:
+	limpiar_capa()
+	callar()
+	poner_risa(0.0, "")
+	poner_cuenta("")
+	parpadear(0.0)
+	oscurecer(0.0, 0.5)
+	_voz.visible = false
+	Relevo.paso(self, _titulo).tween_property(_titulo, "modulate:a", 0.0, 0.2)
+	guardar_premios()
+
+
+func guardar_premios() -> void:
+	Relevo.paso(self, _premios).tween_property(_premios, "modulate:a", 0.0, 0.2)
 
 
 func limpiar_capa() -> void:

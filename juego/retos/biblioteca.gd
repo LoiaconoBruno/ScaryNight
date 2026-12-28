@@ -37,7 +37,7 @@ const POSTURAS := [
 ]
 const GORROS := ["", "", "cojin", "", "pato", "lampara", "", "jarron", "sapo", "cubo"]
 const VICTORIA := ["¡Muertoz de miedo! ¡Zoy impar…! ¡AY! ¡La lámpara!", "¡Oz tengo! ¡Oz ten…! ¡AY! ¿Quién la ha colgado tan baja?", "¡Temblad! ¡Tem…! ¡AY! ¡Todaz laz nochez igual!"]
-const LLAVE_DICE := ["¡Una! ¡Ya zolo me aprieta cuando reapiro!", "¡Doz! ¡Noto el labio! ¡Hola, labio!", "¡Tres! ¡Se afloja! ¡Eses! ¡Puedo decir eses!"]
+const LLAVE_DICE := ["¡Una! ¡Ya zolo me aprieta cuando rezpiro!", "¡Doz! ¡Noto el labio! ¡Hola, labio!", "¡Tres! ¡Se afloja! ¡Eses! ¡Puedo decir eses!"]
 
 var _registros: Array[Usable] = []
 var _hechos: Array[int] = []
@@ -246,14 +246,18 @@ func _ganar(victima: Jugador) -> void:
 	partida.apuntar(victima.id, "atrapado")
 	todos("atrapa", [victima.id, victima.global_position - position, victima.giro])
 	await esperar(1.5)
-	todos("celebra")
-	partida.decir("colmillo", VICTORIA.pick_random(), 2.8)
-	await esperar(1.2)
-	todos("lamparazo")
-	_poco(6.0)
-	await esperar(2.2)
-	todos("salto", [CASA, 0.0, Muneco.Pose.DESPISTE, ""])
-	await esperar(1.5)
+	# Mientras lo celebra pueden sacar la última llave. Entonces deja de presumir y se ríe.
+	if jugando():
+		todos("celebra")
+		partida.decir("colmillo", VICTORIA.pick_random(), 2.8)
+		await esperar(1.2)
+	if jugando():
+		todos("lamparazo")
+		_poco(6.0)
+		await esperar(2.2)
+	if jugando():
+		todos("salto", [CASA, 0.0, Muneco.Pose.DESPISTE, ""])
+		await esperar(1.5)
 	_ocupado = false
 
 
@@ -268,10 +272,11 @@ func al_avisar(id: int, clave: String, datos: Variant) -> void:
 			_hechos.append(datos)
 			_por_registrar -= 1
 			var hay := _por_registrar <= 0
+			if hay:
+				_halladas += 1
 			todos("hallazgo", [datos, id, LLAVES if hay else randi() % TRASTOS.size(), hay])
 			partida.apuntar(id, "llaves" if hay else "trastos")
 			if hay:
-				_halladas += 1
 				_esconder_llave()
 				_dar_llave(_halladas)
 			else:
@@ -452,8 +457,8 @@ func _physics_process(delta: float) -> void:
 	if not partida or not partida.yo():
 		return
 	if not jugando():
-		_parpado = move_toward(_parpado, 0.0, delta * 4.0)
 		if _parpado > 0.0:
+			_parpado = move_toward(_parpado, 0.0, delta * 4.0)
 			partida.marcador.parpadear(_parpado)
 		return
 	var veo := _lo_veo()

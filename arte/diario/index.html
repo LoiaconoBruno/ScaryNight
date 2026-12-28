@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Diario de ScaryNight</title>
-<meta name="claude:search" content="Diario creativo de ScaryNight, un juego de terror cómico: fotos del juego en cada sala, la historia, los doce personajes de la Mansión Malasombra en 3D, las reglas de estilo y lo que cambió. Cada figura se puede girar y ver en silueta, en gris, en color o de noche con linterna. Fondo berenjena y figuras de plastilina. También conocido como arte conceptual, biblia de personajes o cómo se hizo.">
+<meta name="claude:search" content="Diario creativo de ScaryNight, un juego de terror cómico: fotos del juego en cada sala, la casa antes y después de decorarla, el modo en que uno es el malo, la historia, los doce personajes de la Mansión Malasombra en 3D, las reglas de estilo y lo que cambió. Cada figura se puede girar y ver en silueta, en gris, en color o de noche con linterna. Fondo berenjena y figuras de plastilina. También conocido como arte conceptual, biblia de personajes o cómo se hizo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +46,25 @@ nav a:hover{background:var(--viol)}
 .horas b{display:block;font-size:14px;color:var(--pizza)}
 .horas button[aria-pressed=true] b{color:inherit}
 #juego .tres{margin-top:clamp(28px,4vw,48px)}
+
+/* la casa antes y después, y el malo */
+#antes{background:var(--beren)}
+.obra{--x:50%;margin-top:28px}
+.obra .pila{position:relative;border-radius:18px;overflow:hidden;background:var(--noche)}
+.obra .pila img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.obra .pila img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.obra .pila::after{content:"";position:absolute;top:0;bottom:0;left:var(--x);width:4px;margin-left:-2px;background:var(--pizza)}
+.obra label{margin-top:18px}
+.cual{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#malo{background:#0f0617}
+.caza{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(14px,2vw,28px);margin-top:28px}
+.caza img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px}
+.caza figcaption{margin-top:12px;max-width:52ch;text-wrap:pretty}
+.poderes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 18px;margin:clamp(28px,4vw,48px) 0 0;padding:0;list-style:none}
+.poderes img{width:100%;aspect-ratio:1;object-fit:contain}
+.poderes h3{font-size:22px;margin:10px 0 6px}
+.poderes p{font-size:16px;line-height:1.45}
+.poderes b{color:var(--pizza)}
 
 /* historia: la mansión en corte, una sala por hora */
 #historia>h2+p{margin-bottom:0}
@@ -183,6 +202,7 @@ footer p{color:var(--suave);font-size:15px;max-width:90ch}
  .cuatro img{height:190px}
  .mansion li:not(.s0){grid-column:span 3;grid-row:auto}
  #vivos .reparto,#casa .reparto,.pasos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .poderes{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:760px){
  .velada{grid-template-columns:minmax(0,1fr)}
@@ -190,7 +210,7 @@ footer p{color:var(--suave);font-size:15px;max-width:90ch}
  .horas button{grid-template-columns:minmax(0,1fr);gap:0;align-content:start}
  .horas span{padding:7px 10px 10px}
  #entrada .dos,.junto,.tres{grid-template-columns:minmax(0,1fr)}
- .pares{grid-template-columns:minmax(0,1fr)}
+ .pares,.caza{grid-template-columns:minmax(0,1fr)}
  .ruta{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ruta li:first-child{border-radius:16px 0 0 0}.ruta li:nth-child(2){border-radius:0 16px 0 0}.ruta li:nth-child(3){border-radius:0 0 0 16px}.ruta li:last-child{border-radius:0 0 16px 0}
 }
@@ -200,6 +220,7 @@ footer p{color:var(--suave);font-size:15px;max-width:90ch}
  #foto img{aspect-ratio:4/5;max-height:62vh;object-position:50% 60%}
  #vivos .reparto,#casa .reparto{grid-template-columns:minmax(0,1fr)}
  #vivos figure{width:min(100%,300px);margin-inline:auto}
+ .poderes{grid-template-columns:repeat(2,minmax(0,1fr))}
  #condesa article{grid-template-columns:minmax(0,1fr)}
  #condesa .lado,#condesa .cuadro{grid-column:1;grid-row:auto}
 }
@@ -216,35 +237,59 @@ footer p{color:var(--suave);font-size:15px;max-width:90ch}
  <div class="band" id="entrada">
   <div class="dos">
    <h1>Diario de ScaryNight</h1>
-   <p>Segunda entrega, 24 de diciembre de 2026. El juego ya está programado entero. Aquí están las siete salas y, más abajo, los diseños de los que salió.</p>
+   <p>Tercera entrega, 28 de diciembre de 2026. La casa está decorada entera, cada cual entra con su nombre y su linterna, y uno del grupo puede hacer de malo.</p>
   </div>
   <nav class="scroll" aria-label="Secciones">
-   <a href="#juego">El juego</a><a href="#historia">La historia</a><a href="#vivos">Los vivos</a><a href="#casa">Los monstruos</a><a href="#condesa">La Condesa</a><a href="#reglas">Las reglas</a><a href="#proceso">Cómo se hacen</a><a href="#cambios">Qué cambió</a><a href="#decide">Qué sigue</a>
+   <a href="#juego">El juego</a><a href="#antes">La casa</a><a href="#malo">El malo</a><a href="#historia">La historia</a><a href="#vivos">Los vivos</a><a href="#casa">Los monstruos</a><a href="#condesa">La Condesa</a><a href="#reglas">Las reglas</a><a href="#proceso">Cómo se hacen</a><a href="#cambios">Qué cambió</a><a href="#decide">Qué sigue</a>
   </nav>
  </div>
 </header>
 
 <main>
 <section class="band" id="juego">
- <h2>Ya se puede jugar, de la puerta al amanecer</h2>
+ <h2>La noche entera, con la casa decorada</h2>
  <p>Son fotos del propio juego, con los cuatro dentro. Elige una hora y mira qué pasa en cada sala.</p>
  <div class="velada">
-  <figure><img id="vista" src="img/juego-3.webp" width="1600" height="900" alt="La pista de baile de colores: Beto, Vane, Doña Pura y Ramírez estiran los brazos a la vez, y don Evaristo pincha detrás."><figcaption id="dicho" aria-live="polite">Don Evaristo enseña los pasos de la Macabrena. A ratos guía uno del grupo y los demás tienen que copiarlo.</figcaption></figure>
+  <figure><img id="vista" src="img/juego-3.webp" width="1600" height="900" alt="La pista de baile de colores bajo la bola de espejos: Ramírez, Beto, Vane y Doña Pura hacen el mismo paso, y don Evaristo pincha detrás de un cartel de «¡Vivan los novios!»."><figcaption id="dicho" aria-live="polite">Don Evaristo enseña los pasos de la Macabrena. A ratos guía uno del grupo y los demás tienen que copiarlo.</figcaption></figure>
   <div class="horas" role="group" aria-label="Las siete salas">
-   <button type="button" aria-pressed="false" data-f="0" data-t="Tío Abelardo pone a prueba los modales: reverencia, brinco, media vuelta o quietos. Y en la mesa hay una pizza que nadie ha pedido." data-alt="El vestíbulo morado de la mansión. Vane pega un brinco delante de todos, Beto y Doña Pura miran desde abajo y Ramírez salta al fondo con la pizza."><img src="img/juego-0-mini.webp" width="320" height="180" alt=""><span><b>12:00</b> Entrada</span></button>
-   <button type="button" aria-pressed="false" data-f="1" data-t="Trasto avisa mal a propósito: grita «¡Va una servilleta!» y llega una lámpara. Lo que no esquivas se te queda en la cabeza." data-alt="El pasillo azul visto desde los ojos del jugador, con la pizza en las manos y una bañera en la cabeza. Delante van Vane, Doña Pura y Ramírez."><img src="img/juego-1-mini.webp" width="320" height="180" alt=""><span><b>1:00</b> Pasillo</span></button>
-   <button type="button" aria-pressed="false" data-f="2" data-t="Se canta en corro alrededor del caldero. A cada uno le toca gritar, susurrar o hacer de sapo, con el micrófono o con las flechas." data-alt="La cocina verde: Remedios dirige con el cucharón, los sapos hacen el coro, y Ramírez y Doña Pura cantan junto al caldero."><img src="img/juego-2-mini.webp" width="320" height="180" alt=""><span><b>2:00</b> Cocina</span></button>
-   <button type="button" aria-pressed="true" data-f="3" data-t="Don Evaristo enseña los pasos de la Macabrena. A ratos guía uno del grupo y los demás tienen que copiarlo." data-alt="La pista de baile de colores: Beto, Vane, Doña Pura y Ramírez estiran los brazos a la vez, y don Evaristo pincha detrás."><img src="img/juego-3-mini.webp" width="320" height="180" alt=""><span><b>3:00</b> Salón de baile</span></button>
-   <button type="button" aria-pressed="false" data-f="4" data-t="El Conde solo se mueve cuando nadie lo mira. Uno vigila mientras los demás buscan las llaves, y la vista se cansa." data-alt="La biblioteca: el Conde posa al fondo con los brazos en alto mientras Doña Pura y Ramírez buscan las llaves. Abajo, un ojo avisa del cansancio."><img src="img/juego-4-mini.webp" width="320" height="180" alt=""><span><b>4:00</b> Biblioteca</span></button>
-   <button type="button" aria-pressed="false" data-f="5" data-t="A oscuras y con linterna. Hay que encontrar a Paquito, y cuando aparece, el que grita es él." data-alt="El dormitorio azul: Paquito, abrazado a su muñeco, con cara de susto. Dice: «¡Casi me da algo! ¡Y mira que ya soy el algo!»"><img src="img/juego-5-mini.webp" width="320" height="180" alt=""><span><b>5:00</b> Dormitorio</span></button>
-   <button type="button" aria-pressed="false" data-f="6" data-t="Los cuatro salen a escena a cantar, bailar y esquivar tomates. La Condesa mira desde su butaca sin mover una ceja." data-alt="El escenario del teatro con telón rojo: vuelan tomates y Beto, Vane, Doña Pura y Ramírez los esquivan como pueden."><img src="img/juego-6-mini.webp" width="320" height="180" alt=""><span><b>6:00</b> Gran teatro</span></button>
+   <button type="button" aria-pressed="false" data-f="0" data-t="Tío Abelardo pone a prueba los modales: reverencia, brinco, media vuelta o quietos. Y en la mesa hay una pizza que nadie ha pedido." data-alt="La entrada morada, llena de cuadros. Doña Pura, Vane y Beto, con su linterna en la mano, acaban de hacer la reverencia que pide el tío Abelardo, y encima se lee «¡Bien!»."><img src="img/juego-0-mini.webp" width="320" height="180" alt=""><span><b>12:00</b> Entrada</span></button>
+   <button type="button" aria-pressed="false" data-f="1" data-t="Trasto avisa mal a propósito: grita «¡Va una servilleta!» y llega una bañera. Lo que no esquivas se te queda en la cabeza." data-alt="El pasillo azul: tres bañeras avanzan en fila hacia el jugador, y al fondo Beto, Vane y Doña Pura caminan bajo los arcos."><img src="img/juego-1-mini.webp" width="320" height="180" alt=""><span><b>1:00</b> Pasillo</span></button>
+   <button type="button" aria-pressed="false" data-f="2" data-t="Se canta en corro alrededor del caldero. A cada uno le toca gritar, susurrar o hacer de sapo, con el micrófono o con las flechas." data-alt="La cocina verde: Remedios dirige con el cucharón delante de una pizarra que dice «Hoy: sopa de sapo. Mañana: la que sobre». Ramírez y Doña Pura cantan junto al caldero."><img src="img/juego-2-mini.webp" width="320" height="180" alt=""><span><b>2:00</b> Cocina</span></button>
+   <button type="button" aria-pressed="true" data-f="3" data-t="Don Evaristo enseña los pasos de la Macabrena. A ratos guía uno del grupo y los demás tienen que copiarlo." data-alt="La pista de baile de colores bajo la bola de espejos: Ramírez, Beto, Vane y Doña Pura hacen el mismo paso, y don Evaristo pincha detrás de un cartel de «¡Vivan los novios!»."><img src="img/juego-3-mini.webp" width="320" height="180" alt=""><span><b>3:00</b> Salón de baile</span></button>
+   <button type="button" aria-pressed="false" data-f="4" data-t="El Conde solo se mueve cuando nadie lo mira. Uno vigila mientras los demás buscan las llaves, y la vista se cansa." data-alt="La biblioteca roja, con un techo pintado y libros que vuelan. El Conde espera al fondo de la alfombra, Doña Pura busca las llaves y abajo un ojo avisa del cansancio."><img src="img/juego-4-mini.webp" width="320" height="180" alt=""><span><b>4:00</b> Biblioteca</span></button>
+   <button type="button" aria-pressed="false" data-f="5" data-t="A oscuras y con linterna. Hay que encontrar a Paquito, que se esconde entre los muebles o se disfraza de uno del grupo." data-alt="El dormitorio de noche. Una linterna alumbra a Ramírez y a Vane sobre la alfombra azul, junto a un baúl, un espejo y unos cubos de juguete. En cualquiera de ellos podría estar Paquito."><img src="img/juego-5-mini.webp" width="320" height="180" alt=""><span><b>5:00</b> Dormitorio</span></button>
+   <button type="button" aria-pressed="false" data-f="6" data-t="Los cuatro salen a escena a cantar, bailar y esquivar tomates. La Condesa mira desde su butaca sin mover una ceja." data-alt="El escenario del teatro con telón rojo: Beto, Vane, Doña Pura y Ramírez bailan, y los monstruos de la casa salen a ayudarlos."><img src="img/juego-6-mini.webp" width="320" height="180" alt=""><span><b>6:00</b> Gran teatro</span></button>
   </div>
  </div>
  <div class="tres">
-  <div><h3>Ya se mueven</h3><p>Corren, bailan, tiemblan y se llevan puesto lo que les cae encima.</p></div>
-  <div><h3>Ya suenan</h3><p>La música, los efectos y las voces salen de código, igual que las figuras. Cada personaje balbucea a su manera y lo que dice se lee.</p></div>
+  <div><h3>Cada uno con su nombre</h3><p>Se escribe al entrar y sale encima de la cabeza. Así se sabe a quién echarle la culpa.</p></div>
+  <div><h3>Una linterna en la mano</h3><p>Alumbra de verdad, y los demás ven hacia dónde apuntas. Si además llevas la pizza, la caja va en la otra palma, como la bandeja de un camarero.</p></div>
   <div><h3>Lo prueban robots</h3><p>Cuatro jugadores automáticos pasan la noche una y otra vez buscando fallos. Lo que no saben decirme es si da risa.</p></div>
  </div>
+</section>
+
+<section class="band" id="antes">
+ <h2>La misma sala, antes y después</h2>
+ <p>Arrastra la regla, o elige otra sala. El papel, los techos, las columnas, los muebles y las velas que tiemblan están hechos con código, igual que los personajes.</p>
+ <div class="obra" id="obra">
+  <div class="pila"><img src="img/sala-4-antes.webp" width="1600" height="900" loading="lazy" alt="Biblioteca antes de decorarla: paredes lisas y pocos muebles."><img src="img/sala-4-ahora.webp" width="1600" height="900" loading="lazy" alt="Biblioteca decorada."></div>
+  <label for="tira">De la sala vacía a la sala decorada</label><input type="range" id="tira" min="0" max="100" value="50">
+  <div class="cual" role="group" aria-label="Elegir sala"><button type="button" aria-pressed="false" data-s="0">Entrada</button><button type="button" aria-pressed="false" data-s="1">Pasillo</button><button type="button" aria-pressed="false" data-s="2">Cocina</button><button type="button" aria-pressed="false" data-s="3">Salón de baile</button><button type="button" aria-pressed="true" data-s="4">Biblioteca</button><button type="button" aria-pressed="false" data-s="5">Dormitorio</button><button type="button" aria-pressed="false" data-s="6">Gran teatro</button></div>
+ </div>
+</section>
+
+<section class="band" id="malo">
+ <h2>Uno de los cuatro puede ser el malo</h2>
+ <p>Es un juego aparte, para quien lo quiera. Uno elige monstruo y persigue a los demás por el ala prohibida. Ellos juntan las porciones de la pizza y escapan. A quien atrapa lo deja de perchero, hasta que un amigo lo descuelga.</p>
+ <div class="caza"><figure><img src="img/malo-1.webp" width="1600" height="900" loading="lazy" alt="Vista de una visita: el Conde Colmillo, hecho un murciélago morado enorme, llega volando por un pasillo rojo mientras una mano lo apunta con la linterna."><figcaption>Huyendo. El Conde vuela, pero una linterna en la cara lo deja sin ver un momento.</figcaption></figure><figure><img src="img/malo-2.webp" width="1600" height="900" loading="lazy" alt="Vista del monstruo: dos manos verdes de bruja a punto de alcanzar a Doña Pura, que huye de espaldas en una sala azul."><figcaption>Persiguiendo. Estas manos verdes son tuyas: eres Remedios, y Doña Pura no mira atrás.</figcaption></figure></div>
+ <ul class="poderes">
+  <li><img src="img/trasto.webp" width="1000" height="1000" loading="lazy" alt=""><h3>Trasto</h3><p><b>Apagón.</b> Deja la casa a oscuras, menos para él.</p></li>
+  <li><img src="img/bruja.webp" width="1000" height="1000" loading="lazy" alt=""><h3>Remedios</h3><p><b>Sapo.</b> Convierte en sapo a quien tenga delante.</p></li>
+  <li><img src="img/evaristo.webp" width="1000" height="1000" loading="lazy" alt=""><h3>Don Evaristo</h3><p><b>Temazo.</b> Quien esté cerca y lo vea se pone a bailar.</p></li>
+  <li><img src="img/colmillo.webp" width="1000" height="1000" loading="lazy" alt=""><h3>Conde Colmillo</h3><p><b>Murciélago.</b> Vuela muy deprisa, pero sin manos.</p></li>
+  <li><img src="img/paquito.webp" width="1000" height="1000" loading="lazy" alt=""><h3>Paquito</h3><p><b>Escondite.</b> Desaparece, menos las zapatillas.</p></li>
+  <li><img src="img/condesa.webp" width="1000" height="1000" loading="lazy" alt=""><h3>La Condesa</h3><p><b>Gallo.</b> Un grito, y ve a todos a través de las paredes.</p></li>
+ </ul>
 </section>
 
 <section class="band" id="historia">
@@ -391,6 +436,10 @@ footer p{color:var(--suave);font-size:15px;max-width:90ch}
 <section class="band" id="cambios">
  <h2>Lo que salió mal a la primera</h2>
  <div class="pares">
+  <figure class="par"><div><img src="img/antes-linterna.webp" width="900" height="900" loading="lazy" alt="Antes: una mano abierta con la palma hacia arriba y la linterna apoyada encima, sin que los dedos la toquen."><span>Antes</span></div><div><img src="img/ahora-linterna.webp" width="900" height="900" loading="lazy" alt="Ahora: los dedos rodean la linterna y el pulgar descansa junto al botón."><span>Ahora</span></div>
+   <figcaption><h3>La linterna parecía pegada</h3><p>Lo viste tú. Las manos eran siempre la misma, abierta, y las cosas se apoyaban cerca. Ahora tienen dedos que se cierran.</p></figcaption></figure>
+  <figure class="par"><div><img src="img/antes-pizza.webp" width="900" height="900" loading="lazy" alt="Antes: la caja de la pizza flota delante de Ramírez, a la altura del bigote, lejos de sus manos."><span>Antes</span></div><div><img src="img/ahora-pizza.webp" width="900" height="900" loading="lazy" alt="Ahora: Ramírez lleva la caja sobre la palma, como un camarero, y la linterna en la otra mano."><span>Ahora</span></div>
+   <figcaption><h3>La pizza flotaba</h3><p>Cada personaje tiene los brazos de un largo, y la caja iba a la misma altura para todos. Ahora cada mano va a buscarla.</p></figcaption></figure>
   <figure class="par"><div><img src="img/antes-trasto.webp" width="900" height="900" loading="lazy" alt="Primera versión de Trasto, con la peluca bien peinada."><span>Antes</span></div><div><img src="img/ahora-trasto.webp" width="900" height="900" loading="lazy" alt="Trasto ahora, con flequillo y mechón violeta."><span>Ahora</span></div>
    <figcaption><h3>Trasto parecía una señora</h3><p>La peluca bien peinada lo envejecía. Con flequillo, mechón violeta, auriculares y pelo de punta ya es un adolescente insoportable.</p></figcaption></figure>
   <figure class="par"><div><img src="img/antes-paquito.webp" width="900" height="900" loading="lazy" alt="Primera versión de Paquito, con las cejas hacia dentro."><span>Antes</span></div><div><img src="img/ahora-paquito.webp" width="900" height="900" loading="lazy" alt="Paquito ahora, con las cejas hacia arriba."><span>Ahora</span></div>
@@ -414,7 +463,7 @@ footer p{color:var(--suave);font-size:15px;max-width:90ch}
   <div><h3>¿Más miedo o más risa?</h3><p>Ahora mandan las risas y solo la Condesa va en serio. Se puede oscurecer todo un poco más.</p></div>
  </div>
  <ol class="ruta">
-  <li class="hecho">Historia y personajes<small>Hecho</small></li><li class="hecho">El juego entero<small>Hecho: siete salas, retos, música y voces</small></li><li>Ponerlo en internet<small>Lo siguiente: un enlace para cada amigo</small></li><li>Jugar con amigos<small>Y cambiar lo que no haga gracia</small></li>
+  <li class="hecho">Historia y personajes<small>Hecho</small></li><li class="hecho">El juego entero<small>Hecho: siete salas, la casa decorada y «Uno es el malo»</small></li><li>Ponerlo en internet<small>Lo siguiente: un enlace para cada amigo</small></li><li>Jugar con amigos<small>Y cambiar lo que no haga gracia</small></li>
  </ol>
 </section>
 </main>
@@ -432,6 +481,11 @@ for(const b of horas){
  b.addEventListener('pointerenter',()=>{new Image().src=foto},{once:true});
  b.addEventListener('click',()=>{for(const o of horas)o.setAttribute('aria-pressed',o===b);vista.src=foto;vista.alt=b.dataset.alt;dicho.textContent=b.dataset.t});
 }
+
+// la misma sala, vacía y decorada
+const obra=document.getElementById('obra'),tira=document.getElementById('tira'),fotos=$$('img',obra),cuales=$$('.cual button'),pasa=()=>obra.style.setProperty('--x',tira.value+'%');
+tira.addEventListener('input',pasa);pasa();
+for(const b of cuales)b.addEventListener('click',()=>{for(const o of cuales)o.setAttribute('aria-pressed',o===b);const n=b.textContent;fotos[0].src=`img/sala-${b.dataset.s}-antes.webp`;fotos[1].src=`img/sala-${b.dataset.s}-ahora.webp`;fotos[0].alt=n+' antes de decorarla: paredes lisas y pocos muebles.';fotos[1].alt=n+', decorada.'});
 
 // regla deslizante: silueta y color
 const filas=document.getElementById('filas'),corte=document.getElementById('corte'),corta=()=>filas.style.setProperty('--x',corte.value+'%');

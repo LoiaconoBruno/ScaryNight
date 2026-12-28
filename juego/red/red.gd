@@ -17,10 +17,13 @@ const MOTIVOS := {
 	"repleto": "La mansión está a reventar. Prueba dentro de un rato.",
 	"despacio": "Has llamado muchas veces seguidas. Espera un minuto.",
 	"obras": "La mansión está de obras. Vuelve a entrar en un minuto.",
+	"vieja": "Hay una versión nueva del juego. Recarga la página y vuelve a entrar.",
 }
 ## En internet, el servidor se duerme si nadie juega y tarda un minuto en despertar.
 const PACIENCIA := 100.0
 const CADA_INTENTO := 3.0
+## Tras un corte, el servidor tarda este rato en dar por libre el sitio de quien se cayó.
+const SITIO_OCUPADO := 45.0
 
 var codigo := ""
 ## Código de la partida de la que me sacó un corte, para poder volver.
@@ -28,7 +31,10 @@ var perdida := ""
 var en_solitario := false
 var _par: ParSala
 var _ruta := ""
-var _hasta := 0
+var _desde := 0
+var _volviendo := false
+## Lo último que ha contestado el servidor mientras se sigue llamando. Vacío: no contesta.
+var respuesta := ""
 
 
 func _ready() -> void:
@@ -37,11 +43,29 @@ func _ready() -> void:
 
 
 func crear() -> void:
+	_volviendo = false
 	_llamar("/partida")
 
 
 func unirse(cual: String) -> void:
-	_llamar("/partida/" + cual.strip_edges().to_upper().uri_encode())
+	var limpio := limpiar(cual)
+	if limpio.length() != LARGO_CODIGO:
+		salido.emit.call_deferred(MOTIVOS["no-existe"])
+		return
+	_volviendo = limpio == perdida
+	_llamar("/partida/" + limpio)
+
+
+## Un código solo lleva letras de la A a la Z: lo demás se ha colado al copiar o al escribir.
+func limpiar(texto: String) -> String:
+	var letras := ""
+	texto = texto.to_upper()
+	if "SALA=" in texto: # han pegado el enlace entero
+		texto = texto.get_slice("SALA=", 1).get_slice("&", 0)
+	for letra in texto:
+		if letra >= "A" and letra <= "Z":
+			letras += letra
+	return letras.left(LARGO_CODIGO)
 
 
 ## Sin conexión: el jugador 1 está solo y también lleva las reglas.
@@ -81,15 +105,17 @@ func enlace() -> String:
 func codigo_del_enlace() -> String:
 	if not OS.has_feature("web"):
 		return ""
-	var valor = JavaScriptBridge.eval("new URLSearchParams(location.search).get('sala') || ''", true)
-	return str(valor).to_upper().left(LARGO_CODIGO) if valor else ""
+	var valor: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('sala') || ''", true)
+	return limpiar(str(valor)) if valor else ""
 
 
 func _llamar(ruta: String) -> void:
 	salir()
-	perdida = ""
+	if not _volviendo:
+		perdida = ""
 	_ruta = ruta
-	_hasta = Time.get_ticks_msec() + (int(PACIENCIA * 1000.0) if _alojado() else 0)
+	_desde = Time.get_ticks_msec()
+	respuesta = ""
 	_conectar()
 
 
@@ -119,22 +145,49 @@ func _alojado() -> bool:
 	return OS.has_feature("web") and str(JavaScriptBridge.eval("location.protocol", true)) == "https:"
 
 
+## Este ordenador sabe que no tiene conexión: no vale la pena esperar.
+func _sin_internet() -> bool:
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval("navigator.onLine === false", true))
+
+
 func _al_entrar() -> void:
+	if _pagina_vieja():
+		_echar_por_vieja.call_deferred()
+		return
 	codigo = _par.codigo
+	perdida = ""
 	_seguir_tapado(true)
 	entrado.emit()
+
+
+# Con la página abierta desde antes de un cambio, cada uno jugaría a un juego distinto.
+func _pagina_vieja() -> bool:
+	if not OS.has_feature("web") or _par.version == "":
+		return false
+	var mia := str(JavaScriptBridge.eval("window.VERSION || ''", true))
+	return mia != "" and mia != _par.version
+
+
+func _echar_por_vieja() -> void:
+	salir()
+	salido.emit(MOTIVOS.vieja)
 
 
 func _al_fallar() -> void:
 	var motivo := _par.motivo if _par else ""
 	var ruta := _ruta
+	respuesta = motivo
 	_soltar()
-	if motivo == "" and Time.get_ticks_msec() < _hasta:
+	# Puede que el servidor esté despertando, o que el sitio del que me caí aún figure como ocupado.
+	var paciencia := PACIENCIA if motivo == "" and _alojado() and not _sin_internet() else SITIO_OCUPADO if motivo == "llena" and _volviendo else 0.0
+	if Time.get_ticks_msec() < _desde + int(paciencia * 1000.0):
 		_ruta = ruta
 		await get_tree().create_timer(CADA_INTENTO, true, false, true).timeout
 		if _ruta == ruta and not _par: # nadie ha cancelado mientras tanto
 			_conectar()
 		return
+	if motivo == "no-existe":
+		perdida = ""
 	salido.emit(MOTIVOS.get(motivo, "La mansión no contesta. Comprueba tu conexión y prueba otra vez." if _alojado() else "No encuentro el servidor del juego. ¿Está abierto?"))
 
 

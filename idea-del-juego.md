@@ -50,10 +50,16 @@ Cada monstruo tiene una barra de risa común para todo el grupo. Cuando se llena
 Los puntos se reparten según el número de jugadores, para que cuatro no terminen cuatro veces más rápido.
 
 ### La pizza
-Hay una sola pizza y alguien tiene que llevarla. Se puede pasar, lanzar y dejar caer. Quien la lleva no puede usar las manos, así que siempre hay discusión. En pantalla se ve cómo se va enfriando. Hace falta para el final.
+Hay una sola pizza y alguien tiene que llevarla. Se puede pasar, lanzar y dejar caer. Quien la lleva puede hacer lo mismo que los demás, pero si pulsa E sin nada delante, se le cae. Así que siempre hay discusión. En pantalla se ve cómo se va enfriando. Hace falta para el final.
 
 ### Los premios
 Al terminar cada sala, el cuadro reparte títulos: *Peor voz*, *Más golpes de piano en la cara*, *Abandonó la pizza*, *Bailó como un armario*.
+
+### Si algo se atasca
+En la pausa hay dos salidas. «Saltar esta sala» abre la puerta aunque el monstruo no se haya reído, y «Volver a la sala de espera» lleva a todos a la entrada sin cerrar la partida. Solo aparecen a quien creó la partida, y preguntan antes.
+
+### La foto de recuerdo
+Al final de la noche, Abelardo reúne a los que quedan delante de la mansión y les saca una foto. Siempre se cuela el pato. Sale en la última pantalla, con un botón para guardarla y mandarla al grupo. En «Uno es el malo» también se puede guardar una, con la G.
 
 ### Las linternas
 Cada personaje lleva la suya y se enciende con la F. Alumbra de verdad, los demás ven hacia dónde apunta, y se puede llevar a la vez que la pizza: entonces la caja va sobre la otra mano, como la bandeja de un camarero.
@@ -89,7 +95,7 @@ Está castigado desde 1743 y lanza los muebles de su madre.
 La echaron de todos los coros. Ahora dirige uno de sapos, y le faltan voces.
 - **Cómo se juega:** se canta por el micrófono. El juego mide el volumen y el ritmo, no si se canta bien, y se adapta a la voz de cada uno. Sin micrófono, se juega con teclas.
 - **En grupo:** se canta en corro alrededor del caldero, para verse unos a otros. Cada uno recibe un papel que cambia en cada verso: uno grita, otro susurra, otro hace de sapo.
-- **La gracia:** el caldero reacciona a la mezcla de voces. Demasiado grito y explota, demasiado susurro y los sapos se duermen.
+- **La gracia:** el caldero reacciona a la mezcla de voces. Si fallan todos, explota. Si a quien le toca susurrar se le va la voz, los sapos se duermen.
 - **Si fallas:** un sapo se te sube a la cabeza y te corrige con voz de ópera delante de todos.
 
 Canción original, *Sopa de sapo*:
@@ -132,7 +138,7 @@ Uno de los amigos elige monstruo y persigue a los demás por el ala prohibida, q
 
 - **Las visitas** tienen 22 segundos para esconderse. Después juntan las porciones de la pizza, repartidas por el ala. Al recoger la última se abren dos salidas, una en cada punta, y hay que llegar a cualquiera de ellas antes de que la pizza se hiele.
 - **El monstruo** corre un poco más que ellas. A quien atrapa lo deja de perchero, con sombrero y todo.
-- **Al perchero** lo salva cualquier amigo con cinco tirones. Mientras espera, puede chistar para que lo encuentren. Si solo queda una visita, el gancho cede solo, dos veces como mucho.
+- **Al perchero** lo salva cualquier amigo con tres tirones. Mientras espera, puede chistar para que lo encuentren. Si en la partida solo hay una visita, porque sois dos o porque las demás se han ido, el gancho cede solo, dos veces como mucho.
 - **La linterna** en la cara deja al monstruo sin ver un momento. Después se pone gafas de sol durante diez segundos, y ya no funciona.
 - **Gana el monstruo** si no queda nadie libre o si se hiela la pizza. **Ganan las visitas** si alguna escapa.
 
@@ -146,6 +152,35 @@ Uno de los amigos elige monstruo y persigue a los demás por el ala prohibida, q
 | La Condesa | **Gallo.** Un grito, y ve a todos a través de las paredes |
 
 Con 2 jugadores hay 5 porciones y 2:50 de tiempo. Con 3, 7 porciones y 3:30. Con 4, 8 porciones y 4 minutos. Son números de partida: el equilibrio solo se puede ajustar jugando con personas.
+
+**Qué se busca.** Escrito antes de medir, para no elegir el objetivo mirando el resultado:
+
+| | Objetivo |
+|---|---|
+| Quién gana | El monstruo, 5 de cada 10 partidas. Vale entre 4 y 6 |
+| Cada monstruo por separado | Entre 3 y 7 de cada 10. Ninguno invencible y ninguno inútil |
+| Cuánto dura la persecución | Entre 1:30 y 4:00. Más corta, no da tiempo a reírse |
+| Percheros al acabar, si ganan las visitas | Al menos uno en la mitad de las partidas. Que escapar tenga emoción |
+
+La mitad para cada lado es donde el final está más en duda. Además, todos hacen de monstruo alguna vez, así que nadie sale perdiendo.
+
+**Lo medido, provisorio.** Son partidas de cuatro robots, veinte con cada monstruo. Los robots no son personas: van derechos a las porciones, no se esconden y no se ríen. Solo cambié un número, los tirones que hacen falta para descolgar a un amigo: de cinco a tres.
+
+| Monstruo | Ganaba, con cinco tirones | Gana ahora, con tres | Dura ahora, de media | Percheros al acabar |
+|---|---|---|---|---|
+| Trasto | 14 de 20 | 12 de 20 | 52 s | 2,2 |
+| Remedios | 15 de 20 | 13 de 20 | 48 s | 2,4 |
+| Don Evaristo | 13 de 20 | 13 de 20 | 34 s | 2,2 |
+| Conde Colmillo | 16 de 20 | 12 de 20 | 62 s | 2,2 |
+| Paquito | 15 de 20 | 11 de 20 | 36 s | 2,2 |
+| La Condesa | 13 de 20 | 9 de 20 | 39 s | 2,0 |
+| **Entre todos** | **86 de 120 (72 %)** | **70 de 120 (58 %)** | **45 s** | **2,2** |
+
+- **Se cumple, por poco, quién gana:** 58 de cada 100. El azar pesa mucho: con 120 partidas, el valor de verdad puede estar entre 49 y 67.
+- **Se cumple** el margen de cada monstruo, y también los percheros: había alguno en 44 de las 50 partidas que ganaron las visitas.
+- **No se cumple la duración.** Con robots, la persecución dura unos 45 segundos, y ninguno de los números que probé la alarga. Con personas, que dudan y se esconden, debería durar más, pero eso hay que verlo jugando.
+- **Probado y descartado:** siete porciones en vez de ocho. El monstruo ganó 69 de 120, casi lo mismo, así que se quedan en ocho.
+- **Falta medir** las partidas de dos y de tres.
 
 ## 6. Reglas del humor
 
@@ -194,7 +229,7 @@ Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKD
 
 | Paso | Qué se construye | Está listo cuando |
 |---|---|---|
-| 12. Gráficos (hecho, falta medir la fluidez) | Casa completa y animaciones, con los personajes del paso 2, todo sin Blender | Va fluido en el navegador de este Mac |
+| 12. Gráficos (hecho) | Casa completa y animaciones, con los personajes del paso 2, todo sin Blender | Va fluido en el navegador de este Mac |
 | 13. Sonido y voces (hecho, menos la charla) | Música, efectos y voces. La charla dentro del juego está por decidir | Hace gracia sin leer |
 | 14. Más retos (hecho) | Conde Colmillo y Paquito | Pasan la misma prueba de risas |
 | 15. Final (hecho) | La Condesa y el concurso | La historia se cierra |
@@ -206,7 +241,8 @@ Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKD
 |---|---|---|
 | 17. Decorar la casa (hecho) | Papel, techos, muebles y velas en las siete salas, la calle y el menú | Cada sala se reconoce de un vistazo |
 | 18. Linternas (hecho) | Una por personaje, que alumbra y se ve en los demás | Se puede jugar solo con su luz |
-| 19. Uno es el malo (hecho, falta equilibrarlo) | El modo opcional en el que un amigo persigue a los demás | Ganan unas veces unos y otras veces otros |
+| 19. Uno es el malo (hecho, equilibrado solo con robots) | El modo opcional en el que un amigo persigue a los demás | Ganan unas veces unos y otras veces otros |
+| 20. Fluidez de la entrada (hecho) | Calcular las velas con menos cuentas, sin tocar lo que se ve | Cada imagen cuesta 6,1 milésimas de segundo en este Mac, antes 7,4. Para ir a 60 por segundo hay 16,7 |
 | 20. Donaciones (hecho, falta tu enlace) | El botón «Invítanos una pizza», explicado en [donaciones.md](donaciones.md) | Se abre tu página al pulsarlo |
 
 ### Quién hace qué
@@ -222,7 +258,7 @@ Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKD
 | Alguien se desconecta o cambia de pestaña | La partida sigue y el reto se ajusta. Quien se desconectó vuelve con un botón. Solo se acaba si se va quien la creó |
 | El baile va desfasado por la conexión | El ritmo se mide en el ordenador de cada uno y solo se envía el resultado |
 | El micrófono falla, no tiene permiso, da vergüenza o recoge a los demás | Todo el reto se puede jugar con teclas, y se recomiendan auriculares |
-| El juego tarda en cargar | La primera vez se descargan unos 30 MB, con una pizza que se va completando. Después queda guardado en el navegador |
+| El juego tarda en cargar | La primera vez se descargan unos 30 MB, con una pizza que se va completando. Mientras acaba, el juego enseña las ocho salas por detrás, para que luego no dé tirones al abrir una puerta. Después queda guardado en el navegador |
 | Safari da problemas con los juegos web de Godot | Se recomienda Chrome, Edge o Firefox. Hasta ahora solo se ha probado en Chrome |
 | Un ordenador modesto va a tirones | El juego lo nota y baja los gráficos solo. También se puede elegir en Ajustes |
 | La Macarena tiene derechos de autor | Canción propia, *La Macabrena* |
@@ -241,7 +277,11 @@ Cada avance se enseña en el [diario creativo](https://claude.ai/artifact/Y4zTKD
 
 **Pedido por ti el 27 de diciembre de 2026:** que cada jugador elija su nombre, y que las linternas y los demás objetos se agarren bien.
 
+**Encargado por ti la noche del 27 al 28 de diciembre de 2026:** buscar fallos escondidos, equilibrar «Uno es el malo», hacer más fluida la entrada, la hoja para la noche con amigos y pulir el juego hasta que parezca profesional, sin preguntar.
+
 **Mías, y puedes cambiarlas:**
+- Saltar una sala, volver a la sala de espera, la foto de recuerdo y la tarjeta que sale al mandar el enlace.
+- La letra «Plastilina», dibujada con código para el juego.
 - En la noche de siempre todos colaboran. No compiten, salvo por los premios.
 - Las reglas de «Uno es el malo»: las porciones, los percheros, los poderes y los tiempos.
 - Nada de anuncios ni de cobrar por jugar. Solo donaciones, y sin insistir.

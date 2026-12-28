@@ -3,9 +3,6 @@ extends Node3D
 ## Una noche en la Mansión Malasombra. El jugador 1 decide lo que pasa y se lo
 ## cuenta a los demás; cada ordenador lo pinta por su cuenta.
 
-## Alguien ha pedido volver al menú.
-signal abandonada
-
 enum Fase { ESPERA, LLEGADA, PRESENTACION, JUEGO, RISA }
 
 const SALAS: Array[String] = ["vestibulo", "pasillo", "cocina", "baile", "biblioteca", "dormitorio", "teatro"]
@@ -23,7 +20,12 @@ var sala := 0
 var fase := Fase.ESPERA
 var risa := 0.0
 ## Mi menú está abierto: la partida sigue, pero mis teclas no hacen nada.
-var pausa := false
+var pausa := false:
+	set(valor):
+		pausa = valor
+		Notas.sordas = valor
+		if marcador:
+			marcador.apartar(valor)
 ## En la pantalla del final el ratón queda libre, para poder pulsar botones.
 var raton_suelto := false
 var titulos: Array = []
@@ -47,6 +49,8 @@ var _tuve_raton := false
 var _ecos: Dictionary[int, float] = {}
 var _otro_eco := 0.0
 var _veces_malo: Dictionary[int, int] = {}
+## Cuántas noches se han empezado. Si se vuelve a la puerta a medias, la de antes deja de contar.
+var _noches := 0
 ## Cómo ha pedido llamarse cada cual. Solo lo sabe el jugador 1.
 var _pedidos: Dictionary[int, String] = {}
 ## Cómo se llama cada cual, ya sin repetidos.
@@ -55,6 +59,7 @@ var _nombres := {}
 
 func _ready() -> void:
 	name = "Partida"
+	pausa = false
 	var mundo := WorldEnvironment.new()
 	_entorno.background_mode = Environment.BG_COLOR
 	_entorno.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -197,6 +202,7 @@ func _sale(id: int) -> void:
 		if pizza.lleva == id:
 			pizza.dar(0, donde + Vector3.UP * 0.05)
 		reto.al_irse(id)
+		_poner_nombres.rpc(_sin_repetidos()) # si volvió tras un corte, ya no hay otro que se llame igual
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -204,8 +210,7 @@ func _poner_al_dia(cual: int, z: float, que_fase: Fase, cuanta: float, los_titul
 	titulos = los_titulos
 	if cual != sala or que_fase != Fase.ESPERA:
 		marcador.limpiar_capa()
-		reto.queue_free()
-		reto.name = "SalaVieja"
+		_quitar(reto)
 		sala = cual
 		fase = que_fase
 		reto = _construir(cual, z, true)
@@ -213,6 +218,7 @@ func _poner_al_dia(cual: int, z: float, que_fase: Fase, cuanta: float, los_titul
 		_ambientar(reto, 0.0)
 		yo().colocar(reto.sitio(yo().puesto))
 		yo().linterna = true
+		Sonido.musica(reto.musica_previa)
 		marcador.poner_sala(reto.titulo, hora())
 		_poner_fase(que_fase)
 		_poner_risa(cuanta)
@@ -289,6 +295,8 @@ func malo_de_turno() -> int:
 
 # «Uno es el malo»: una sola sala, y al acabar, otra vez a la puerta.
 func _cazar() -> void:
+	_noches += 1
+	var esta := _noches
 	_ir_a.rpc(CAZA)
 	_poner_fase.rpc(Fase.PRESENTACION)
 	await reto.presentar()
@@ -298,8 +306,9 @@ func _cazar() -> void:
 	await reto.celebrar()
 	await _repartir_premios()
 	await esperar(3.5)
-	otra_vez()
-	_elegir.rpc(true, 0)
+	if esta == _noches:
+		otra_vez()
+		_elegir.rpc(true, 0)
 
 
 ## Empieza la noche en otra sala. Solo lo usan las pruebas.
@@ -313,8 +322,7 @@ func empezar_en(cual: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func _ir_a(cual: int) -> void:
 	marcador.limpiar_capa()
-	reto.queue_free()
-	reto.name = "SalaVieja"
+	_quitar(reto)
 	sala = cual
 	reto = _construir(cual, 0.0, true)
 	_ambientar(reto, 0.0)
@@ -323,6 +331,8 @@ func _ir_a(cual: int) -> void:
 
 
 func _noche() -> void:
+	_noches += 1
+	var esta := _noches
 	while true:
 		_poner_fase.rpc(Fase.PRESENTACION)
 		await reto.presentar()
@@ -333,25 +343,37 @@ func _noche() -> void:
 		_poner_fase.rpc(Fase.RISA)
 		await reto.celebrar()
 		await _repartir_premios()
+		if esta != _noches:
+			return
 		if sala == SALAS.size() - 1:
 			await reto.terminar()
 			return
 		_abrir_sala.rpc(sala + 1)
-		await _esperar_a_todos()
+		await _esperar_a_todos(esta)
+		if esta != _noches:
+			return
 		_cerrar_paso.rpc()
 		await esperar(0.8)
+		if esta != _noches:
+			return
 		if pizza.en_juego and pizza.lleva == 0 and pizza.global_position.z > reto.position.z:
 			await _devolver_pizza()
+
+
+## Quien creó la partida da por hecha la sala, por si se atasca o nadie puede más.
+func saltar_sala() -> void:
+	if sala != CAZA:
+		sumar(100.0)
 
 
 func esperar(segundos: float) -> void:
 	await create_tween().tween_interval(maxf(segundos, 0.01)).finished
 
 
-func _esperar_a_todos() -> void:
+func _esperar_a_todos(esta: int) -> void:
 	var resto := SEGUNDOS_DE_CORTESIA
 	var dicho := -1
-	while resto > 0.0:
+	while resto > 0.0 and esta == _noches:
 		var dentro := 0
 		for alguien in _lista:
 			if alguien.global_position.z < reto.position.z - 1.0:
@@ -442,28 +464,38 @@ func _construir(cual: int, z: float, con_entrada: bool) -> Reto:
 	return nuevo
 
 
+# Una sala tarda una imagen en borrarse. Que en esa imagen ya no mueva cámaras ni escriba nada.
+func _quitar(vieja: Reto) -> void:
+	vieja.process_mode = Node.PROCESS_MODE_DISABLED
+	vieja.name = "SalaVieja%d" % vieja.get_instance_id()
+	vieja.queue_free()
+
+
 func _ambientar(cual: Reto, segundos: float) -> void:
 	var a: Array = cual.ambiente
-	var paso := create_tween().set_parallel()
-	paso.tween_property(_entorno, "ambient_light_color", a[0], segundos)
-	paso.tween_property(_entorno, "ambient_light_energy", a[1], segundos)
-	paso.tween_property(_entorno, "background_color", a[2], segundos)
-	paso.tween_property(_entorno, "fog_light_color", a[2], segundos)
-	paso.tween_property(_entorno, "fog_density", a[3], segundos)
+	_airear({"ambient_light_color": a[0], "background_color": a[2], "fog_light_color": a[2], "fog_density": a[3]}, segundos)
+	penumbra(1.0, segundos)
+
+
+func _airear(como: Dictionary[String, Variant], segundos: float) -> void:
+	var paso := Relevo.paso(self, _entorno, &"aire").set_parallel()
+	for cosa in como:
+		if segundos <= 0.0:
+			_entorno.set(cosa, como[cosa])
+		paso.tween_property(_entorno, cosa, como[cosa], segundos)
 
 
 ## Oscurece o aclara la sala entera: 1 es lo normal.
 func penumbra(cuanto: float, segundos := 0.3) -> void:
-	create_tween().tween_property(_entorno, "ambient_light_energy", float(reto.ambiente[1]) * cuanto, segundos)
+	var fuerza := float(reto.ambiente[1]) * cuanto
+	if segundos <= 0.0:
+		_entorno.ambient_light_energy = fuerza
+	Relevo.paso(self, _entorno, &"luz").tween_property(_entorno, "ambient_light_energy", fuerza, segundos)
 
 
 ## El cielo y la luz cambian poco a poco, como al hacerse de día.
 func amanecer(cielo: Color, segundos: float) -> void:
-	var paso := create_tween().set_parallel()
-	paso.tween_property(_entorno, "background_color", cielo, segundos)
-	paso.tween_property(_entorno, "fog_light_color", cielo, segundos)
-	paso.tween_property(_entorno, "ambient_light_color", cielo.lerp(Color.WHITE, 0.4), segundos)
-	paso.tween_property(_entorno, "fog_density", 0.004, segundos)
+	_airear({"ambient_light_color": cielo.lerp(Color.WHITE, 0.4), "background_color": cielo, "fog_light_color": cielo, "fog_density": 0.004}, segundos)
 
 
 ## Espacio por el que puede volar la pizza.
@@ -565,13 +597,14 @@ func _avisar(cual: int, clave: String, datos: Variant) -> void:
 		reto.recibir_aviso(multiplayer.get_remote_sender_id(), clave, datos)
 
 
-func decir(quien: String, frase: String, segundos: float) -> void:
-	_decir.rpc(quien, frase, segundos)
+## Con «se_pasa», quien creó la partida puede saltar a la frase siguiente.
+func decir(quien: String, frase: String, segundos: float, se_pasa := false) -> void:
+	_decir.rpc(quien, frase, segundos, se_pasa)
 
 
 @rpc("authority", "call_local", "reliable")
-func _decir(quien: String, frase: String, segundos: float) -> void:
-	marcador.decir(quien, frase, segundos + 0.3)
+func _decir(quien: String, frase: String, segundos: float, se_pasa: bool) -> void:
+	marcador.decir(quien, frase, segundos + 0.3, se_pasa and manda())
 	var nodo := reto.quien_habla(quien)
 	if nodo is Muneco:
 		nodo.hablar(segundos * 0.8)
@@ -581,17 +614,19 @@ func _decir(quien: String, frase: String, segundos: float) -> void:
 ## Vuelve a la sala de espera con la misma gente.
 func otra_vez() -> void:
 	if manda():
+		_noches += 1
 		_otra_vez.rpc()
 
 
 @rpc("authority", "call_local", "reliable")
 func _otra_vez() -> void:
 	get_tree().call_group("de_la_noche", "queue_free")
-	marcador.limpiar_capa()
-	marcador.poner_risa(0.0, "")
-	marcador.oscurecer(0.0, 0.5)
-	reto.queue_free()
-	reto.name = "SalaVieja"
+	Sonido.callar()
+	marcador.despejar()
+	if _anterior:
+		_quitar(_anterior)
+		_anterior = null
+	_quitar(reto)
 	sala = 0
 	fase = Fase.ESPERA
 	risa = 0.0
@@ -600,12 +635,16 @@ func _otra_vez() -> void:
 	pizza.lleva = 0
 	pizza.visible = false
 	pizza.en_juego = false
+	pizza.en_cabeza = false
 	pizza.grados = 71.0
 	reto = _construir(0, 0.0, true)
 	_ambientar(reto, 0.0)
 	for alguien in _lista:
 		alguien.como_siempre()
 	var mio := yo()
+	# Un gesto enviado justo antes puede llegar ahora a los demás: esto llega detrás y lo borra.
+	mio._posar.rpc(Muneco.Pose.NINGUNA)
+	mio._ponerse.rpc("", 0.0)
 	mio.control = Jugador.Mando.LIBRE
 	mio.linterna = false
 	mio.mirar_desde()
@@ -672,5 +711,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_tuve_raton = false
 		pausa = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif evento.is_action_pressed("empezar") and fase == Fase.ESPERA:
-		empezar()
+	elif evento.is_action_pressed("empezar"):
+		if fase == Fase.ESPERA:
+			empezar()
+		elif manda():
+			reto.pasar_frase()

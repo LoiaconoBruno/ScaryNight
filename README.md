@@ -31,7 +31,10 @@ Y se entra en <http://127.0.0.1:8140>. Escribe tu nombre en «Te llamas». Con �
 | Flechas | Cantar y bailar |
 | F | Encender la linterna |
 | M | Cantar con el micrófono, en la cocina |
-| P | Pausa y ajustes |
+| Intro | Empezar la noche y pasar la frase que están diciendo. Solo quien creó la partida |
+| P | Pausa y ajustes. Quien creó la partida tiene ahí «Saltar esta sala» |
+
+Al acabar la noche, Abelardo les saca una foto a todos. Se guarda con un botón.
 
 ## Ponerlo en internet
 
@@ -80,7 +83,7 @@ También hay un pato. Nadie sabe por qué.
 
 Es un modo opcional, para 2 a 4 jugadores. En la entrada, quien creó la partida pulsa **M** para cambiar de juego y **N** para decidir quién hace de malo.
 
-Uno elige entre seis monstruos, cada uno con su poder, y persigue a los demás por el ala prohibida. Las visitas juntan las porciones de la pizza y escapan. A quien atrapan se queda de perchero hasta que un amigo lo descuelga.
+Uno elige entre seis monstruos, cada uno con su poder, y persigue a los demás por el ala prohibida. Las visitas juntan las porciones de la pizza y escapan. A quien atrapa lo deja de perchero, hasta que un amigo lo descuelga.
 
 ## Qué hay en cada carpeta
 
@@ -101,6 +104,7 @@ Uno elige entre seis monstruos, cada uno con su poder, y persigue a los demás p
 | [donaciones.md](donaciones.md) | Cómo poner el botón de donaciones, y otras ideas para ganar algo |
 | [herramientas.md](herramientas.md) | Qué herramientas de fuera usamos y cuáles no |
 | [proyecto-en-claude.md](proyecto-en-claude.md) | Lo que Claude tiene que saber para trabajar en ScaryNight |
+| [prueba-con-amigos.md](prueba-con-amigos.md) | La hoja para apuntar qué tal fue la noche de prueba |
 | [preguntas.md](preguntas.md) | Lo que queda por decidir |
 
 ## Ver el diario en tu ordenador
@@ -129,10 +133,16 @@ node arte/taller/construir.mjs --juego si bruja
 
 ## Comprobar que todo funciona
 
+Un repaso rápido, sin abrir ninguna ventana. Comprueba que todos los programas se entienden, construye las ocho salas y prueba la música, los letreros, las teclas y los códigos de partida:
+
+```bash
+godot --headless res://juego/pruebas/revisar.tscn
+```
+
 Una partida entera jugada por dos robots, a seis veces la velocidad normal:
 
 ```bash
-node juego/pruebas/probar.mjs --gente 2 --limite 900 --espera 200
+node juego/pruebas/probar.mjs --gente 2 --limite 1200 --espera 260
 ```
 
 Y una de «Uno es el malo», con el conde persiguiendo a tres:

@@ -11,6 +11,8 @@ const ANTES := 4
 const BAILE := 8
 const DONDE := [[0.0, 2.0, 4.0, 6.0], [0.0, 1.0, 2.0, 4.0, 5.0, 6.0], [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]]
 const FILA := -5.2
+const LADO := 1.45
+const SITIOS := [-0.875, 0.875, 2.625, -2.625]
 ## Se baila mirando a la cámara, así que la izquierda de la pantalla es su derecha.
 const POSTURA := {
 	"arriba": Muneco.Pose.ARRIBA, "abajo": Muneco.Pose.ABAJO, "izquierda": Muneco.Pose.DERECHA,
@@ -33,6 +35,7 @@ var _bola: Node3D
 var _focos: Array[OmniLight3D] = []
 var _pato: Muneco
 var _barril: Node3D
+var _pato_baja := false
 var _sueltos: Array[Node3D] = []
 var _tira: Notas
 var _pista_texto: Label
@@ -274,10 +277,12 @@ func dirigir() -> void:
 						guias.append(alguien.id)
 					guias.shuffle()
 				guia = guias.pop_back() if partida.jugadores().size() > 1 else -1
+				while guia > 0 and not partida.jugador(guia): # se ha ido: que guíe el siguiente
+					guia = guias.pop_back() if guias else 1
 			var ronda := nueva_ronda()
 			todos("vuelta", [ronda, vuelta, _inventar(vuelta, despiste), guia])
 			if despiste:
-				partida.decir("evaristo", DESPISTES.pick_random() % ("el pato" if guia == -1 else partida.nombre_de(guia)), 2.6)
+				partida.decir("evaristo", (DESPISTES.pick_random() % ("el pato" if guia == -1 else partida.nombre_de(guia))).replace(" a el ", " al "), 2.6)
 				partida.apuntar(guia, "guia")
 			elif vuelta == 4:
 				partida.decir("evaristo", "¡Uy! Nada, nada: los brazos, que van a su aire. ¡Seguid, seguid!", 2.6)
@@ -327,24 +332,36 @@ func premios() -> Array:
 
 func al_empezar() -> void:
 	var mio := partida.yo()
-	var orden := partida.jugadores().map(func(j: Jugador) -> int: return j.puesto)
-	orden.sort()
-	var x := (orden.find(mio.puesto) - (orden.size() - 1) * 0.5) * 1.75
+	var a_solas := partida.jugadores().size() == 1
+	# Cada puesto tiene su sitio, y nunca es el del medio: taparía a don Evaristo. Así quien llega
+	# a mitad del baile encuentra el suyo libre. A solas, el pato va al otro lado.
+	var x: float = -LADO if a_solas else SITIOS[mio.puesto % SITIOS.size()]
 	mio.control = Jugador.Mando.NADA
 	mio.colocar(position + Vector3(x, 0.03, FILA), PI)
 	var ojo := position + Vector3(0, 2.0, FILA + 3.35)
 	mio.mirar_desde(Transform3D(Basis.looking_at(position + Vector3(0, 0.78, FILA) - ojo), ojo))
 	partida.pizza.en_cabeza = true
 	partida.marcador.fundir(Color.WHITE, 0.5)
-	if orden.size() == 1:
-		_pato.position = Vector3(1.9, 0.0, FILA)
-		_barril.queue_free()
+	if a_solas:
+		mio.ver_nombre(false)
+		_mover_pato(true)
 	_tira = Notas.new()
 	Marcador.colocar(partida.marcador.capa, _tira, 0.5, 1.0, 0, Marcador.TIRA)
 	_tira.juzgada.connect(_nota)
 	_pista_texto = Estilo.texto("", 27, Estilo.PIZZA, 0.9, 9)
 	_pista_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Marcador.colocar(partida.marcador.capa, _pista_texto, 0.5, 1.0, 0, Marcador.SOBRE_TIRA)
+
+
+# El pato deja su barril y se planta en la pista, para guiar a quien baila sin compañía.
+# Si luego llega alguien, se aparta: ahí baila esa persona.
+func _mover_pato(a_la_pista: bool) -> void:
+	if a_la_pista == _pato_baja:
+		return
+	_pato_baja = a_la_pista
+	if is_instance_valid(_barril):
+		_barril.queue_free()
+	_pato.position = Vector3(LADO if a_la_pista else 4.3, 0.0, FILA)
 
 
 func al_pasar(clave: String, datos: Variant) -> void:
@@ -376,6 +393,7 @@ func _nueva_vuelta(ronda: int, vuelta: int, pasos: Array, guia: int) -> void:
 	_guia = guia
 	_votado = false
 	_dado = 0
+	_mover_pato(guia == -1 or (_pato_baja and partida.jugadores().size() == 1)) # quizá alguien ha llegado o se ha ido a mitad del baile
 	if not _tira:
 		return
 	_tira.vaciar()
@@ -500,10 +518,10 @@ func _pato_baila(cual: String, p: float) -> void:
 		_:
 			var lado := -1.0 if cual == "izquierda" else 1.0
 			salto.tween_property(_pato, "rotation:z", -lado * 0.85, p * 0.25)
-			salto.parallel().tween_property(_pato, "position:x", 1.9 + lado * 0.45, p * 0.25)
+			salto.parallel().tween_property(_pato, "position:x", LADO + lado * 0.45, p * 0.25)
 			salto.tween_interval(p * 0.35)
 			salto.tween_property(_pato, "rotation:z", 0.0, p * 0.2)
-			salto.parallel().tween_property(_pato, "position:x", 1.9, p * 0.2)
+			salto.parallel().tween_property(_pato, "position:x", LADO, p * 0.2)
 
 
 func al_reir() -> void:

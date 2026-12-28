@@ -12,6 +12,8 @@ signal dentro
 const MAX_BUFER := 1 << 21
 
 var codigo := ""
+## La versión del juego que entrega ahora el servidor.
+var version := ""
 ## Por qué se cerró: "no-existe", "llena", "se-fue-quien-la-creo" o vacío.
 var motivo := ""
 ## Número de jugador → puesto (0 a 3), que decide el personaje.
@@ -54,12 +56,13 @@ func _poll() -> void:
 
 
 func _aviso(texto: String) -> void:
-	var aviso = JSON.parse_string(texto)
+	var aviso: Variant = JSON.parse_string(texto)
 	if not aviso is Dictionary:
 		return
 	match aviso.get("t"):
 		"dentro":
 			codigo = str(aviso.codigo)
+			version = str(aviso.get("version", ""))
 			_id = int(aviso.id)
 			puestos[_id] = int(aviso.puesto)
 			for otro in aviso.otros:

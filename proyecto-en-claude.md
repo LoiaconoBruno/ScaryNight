@@ -49,7 +49,8 @@ Godot, no Unreal. Juego web, no Steam. Gratis, sin anuncios y sin cobrar por jug
 
 ## Cómo está hecho
 - Godot 4.8 exportado para navegador y un servidor en Node 24 sin nada más que instalar. El código está en español.
-- juego: las salas (retos), la casa, los jugadores, los menús, los sonidos y los robots de prueba.
+- juego: las salas (retos), la casa, los jugadores, los menús, los sonidos y los robots de prueba. Detrás de la pantalla de carga se enseñan las ocho salas una vez (casa/ensayo.gd), para que no haya tirones al jugar.
+- La letra de los títulos es propia y sale de arte/taller/letra.mjs.
 - servidor: entrega el juego y conecta a los amigos con un código de cuatro letras. Quien crea la partida lleva las reglas.
 - arte/taller: los modelos y los sonidos se fabrican con código. arte/diario: la página del proceso creativo.
 - Parte siempre de la rama main. La rama internet la crea servidor/publicar.mjs; no la toques a mano.
@@ -57,7 +58,8 @@ Godot, no Unreal. Juego web, no Steam. Gratis, sin anuncios y sin cobrar por jug
 
 ## Antes de decir que algo está hecho
 - Prepara la versión web con node servidor/preparar.mjs.
-- Pasa las pruebas del README, incluida una partida entera jugada por robots.
+- Pasa las pruebas del README: el repaso rápido, el servidor, los sonidos y una partida entera jugada por robots.
+- Si añades un objeto o un material que no sale en las ocho salas, enséñalo también en juego/casa/ensayo.gd. Si no, el juego da un tirón la primera vez que aparece.
 - Mira el resultado en imágenes. Tiene que ir fluido en un Mac con 8 GB de memoria.
 - Las pruebas necesitan Godot, y las de navegador, Chrome en un Mac. Si no los tienes, dime qué no has podido probar.
 
@@ -68,16 +70,17 @@ Godot, no Unreal. Juego web, no Steam. Gratis, sin anuncios y sin cobrar por jug
 - Pídeme permiso antes de subir algo a GitHub, publicar, cambiar algo en Render, descargar, instalar, crear cuentas o gastar dinero.
 - No me pidas contraseñas ni claves, y no pongas datos personales en el repositorio.
 
-## Cómo va, a 27 de diciembre de 2026
-Hecho: el juego entero con sus siete salas, la casa decorada, linternas, nombres de los jugadores, «Uno es el malo» y el botón de donaciones, que sigue escondido.
-Falta, por este orden: ponerlo en internet, probarlo con amigos, ajustar lo que no haga gracia, equilibrar «Uno es el malo» y poner mi enlace de donaciones.
+## Cómo va, a 28 de diciembre de 2026
+Hecho: el juego entero con sus siete salas, la casa decorada, linternas, nombres de los jugadores, «Uno es el malo», la foto de recuerdo, saltar una sala que se atasque y el botón de donaciones, que sigue escondido.
+Los números de «Uno es el malo» son provisorios: salen de robots, no de personas. El objetivo está escrito en idea-del-juego.md.
+Falta, por este orden: ponerlo en internet, probarlo con amigos con la hoja prueba-con-amigos.md, ajustar lo que no haga gracia y poner mi enlace de donaciones.
 ```
 
 ## Qué añadir
 
 El repositorio: <https://github.com/LoiaconoBruno/ScaryNight>.
 
-Si tu proyecto no admite repositorios, sube estos archivos: [README.md](README.md), [idea-del-juego.md](idea-del-juego.md), [preguntas.md](preguntas.md), [poner-en-internet.md](poner-en-internet.md) y [donaciones.md](donaciones.md).
+Si tu proyecto no admite repositorios, sube estos archivos: [README.md](README.md), [idea-del-juego.md](idea-del-juego.md), [preguntas.md](preguntas.md), [poner-en-internet.md](poner-en-internet.md), [prueba-con-amigos.md](prueba-con-amigos.md) y [donaciones.md](donaciones.md).
 
 ## Primer mensaje
 

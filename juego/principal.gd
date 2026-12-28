@@ -16,16 +16,21 @@ func _ready() -> void:
 	name = "Principal"
 	Red.entrado.connect(_entrar)
 	Red.salido.connect(_volver)
-	menu = Menu.new()
-	add_child(menu)
-	menu.salir_de_la_partida.connect(func() -> void:
-		Red.salir()
-		_volver(""))
 	get_window().size_changed.connect(_pintar)
 	Ajustes.cambiado.connect(func(clave: String) -> void:
 		if clave == "graficos":
 			_pintar())
 	_pintar()
+	if DisplayServer.get_name() != "headless":
+		var ensayo := Ensayo.new()
+		add_child(ensayo)
+		await ensayo.hacer()
+		ensayo.queue_free()
+	menu = Menu.new()
+	add_child(menu)
+	menu.salir_de_la_partida.connect(func() -> void:
+		Red.salir()
+		_volver(""))
 	# Los robots de prueba no viajan en la versión que se publica.
 	if ResourceLoader.exists(ROBOT):
 		add_child(load(ROBOT).new())
@@ -35,9 +40,6 @@ func _entrar() -> void:
 	menu.esconder()
 	partida = Partida.new()
 	add_child(partida)
-	partida.abandonada.connect(func() -> void:
-		Red.salir()
-		_volver(""))
 
 
 func _volver(aviso: String) -> void:
@@ -45,6 +47,7 @@ func _volver(aviso: String) -> void:
 		partida.queue_free()
 		partida.name = "PartidaVieja"
 		partida = null
+	_lento_desde = 0
 	Sonido.callar()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	menu.inicio(aviso)
@@ -63,9 +66,16 @@ func _vigilar_ritmo() -> void:
 	var ahora := Time.get_ticks_msec()
 	if Engine.get_frames_per_second() >= POCAS or _lento_desde == 0:
 		_lento_desde = ahora
+	elif ahora - _lento_desde > RATO and _tapado_hace_poco():
+		_lento_desde = ahora
 	elif ahora - _lento_desde > RATO:
 		Ajustes.va_justo = true
 		_pintar()
+
+
+# Mientras otra ventana tapa la página, el navegador la frena. Eso no cuenta como ir justo.
+func _tapado_hace_poco() -> bool:
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval("document.hidden || performance.now() - (window.TAPADO ?? -1e9) < %d" % (RATO + 3000), true))
 
 
 func _process(_delta: float) -> void:

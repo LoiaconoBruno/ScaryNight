@@ -20,7 +20,7 @@ const SEGUNDOS := [0.0, 170.0, 210.0, 240.0]
 const PORCIONES := [0, 5, 7, 8]
 const PROPINA := 40.0
 const ALCANCE := 1.95
-const TIRONES := 5
+const TIRONES := 3
 const CADUCA := 3.0
 const RESPIRO := 4.0
 const CELEBRA := 2.2
@@ -86,6 +86,8 @@ var _cortina: Node3D
 var _brillo: OmniLight3D
 var _rotulos: Array[Label3D] = []
 var _cerrado := false # el camerino, cuando el monstruo ya ha salido
+var _resultado := "" # lo que se escribe al pie de la foto, mientras se pueda hacer
+var _pista: HBoxContainer
 var _panel: VBoxContainer
 var _rueda: Rueda
 var _cuantas: Label
@@ -514,6 +516,8 @@ func celebrar() -> void:
 
 
 func al_avisar(id: int, clave: String, datos: Variant) -> void:
+	if _acabado: # llega tarde: ya están posando para la foto
+		return
 	match clave:
 		"elige":
 			if id == malo and cual < 0 and datos is int and datos >= 0 and datos < MONSTRUOS.size():
@@ -570,9 +574,9 @@ func _con_nombre(frase: String, nombre: String) -> String:
 
 
 func _descolgar_solo(id: int) -> void:
-	_sueltas += 1
 	await esperar(7.0)
 	if _colgados.has(id) and not _acabado:
+		_sueltas += 1
 		todos("descuelga", id)
 		soltar("abelardo", "Vaya. Se ha roto el gancho.")
 
@@ -797,6 +801,8 @@ func _soltar_malo(segundos: float) -> void:
 # ---------- Atrapar, colgar y descolgar ----------
 
 func _unhandled_input(evento: InputEvent) -> void:
+	if _acabado and partida and not partida.pausa and evento is InputEventKey and evento.pressed and evento.physical_keycode == KEY_G:
+		_guardar_foto()
 	if partida == null or partida.pausa or _acabado:
 		return
 	var mio := partida.yo()
@@ -814,10 +820,10 @@ func _unhandled_input(evento: InputEvent) -> void:
 			_probar(-1)
 		elif evento.is_action_pressed("derecha") or evento.is_action_pressed("flecha_derecha"):
 			_probar(1)
-		elif evento.is_action_pressed("saltar") or evento.is_action_pressed("usar") or evento.is_action_pressed("empezar"):
+		elif evento.is_action_pressed("saltar") or evento.is_action_pressed("usar"):
 			avisar("elige", _elegido)
 	elif _corre and mio.control == Jugador.Mando.LIBRE:
-		if evento.is_action_pressed("lanzar") or evento.is_action_pressed("usar"):
+		if evento.is_action_pressed("lanzar") and not Jugador.clic_para_mirar(evento) or evento.is_action_pressed("usar"):
 			_atrapar()
 		elif evento.is_action_pressed("linterna"):
 			_usar_poder()
@@ -876,13 +882,14 @@ func _colgar(id: int) -> void:
 	if quien.es_mio:
 		quien.control = Jugador.Mando.QUIETO
 		_me_miro = true
+		_he_salido = false # creía haber cruzado la puerta, pero me atraparon antes
 		partida.marcador.gritar("¡De perchero!", Estilo.ROJO, 1.2)
 		partida.marcador.poner_nota("Pulsa E para chistar y que vengan a descolgarte" if _visitas().size() > 1 else "No hay nadie más... pero ese gancho cruje. Aguanta.", 5.0)
 	elif soy_malo():
 		partida.marcador.gritar("¡%s, al perchero!" % quien.nombre(), Estilo.ECTO, 0.9)
 		_parar(CELEBRA)
 	else:
-		partida.marcador.poner_nota("Tira cinco veces de %s para descolgar el perchero" % quien.nombre(), 5.0)
+		partida.marcador.poner_nota("Tira %d veces de %s para descolgar el perchero" % [TIRONES, quien.nombre()], 5.0)
 	_poner_nombres()
 	_pintar_panel()
 
@@ -950,6 +957,7 @@ func hacer_con(otro: Jugador) -> void:
 
 
 func _escapar(id: int) -> void:
+	_desencantar(id) # si no, al acabarse el hechizo volvería a andar por la casa
 	_salvados[id] = true
 	var quien := partida.jugador(id)
 	Sonido.efecto("premio", -6.0)
@@ -1199,7 +1207,7 @@ func _pintar_panel() -> void:
 	_rueda.total = _total
 	_rueda.llevan = _total - _porciones.size() if _corre else 0
 	_rueda.queue_redraw()
-	_cuantas.text = "¡Salid! Por el fondo o por el camerino" if _abierta else "%d de %d porciones" % [_rueda.llevan, _total]
+	_cuantas.text = ("¡Que no salgan! Ni por el fondo ni por la de artistas" if soy_malo() else "¡Salid! Por el fondo o por la de artistas") if _abierta else "%d de %d porciones" % [_rueda.llevan, _total]
 	for viejo in _amigos.get_children():
 		viejo.queue_free()
 	for alguien in _visitas():
@@ -1320,8 +1328,29 @@ func pintura_en(donde: Vector3) -> ShaderMaterial:
 
 # ---------- El final ----------
 
+# Mientras se esconden, solo se oye la casa.
+func al_presentar() -> void:
+	Sonido.musica(musica_previa, 1.5)
+
+
 func al_reir() -> void:
 	Sonido.musica("", 0.5)
+
+
+# Quien entra cuando ya están posando lo ve desde detrás de la cámara, para no salir en medio.
+func _llegar_a_la_foto() -> void:
+	_acabado = true
+	var mio := partida.yo()
+	mio.control = Jugador.Mando.NADA
+	mio.linterna = false
+	mio.clavado = true
+	mio.colocar(position + Vector3(0, 0.02, 4.0), PI)
+	_encuadrar_la_foto(mio)
+	partida.marcador.poner_cuenta("Llegas justo para la foto. La próxima es contigo.")
+
+
+func _encuadrar_la_foto(mio: Jugador) -> void:
+	mio.mirar_desde(Transform3D(Basis(Vector3.RIGHT, 0.05), position + Vector3(0, 1.7, -0.35)), 66.0)
 
 
 # Foto de familia: quien ha ganado, delante; los percheros, de adorno.
@@ -1369,7 +1398,7 @@ func _terminar(ganan: bool, motivo: String, lista: Array) -> void:
 				alguien.figura.reir(9.0)
 		elif not _colgados.has(alguien.id):
 			alguien.figura.pose = [Muneco.Pose.TERROR, Muneco.Pose.DIVA, Muneco.Pose.SALUDA][alguien.puesto % 3] if ganan else Muneco.Pose.TAPA
-	mio.mirar_desde(Transform3D(Basis(Vector3.RIGHT, 0.05), position + Vector3(0, 1.7, -0.35)), 66.0)
+	_encuadrar_la_foto(mio)
 	Sonido.efecto("premio" if ganan else "trombon", -3.0)
 	if cual >= 0 and not ganan:
 		Sonido.efecto("risa_" + str(MONSTRUOS[cual].id), -2.0)
@@ -1394,16 +1423,42 @@ func _hacer_resumen(ganan: bool, motivo: String, lista: Array) -> void:
 		letra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caja.add_child(letra)
 	Marcador.colocar(partida.marcador.capa, caja, 0.5, 0.0, 0, 24)
+	_resultado = "¡Ganan las visitas!" if ganan else "¡Gana %s!" % nombre
+	_pista = HBoxContainer.new()
+	_pista.add_theme_constant_override("separation", 10)
+	_pista.add_child(Estilo.tecla("G", 16))
+	_pista.add_child(Estilo.texto("Guardar la foto", 18, Estilo.HUESO, 0.5, 6))
+	Marcador.colocar(partida.marcador.capa, _pista, 1.0, 1.0, -24, -24)
+
+
+# Ya están posando: solo falta el flash.
+func _guardar_foto() -> void:
+	if _resultado == "":
+		return
+	var pie := "%s Mansión Malasombra, sin devoluciones." % _resultado
+	_resultado = ""
+	var pato := Foto.intruso(self, get_viewport().get_camera_3d())
+	await Foto.hacer(partida.marcador, pie, pato)
+	if not is_inside_tree():
+		return
+	pato.queue_free()
+	Foto.guardar()
+	if is_instance_valid(_pista):
+		_pista.get_child(0).hide()
+		(_pista.get_child(1) as Label).text = "Foto guardada en tus descargas"
 
 
 # ---------- Quien llega con la caza empezada ----------
 
 func estado() -> Variant:
-	return [malo, cual, _donde, _porciones.keys(), _colgados.keys(), _salvados.keys(), _quedan, _tope, _corre, _abierta, _cerrado]
+	return [malo, cual, _donde, _porciones.keys(), _colgados.keys(), _salvados.keys(), _quedan, _tope, _corre, _abierta, _cerrado, _acabado]
 
 
 func poner_estado(datos: Variant) -> void:
 	if not datos is Array or datos[0] == 0:
+		return
+	if datos[11]:
+		_llegar_a_la_foto()
 		return
 	_repartir(datos[0], datos[2], datos[6])
 	if datos[1] >= 0:

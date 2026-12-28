@@ -243,19 +243,43 @@ func presentar() -> void:
 	await decir("abelardo", "Consejo: no hagáis lo de la reverencia. Os hemos visto.")
 
 
+# Quien creó la partida puede saltarse la sala a mitad de la función. Desde ese momento, lo que
+# quedaba de ella ni se dice ni se hace: ya están celebrando.
+func _cuenta(clave: String, datos: Variant = null) -> void:
+	if jugando():
+		todos(clave, datos)
+
+
+func _di(cual: String, frase: String, segundos := 0.0) -> void:
+	if jugando():
+		await decir(cual, frase, segundos)
+
+
+func _suelta(cual: String, frase: String) -> void:
+	if jugando():
+		soltar(cual, frase)
+
+
+func _aguarda(segundos: float) -> void:
+	if jugando():
+		await esperar(segundos)
+
+
 func dirigir() -> void:
 	for acto in NUMEROS_POR_ACTO.size():
-		todos("acto", acto)
-		await esperar(0.3)
-		todos("cancion")
+		_cuenta("acto", acto)
+		await _aguarda(0.3)
+		_cuenta("cancion")
 		for cual: int in NUMEROS_POR_ACTO[acto]:
 			var ronda := nueva_ronda()
-			todos("numero", [ronda, cual, _repartir_papeles(acto)])
+			_cuenta("numero", [ronda, cual, _repartir_papeles(acto)])
 			if acto == 1 and cual == 1:
 				partida.decir("trasto", "¡Yo ayudo! ¡Yo tiro cosas!", 1.8)
 			var votos := await esperar_votos(_inicio(cual) + 23.0 * PULSO + 0.8 - _tiempo)
+			if not jugando():
+				return
 			_animar(votos)
-			await esperar(_inicio(cual + 1) - 2.0 * PULSO - _tiempo)
+			await _aguarda(_inicio(cual + 1) - 2.0 * PULSO - _tiempo)
 		await _veredicto(acto)
 	await _esperar_la_pizza()
 	await _la_pizza()
@@ -297,7 +321,7 @@ func _notas_de(papel: String, acto: int) -> Array:
 
 # La Condesa no se ríe: la barra sube para dar esperanzas y no llega nunca.
 func _animar(votos: Dictionary[int, bool]) -> void:
-	todos("_notas", votos.duplicate())
+	_cuenta("_notas", votos.duplicate())
 	for id in votos:
 		partida.apuntar(id, "aciertos" if votos[id] else "fallos")
 	var bien := votos.values().count(true) / float(maxi(votos.size(), 1))
@@ -305,43 +329,45 @@ func _animar(votos: Dictionary[int, bool]) -> void:
 
 
 func _veredicto(acto: int) -> void:
-	todos("silencio")
-	todos("plano", "cara")
-	await esperar(0.8)
+	_cuenta("silencio")
+	_cuenta("plano", "cara")
+	await _aguarda(0.8)
 	for i in 4:
 		partida.sumar((96.0 - partida.risa) * 0.5)
-		await esperar(0.45)
-	await esperar(0.9)
+		await _aguarda(0.45)
+	await _aguarda(0.9)
+	if not jugando():
+		return
 	partida.vaciar_risa()
-	todos("nada")
+	_cuenta("nada")
 	match acto:
 		0:
-			await decir("condesa", "Siguiente.")
-			todos("plano", "familia")
-			await decir("remedios", "¡Esto no hay quien lo salve! ¡Familia, al escenario!")
-			await decir("evaristo", "¡Yo pongo los brazos! ¿Alguien ha visto mis brazos?")
+			await _di("condesa", "Siguiente.")
+			_cuenta("plano", "familia")
+			await _di("remedios", "¡Esto no hay quien lo salve! ¡Familia, al escenario!")
+			await _di("evaristo", "¡Yo pongo los brazos! ¿Alguien ha visto mis brazos?")
 		1:
-			await decir("condesa", "Ahora sois más. Y es peor.")
-			todos("plano", "familia")
-			await decir("colmillo", "¡Dejadme a mí! ¡BUUU! …¿Nada? ¿Ni un poquito?")
-			await decir("paquito", "¿Y si nos escondemos? A mí se me da bien.")
+			await _di("condesa", "Ahora sois más. Y es peor.")
+			_cuenta("plano", "familia")
+			await _di("colmillo", "¡Dejadme a mí! ¡BUUU! …¿Nada? ¿Ni un poquito?")
+			await _di("paquito", "¿Y si nos escondemos? A mí se me da bien.")
 		2:
-			await decir("condesa", "Se acabó. Abelardo, saca las perchas.")
+			await _di("condesa", "Se acabó. Abelardo, saca las perchas.")
 
 
 func _esperar_la_pizza() -> void:
-	todos("rendirse")
-	await decir("abelardo", "Bueno. Ha sido un placer. Id eligiendo percha.")
+	_cuenta("rendirse")
+	await _di("abelardo", "Bueno. Ha sido un placer. Id eligiendo percha.")
 	var espera := 0.0
-	while _ofrecida_por == 0:
-		await esperar(0.5)
+	while jugando() and _ofrecida_por == 0:
+		await _aguarda(0.5)
 		espera += 0.5
 		if partida.pizza.lleva == 0 and fmod(espera, 8.0) == 0.0:
 			partida.pizza.dar(partida.jugadores().pick_random().id)
 		if is_equal_approx(espera, 6.0):
-			soltar("abelardo", "Y llevaos esa pizza, que huele a derrota. O dádsela a alguien. Yo qué sé.")
+			_suelta("abelardo", "Y llevaos esa pizza, que huele a derrota. O dádsela a alguien. Yo qué sé.")
 		elif fmod(espera, 14.0) == 0.0:
-			soltar("abelardo", "La Condesa no ha cenado. Lleva sin cenar desde 1726. Lo digo por decir.")
+			_suelta("abelardo", "La Condesa no ha cenado. Lleva sin cenar desde 1726. Lo digo por decir.")
 
 
 func al_avisar(id: int, clave: String, _datos: Variant) -> void:
@@ -350,32 +376,34 @@ func al_avisar(id: int, clave: String, _datos: Variant) -> void:
 
 
 func _la_pizza() -> void:
+	if not jugando():
+		return
 	var quien_ofrece := partida.jugador(_ofrecida_por)
 	partida.apuntar(_ofrecida_por, "ofrecio")
-	todos("ofrece", _ofrecida_por)
+	_cuenta("ofrece", _ofrecida_por)
 	var voz: String = quien_ofrece.personaje().id if quien_ofrece else "beto"
-	await decir(voz, OFRECE[voz])
-	await decir("abelardo", "No. No, no, no. A la Condesa no se le da de comer.")
-	todos("plano", "cara")
-	await esperar(1.6)
-	await decir("condesa", "…La pedí yo.")
-	todos("plano", "familia")
-	todos("asombro")
-	await decir("abelardo", "¿¡USTED!?")
-	todos("abrir")
-	await decir("condesa", "Tenía hambre. A ver.")
-	await esperar(0.6)
-	todos("plano", "cara")
-	await decir("condesa", "Está helada.")
-	await esperar(1.4)
-	await decir("condesa", "Y tiene piña.")
-	await esperar(2.6)
-	todos("tic")
-	await esperar(1.3)
-	await decir("condesa", "Pf.", 0.8)
-	todos("tic")
-	await esperar(0.7)
-	await decir("condesa", "Pffff…", 1.0)
+	await _di(voz, OFRECE[voz])
+	await _di("abelardo", "No. No, no, no. A la Condesa no se le da de comer.")
+	_cuenta("plano", "cara")
+	await _aguarda(1.6)
+	await _di("condesa", "…La pedí yo.")
+	_cuenta("plano", "familia")
+	_cuenta("asombro")
+	await _di("abelardo", "¿¡USTED!?")
+	_cuenta("abrir")
+	await _di("condesa", "Tenía hambre. A ver.")
+	await _aguarda(0.6)
+	_cuenta("plano", "cara")
+	await _di("condesa", "Está helada.")
+	await _aguarda(1.4)
+	await _di("condesa", "Y tiene piña.")
+	await _aguarda(2.6)
+	_cuenta("tic")
+	await _aguarda(1.3)
+	await _di("condesa", "Pf.", 0.8)
+	_cuenta("tic")
+	await _aguarda(0.7)
+	await _di("condesa", "Pffff…", 1.0)
 	partida.sumar(100.0)
 
 
@@ -394,7 +422,7 @@ func premios() -> Array:
 	return [["Le dio de cenar a una condesa", "ofrecio", 1], ["Tomate de oro", "tomatazos", 3], ["Estrella de la noche", "aciertos", 3]]
 
 
-## Tras los premios: salen a la calle y suena el teléfono.
+## Tras los premios: salen a la calle, se hacen la foto y suena el teléfono.
 func terminar() -> void:
 	for i in 60:
 		var fuera := partida.jugadores().filter(func(j: Jugador) -> bool: return j.global_position.z < position.z - medidas.z - 0.5)
@@ -402,6 +430,11 @@ func terminar() -> void:
 			break
 		await esperar(0.5)
 	await esperar(1.2)
+	todos("posad")
+	await esperar(1.0) # aunque se pase la frase, da tiempo a que todos lleguen a su sitio
+	await decir("abelardo", "Quietos ahí. Una foto para el recibidor. Decid «patata». O «socorro», lo que os salga.")
+	todos("foto")
+	await esperar(5.2)
 	todos("telefono")
 	await esperar(3.0)
 	await decir("telefono", "¿Es la pizzería? Quería una familiar. Sin prisa.")
@@ -490,7 +523,11 @@ func al_pasar(clave: String, datos: Variant) -> void:
 			Sonido.en(monstruo, "pf", 0.0)
 		"firma": _firmar()
 		"calle": _abrir_calle()
+		"posad": _posar()
+		"foto":
+			Foto.ensenar_tras(partida.marcador, _pie_de_foto(), Foto.intruso(self, partida.yo().camara), 3.4)
 		"telefono":
+			_despedir_foto()
 			_suena_telefono = true
 			_timbre()
 		"ventana":
@@ -732,7 +769,15 @@ func _abrir_caja() -> void:
 
 func al_reir() -> void:
 	_se_ofrece = false
+	# Lo normal es que ya no quede nada de esto. Si se ha saltado la sala, sí.
+	_suena = false
 	_quitar_tira()
+	_limpiar_tomates()
+	partida.pizza.en_cabeza = false
+	if not _pizza_abierta:
+		_abrir_caja()
+	_familia.evaristo.poner_brazos(true)
+	partida.yo().posar(Muneco.Pose.NINGUNA)
 	partida.penumbra(1.9, 0.4)
 	partida.marcador.fundir(Color(1, 0.95, 0.8, 0.9), 0.8)
 	partida.yo().sacudir(1.0)
@@ -747,7 +792,9 @@ func al_reir() -> void:
 	for alguien in partida.jugadores():
 		alguien.figura.reir(4.0)
 	_confeti()
-	create_tween().tween_callback(func() -> void: _plano("familia")).set_delay(2.6)
+	create_tween().tween_callback(func() -> void:
+		if not _ventana: # quien llega con la calle abierta ya anda por ella
+			_plano("familia")).set_delay(2.6)
 
 
 func _confeti() -> void:
@@ -973,6 +1020,44 @@ func _fachada(fuera: Decorado, piedra: Material) -> void:
 		fuera.obra.caja(Vector3(x, 11.0, 0.3), Vector3(0.86, 0.16, 0.76), pizarra, Basis.IDENTITY, 0.04)
 
 
+# Todos delante de la puerta, de cara a la calle. Los puestos y las caras, a suertes.
+func _posar() -> void:
+	var mio := partida.yo()
+	var gente := partida.jugadores().duplicate()
+	gente.sort_custom(func(a: Jugador, b: Jugador) -> bool: return a.puesto < b.puesto)
+	var calle := position + Vector3(0, 0, -medidas.z - Casa.ENTRE)
+	for i in gente.size():
+		var alguien: Jugador = gente[i]
+		alguien.colocar(calle + Vector3((i - (gente.size() - 1) * 0.5) * 1.05, 0.04, -2.5 - 0.35 * (i % 2)), 0.0)
+		alguien.linterna = false
+	mio.control = Jugador.Mando.NADA
+	mio.posar([Muneco.Pose.TERROR, Muneco.Pose.DIVA, Muneco.Pose.SALUDA, Muneco.Pose.PATOSO][mio.puesto % 4])
+	var ojo := calle + Vector3(0.0, 1.5, -6.9)
+	mio.mirar_desde(Transform3D(Basis.looking_at(calle + Vector3(0, 1.95, 0) - ojo), ojo), 50.0)
+	for alguien in partida.jugadores():
+		alguien.ver_nombre(false)
+	partida.marcador.guardar_premios()
+	partida.marcador.fundir(Color.BLACK, 0.5)
+
+
+func _pie_de_foto() -> String:
+	# De izquierda a derecha, como en los pies de foto de verdad. La cámara mira desde la calle: van al revés que los puestos.
+	var gente := partida.jugadores().duplicate()
+	gente.sort_custom(func(a: Jugador, b: Jugador) -> bool: return a.puesto > b.puesto)
+	return "%s y un pato. Mansión Malasombra, seis de la mañana." % ", ".join(gente.map(func(j: Jugador) -> String: return j.nombre()))
+
+
+func _despedir_foto() -> void:
+	var mio := partida.yo()
+	mio.posar(Muneco.Pose.NINGUNA)
+	mio.mirar_desde()
+	mio.colocar(mio.position, 0.0)
+	mio.control = Jugador.Mando.LIBRE
+	for alguien in partida.jugadores():
+		if not alguien.es_mio:
+			alguien.ver_nombre(true)
+
+
 func _timbre() -> void:
 	while _suena_telefono:
 		Sonido.en(_telefono, "telefono", 6.0)
@@ -1020,7 +1105,25 @@ func _fin(titulos: Array) -> void:
 		invita.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		invita.focus_mode = Control.FOCUS_NONE # Intro es para volver a jugar
 		caja.add_child(invita)
-	Marcador.colocar(partida.marcador.capa, caja, 0.5, 0.5)
+	Marcador.colocar(partida.marcador.capa, caja, 0.36 if Foto.hay() else 0.5, 0.5)
+	caja.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	if Foto.hay():
+		_poner_foto()
+
+
+# La foto de recuerdo, a un lado, con su botón para guardarla.
+func _poner_foto() -> void:
+	var lado := VBoxContainer.new()
+	lado.add_theme_constant_override("separation", 26)
+	var hoja := Foto.papel(minf(400.0, partida.marcador.capa.size.x * 0.3), 0.05)
+	lado.add_child(hoja)
+	var guarda := Estilo.boton("Guardar la foto")
+	guarda.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	guarda.focus_mode = Control.FOCUS_NONE # Intro es para volver a jugar
+	guarda.pressed.connect(Foto.guardar)
+	lado.add_child(guarda)
+	Marcador.colocar(partida.marcador.capa, lado, 0.8, 0.5)
+	lado.grow_horizontal = Control.GROW_DIRECTION_BOTH
 
 
 func _centrado(texto: String, tam: int, tono: Color, gordo: float) -> Label:
@@ -1030,17 +1133,21 @@ func _centrado(texto: String, tam: int, tono: Color, gordo: float) -> Label:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if acabado and manda() and evento.is_action_pressed("empezar"):
+	if acabado and manda() and not partida.pausa and evento.is_action_pressed("empezar"):
 		get_viewport().set_input_as_handled()
 		partida.otra_vez()
 
 
 func estado() -> Variant:
-	return [_acto, _tiempo if _suena else -1.0, _se_ofrece]
+	return [_acto, _tiempo if _suena else -1.0, _se_ofrece, _ventana != null]
 
 
 func poner_estado(datos: Variant) -> void:
-	if not datos is Array or not jugando():
+	if not datos is Array:
+		return
+	if datos[3]:
+		_abrir_calle()
+	if not jugando():
 		return
 	if datos[2]:
 		_empezar_acto(datos[0])

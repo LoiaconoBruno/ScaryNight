@@ -8,23 +8,31 @@
 <meta property="og:title" content="ScaryNight">
 <meta property="og:description" content="Haz reír a los monstruos o te quedas de perchero. Gratis, para 1 a 4 amigos.">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="es">
+<meta property="og:image" content="/index.tarjeta.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ScaryNight. Un repartidor de pizza y tres vecinos posan entre los monstruos de una mansión embrujada. Hazlos reír o quédate de perchero">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1e1029">
 $GODOT_HEAD_INCLUDE
+<link rel="preload" href="index.letra.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-	html, body { margin: 0; height: 100%; background: #1e1029; color: #f7eefc; overflow: hidden; font: 600 20px/1.4 "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif; }
+	@font-face { font-family: Plastilina; src: url("index.letra.ttf") format("truetype"); font-display: block; }
+	html, body { margin: 0; height: 100%; background: #1e1029; color: #f7eefc; overflow: hidden; font: 21px/1.4 Plastilina, "Trebuchet MS", "Segoe UI", sans-serif; }
 	canvas { display: block; outline: none; }
 	#carga { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.6rem; padding: 1.5rem; text-align: center; background: radial-gradient(circle at 50% 38%, #4a2a66, #1e1029 62%); transition: opacity .6s; }
 	#carga.fuera { opacity: 0; pointer-events: none; }
-	h1 { margin: 0; font-size: clamp(2.6rem, 9vw, 4.6rem); line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+	h1 { margin: 0; font-size: clamp(2.6rem, 9vw, 4.6rem); line-height: 1; font-weight: normal; }
 	#pizza { width: min(300px, 62vw); overflow: visible; }
 	.porcion { opacity: 0; transform: translateY(-34px) rotate(-6deg); transform-origin: 150px 150px; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
 	.porcion.lista { opacity: 1; transform: none; }
 	#humo { opacity: 0; transition: opacity .8s; }
 	.hecha #humo { opacity: .5; animation: sube 2.2s ease-in-out infinite; }
 	#frase { min-height: 1.4em; margin: 0; color: #d6c4e6; }
-	#frase b { color: #ffc145; font-variant-numeric: tabular-nums; }
+	#frase b { color: #ffc145; font-weight: normal; }
 	#aviso { max-width: 30rem; margin: 0; }
-	button { font: inherit; font-weight: 800; color: #1e1029; background: #ffc145; border: 0; border-radius: 10px; padding: .7em 1.4em; cursor: pointer; }
+	button { font: inherit; color: #1e1029; background: #ffc145; border: 0; border-radius: 10px; padding: .7em 1.4em; cursor: pointer; }
 	button:hover { background: #ffd074; }
 	button:focus-visible { outline: 3px solid #f7eefc; outline-offset: 3px; }
 	[hidden] { display: none !important; }
@@ -51,7 +59,10 @@ $GODOT_HEAD_INCLUDE
 <script>
 (() => {
 	const CONFIG = $GODOT_CONFIG, HILOS = $GODOT_THREADS_ENABLED;
-	const FRASES = ['Subiendo la escalera', 'Encendiendo las velas', 'Despertando a la familia', 'Removiendo la sopa de sapo', 'Afinando la orquesta', 'Escondiendo las llaves', 'Mirando debajo de la cama', 'Abriendo el telón'];
+	const FRASES = ['Subiendo la escalera', 'Encendiendo las velas', 'Despertando a la familia', 'Afinando la orquesta', 'Quitando el polvo', 'Escondiendo las llaves', 'Dando de comer al sapo', 'Contando los percheros'];
+	// Con todo descargado, el juego enseña cada sala una vez a la tarjeta gráfica (juego/casa/ensayo.gd) y avisa aquí de por cuál va.
+	const ENSAYOS = ['Barriendo el vestíbulo', 'Colgando los retratos', 'Calentando la sopa', 'Encerando la pista', 'Ordenando los libros', 'Mirando debajo de la cama', 'Subiendo el telón', 'Escondiendo la pizza'];
+	let abrir; const ensayado = new Promise(listo => { abrir = listo; });
 	const $ = id => document.getElementById(id), carga = $('carga'), frase = $('frase'), aviso = $('aviso'), boton = $('boton'), porciones = [];
 	const dibuja = (clase, datos) => { const n = document.createElementNS('http://www.w3.org/2000/svg', clase); for (const k in datos) n.setAttribute(k, datos[k]); return n; };
 	const punto = (angulo, radio) => [150 + Math.cos(angulo) * radio, 150 + Math.sin(angulo) * radio].map(n => n.toFixed(1)).join(' ');
@@ -61,15 +72,21 @@ $GODOT_HEAD_INCLUDE
 		for (const [giro, radio, tam] of [[-.2, 84, 11], [.18, 62, 10], [.02, 36, 7]]) { const [x, y] = punto(medio + giro * (i % 2 ? 1 : -1), radio).split(' '); g.append(dibuja('circle', { cx: x, cy: y, r: tam, fill: i % 3 === 1 && tam === 10 ? '#f6e27a' : '#e5402f' })); }
 		porciones.push(g); $('porciones').append(g);
 	}
+	const dice = (texto, cuanto) => { const b = document.createElement('b'); b.textContent = cuanto; frase.replaceChildren(texto + '… ', b); };
+	window.ENSAYO = (van, total) => { if (van >= total) { frase.textContent = 'Está abierto. Pasa, pasa…'; abrir(); } else dice(ENSAYOS[van], `${van + 1} de ${total}`); };
 	const avanza = parte => { const n = Math.floor(parte * 8 + .001); porciones.forEach((p, i) => p.classList.toggle('lista', i < n)); };
 	const para = (texto, accion, hacer) => { frase.hidden = true; aviso.hidden = boton.hidden = false; aviso.textContent = texto; boton.textContent = accion; boton.onclick = hacer; boton.focus(); };
+	// Espera esos segundos, sin contar los que la página pasa tapada: ahí el ensayo se para.
+	const harto = segundos => new Promise(listo => { const cada = setInterval(() => { if (!document.hidden && --segundos <= 0) { clearInterval(cada); listo(); } }, 1000); });
 	const empieza = () => {
 		frase.hidden = false; aviso.hidden = boton.hidden = true;
 		new Engine(CONFIG).startGame({ onProgress: (van, total) => {
-			if (!total) return; const parte = van / total; avanza(parte); frase.innerHTML = '';
-			if (parte < 1) { const b = document.createElement('b'); b.textContent = Math.floor(parte * 100) + ' %'; frase.append(FRASES[Math.min(7, Math.floor(parte * 8))] + '… ', b); } else { carga.classList.add('hecha'); frase.textContent = 'Está abierto. Pasa, pasa…'; }
-		} }).then(() => { avanza(1); carga.classList.add('fuera'); setTimeout(() => carga.remove(), 700); }, error => { console.error(error); para('La puerta se ha atascado. Comprueba la conexión y prueba otra vez.', 'Probar otra vez', () => location.reload()); });
+			if (!total) return; const parte = van / total; avanza(parte);
+			if (parte < 1) dice(FRASES[Math.min(7, Math.floor(parte * 8))], Math.floor(parte * 100) + ' %'); else { carga.classList.add('hecha'); frase.textContent = 'Llamando a la puerta…'; }
+		} }).then(() => { avanza(1); return Promise.race([ensayado, harto(60)]); }).then(() => { carga.classList.add('fuera'); $('canvas').focus(); /* un clic mientras cargaba se lo había quitado */ setTimeout(() => carga.remove(), 700); }, error => { console.error(error); para('La puerta se ha atascado. Comprueba la conexión y prueba otra vez.', 'Probar otra vez', () => location.reload()); });
 	};
+	// La versión con la que se abrió esta página. Si al entrar en una partida ya hay otra, el juego pide recargar.
+	fetch('salud', { cache: 'no-store' }).then(r => r.json()).then(s => { window.VERSION = s.version; }).catch(() => {});
 	// El alojamiento gratis se duerme si nadie llama en un cuarto de hora. Con la página abierta, que no se duerma.
 	if (location.protocol === 'https:') setInterval(() => fetch('salud', { cache: 'no-store' }).catch(() => {}), 240000);
 	// Si otra ventana tapa el juego, el navegador deja de pintarlo y la partida se pararía para todos.
@@ -78,11 +95,19 @@ $GODOT_HEAD_INCLUDE
 	const corre = ahora => { const toca = cola; cola = []; for (const f of toca) f(ahora); };
 	window.requestAnimationFrame = f => { cola.push(f); if (!pedido) { pedido = true; pinta(ahora => { pedido = false; corre(ahora); }); } return 1; };
 	document.addEventListener('visibilitychange', () => {
+		window.TAPADO = performance.now(); // con la página tapada va más despacio, y no es culpa del ordenador
 		reloj?.terminate(); reloj = null;
 		if (!document.hidden || !window.SIGUE) return;
 		reloj = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' })));
 		reloj.onmessage = () => corre(performance.now());
 	});
+	// El motor se queda con Ctrl+V y lee lo copiado tarde: a la primera no pega nada. Se le esconde la tecla,
+	// el navegador avisa de que se pega y el texto va al menú (window.PEGAR), sin pedir permiso para nada.
+	window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyV') e.stopImmediatePropagation(); }, true);
+	window.addEventListener('paste', e => { const t = e.clipboardData?.getData('text'); if (t && window.PEGAR) { e.preventDefault(); window.PEGAR(t.slice(0, 300)); } });
+	// En pantalla completa, Esc abre el menú del juego en vez de sacarte de ella (en Chrome y Edge).
+	document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) navigator.keyboard?.lock?.(['Escape']).catch(() => {}); else navigator.keyboard?.unlock?.(); });
+	if (typeof Engine === 'undefined') return para('La puerta se ha atascado. Comprueba la conexión y prueba otra vez.', 'Probar otra vez', () => location.reload());
 	const falta = Engine.getMissingFeatures({ threads: HILOS });
 	if (falta.length) { console.error(falta.join('\n')); para('Este navegador no puede con la mansión. Abre ScaryNight en Chrome, Edge o Firefox, con la última versión.', 'Intentarlo igualmente', empieza); }
 	else if (matchMedia('(hover: none) and (pointer: coarse)').matches) para('ScaryNight se juega con teclado y ratón. Ábrelo en un ordenador.', 'Entrar igualmente', empieza);

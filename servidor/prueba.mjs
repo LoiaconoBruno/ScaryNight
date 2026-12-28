@@ -102,6 +102,23 @@ test('datos sin sentido no tumban el servidor', async () => {
   const a = await jugador(); assert.equal((await a.recibe()).t, 'dentro'); a.ws.close(); await a.fin;
 });
 
+test('una llamada rechazada que se corta de golpe no apaga el servidor', async () => {
+  const [casa, puerto] = servidor.base.split(':');
+  for (const ruta of ['/otra', '/partida/BCDF/x']) for (let i = 0; i < 5; i++) await new Promise(listo => {
+    const s = net.connect(+puerto, casa, () => { s.write(`GET ${ruta} HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==\r\n\r\n`); setTimeout(() => { s.resetAndDestroy(); listo(); }, i); });
+    s.on('error', () => {});
+  });
+  await respiro();
+  assert.equal((await fetch(`http://${servidor.base}/salud`)).status < 600, true);
+});
+
+test('un código mal escrito se contesta como los que no existen', async () => {
+  for (const raro of ['B4DF', '%C3%91BCD', 'BCD', 'BCDFGH']) {
+    const j = await jugador(raro);
+    assert.deepEqual(await j.recibe(), { t: 'error', motivo: 'no-existe' });
+  }
+});
+
 test('no entrega archivos de fuera de la carpeta del juego', async () => {
   for (const ruta of ['/../project.godot', '/..%2f..%2fREADME.md', '/%2e%2e/servidor/servidor.mjs', '/.gdignore']) {
     const cuerpo = await new Promise((listo, mal) => {
@@ -120,6 +137,48 @@ test('quien manda datos sin parar queda fuera, y los demás siguen', async () =>
   await respiro();
   assert.deepEqual(a.cola.at(-1), { t: 'sale', id: 2 });
   a.ws.close(); await a.fin;
+});
+
+test('un mensaje en miles de trozos vacíos no congela a los demás', async () => {
+  const a = await jugador(); await a.recibe();
+  const [casa, puerto] = servidor.base.split(':');
+  const s = net.connect(+puerto, casa); s.on('error', () => {});
+  const cortado = new Promise((listo, mal) => { s.on('close', listo); setTimeout(() => mal(Error('sigue dentro')), 2000).unref(); });
+  s.write('GET /partida HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==\r\n\r\n');
+  await new Promise(listo => s.once('data', listo));
+  s.write(Buffer.concat(Array(60_000).fill(Buffer.from([0x00, 0x80, 0, 0, 0, 0]))));
+  await cortado; assert.equal(a.estaCerrado(), undefined);
+  a.ws.close(); await a.fin;
+});
+
+test('una descarga cortada a medias no deja el archivo abierto', async () => {
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'scary-')); fs.writeFileSync(path.join(carpeta, 'gordo.wasm'), Buffer.alloc(20_000_000));
+  const suyo = await abrir({ web: carpeta }), [casa, puerto] = suyo.base.split(':'), abiertos = () => fs.readdirSync('/dev/fd').length;
+  try {
+    const antes = abiertos();
+    for (let i = 0; i < 12; i++) await new Promise(listo => {
+      const s = net.connect(+puerto, casa, () => s.write('GET /gordo.wasm HTTP/1.1\r\nHost: x\r\n\r\n')); s.on('error', () => {});
+      s.once('data', () => { s.destroy(); listo(); });
+    });
+    await respiro(); await respiro();
+    assert.ok(abiertos() - antes < 4, `quedan ${abiertos() - antes} archivos abiertos`);
+  } finally { suyo.cerrarTodo(); fs.rmSync(carpeta, { recursive: true }); }
+});
+
+test('quien se va justo antes de la descarga no deja el archivo abierto ni un error en el registro', async () => {
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'scary-')); fs.writeFileSync(path.join(carpeta, 'gordo.wasm'), Buffer.alloc(5_000_000));
+  const suyo = await abrir({ web: carpeta }), [casa, puerto] = suyo.base.split(':'), abiertos = () => fs.readdirSync('/dev/fd').length;
+  const quejas = [], decir = console.error; console.error = (...q) => quejas.push(q);
+  try {
+    const antes = abiertos();
+    for (let i = 0; i < 40; i++) await new Promise(listo => {
+      const s = net.connect(+puerto, casa, () => { s.write('GET /gordo.wasm HTTP/1.1\r\nHost: x\r\n\r\n'); setTimeout(() => { s.resetAndDestroy(); listo(); }, i % 4); });
+      s.on('error', () => {});
+    });
+    await respiro(); await respiro();
+    assert.deepEqual(quejas.map(q => q[0]?.code), []);
+    assert.ok(abiertos() - antes < 4, `quedan ${abiertos() - antes} archivos abiertos`);
+  } finally { console.error = decir; suyo.cerrarTodo(); fs.rmSync(carpeta, { recursive: true }); }
 });
 
 test('una casa que llama sin parar espera, y las demás entran', async () => {
@@ -189,6 +248,21 @@ test('quien vuelve no descarga otra vez lo mismo, ni aunque cambie la fecha o ha
   await otro.cerrarTodo(); fs.rmSync(carpeta, { recursive: true });
 });
 
+test('la tarjeta del enlace lleva la dirección entera, y dice a qué partida se entra', async () => {
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'scary-web-')), hoja = path.join(carpeta, 'index.html');
+  const texto = '<meta property="og:title" content="ScaryNight"><meta property="og:image" content="/index.tarjeta.jpg">';
+  fs.writeFileSync(hoja, texto); fs.writeFileSync(`${hoja}.${await huellaDe(hoja)}.gz`, zlib.gzipSync(texto));
+  const casa = await abrir({ web: carpeta }), fuera = await abrir({ web: carpeta, direccion: 'https://casa.example' }), leido = async (en, ruta, c) => { const r = await pide(en, ruta, c); return { ...r, texto: String(r.como ? zlib.gunzipSync(r.cuerpo) : r.cuerpo) }; };
+  assert.equal((await leido(casa, '/?sala=BCDF', { 'accept-encoding': 'gzip' })).texto, texto);
+  const normal = await leido(fuera, '/', { 'accept-encoding': 'gzip' }), invita = await leido(fuera, '/?sala=bcdf');
+  assert.equal(normal.texto, texto.replace('"/index', '"https://casa.example/index'));
+  assert.match(invita.texto, /og:title" content="Te esperan en la Mansión Malasombra\. Partida BCDF"/);
+  assert.notEqual(normal.etiqueta, invita.etiqueta);
+  assert.equal((await pide(fuera, '/', { 'if-none-match': normal.etiqueta })).estado, 304);
+  for (const rara of ['/?sala=%22%3E%3Cb', '/?sala=BCDFG', '/?sala=']) assert.equal((await leido(fuera, rara)).texto, normal.texto, rara);
+  await casa.cerrarTodo(); await fuera.cerrarTodo(); fs.rmSync(carpeta, { recursive: true });
+});
+
 test('dice si está sano, y si le falta el juego', async () => {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'scary-web-')), otro = await abrir({ web: carpeta });
   assert.equal((await pide(otro, '/salud')).estado, 503);
@@ -196,5 +270,9 @@ test('dice si está sano, y si le falta el juego', async () => {
   const a = await jugador('', { en: otro }); await a.recibe();
   const r = await pide(otro, '/salud'), dice = JSON.parse(r.cuerpo);
   assert.deepEqual([r.estado, dice.bien, dice.partidas, dice.jugadores, dice.version], [200, true, 1, 1, await huellaDe(path.join(carpeta, 'index.pck'))]);
+  // Si el juego cambia, quien entra lo sabe, y su página compara.
+  fs.writeFileSync(path.join(carpeta, 'index.pck'), 'juego nuevo'); await pide(otro, '/salud');
+  const b = await jugador('', { en: otro }), dentro = await b.recibe();
+  assert.equal(dentro.version, await huellaDe(path.join(carpeta, 'index.pck'))); assert.notEqual(dentro.version, dice.version);
   await otro.cerrarTodo(); fs.rmSync(carpeta, { recursive: true });
 });
