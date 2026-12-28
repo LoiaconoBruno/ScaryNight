@@ -6,13 +6,13 @@ const ORDENES := {
 	"reverencia": ["¡Reverencia!", "C"],
 	"brinco": ["¡Un brinco!", "ESPACIO"],
 	"quietos": ["¡Quietos!", "NI PARPADEAR"],
-	"vuelta": ["¡Dadme la espalda!", "GIRA CON EL RATÓN"],
+	"vuelta": ["¡Denme la espalda!", "GIRA CON EL RATÓN"],
 }
 const REGANOS := [
 	"Eso no ha sido una reverencia. Eso ha sido buscar una lentilla.",
 	"He visto percheros con más gracia.",
 	"En mi época, por menos, te retrataban.",
-	"Otra vez, y ahora como si tuvierais columna.",
+	"Otra vez, y ahora como si tuvieran columna.",
 ]
 
 var _luna: OmniLight3D
@@ -328,9 +328,9 @@ func presentar() -> void:
 	await esperar(4.2)
 	await decir("abelardo", "Más visitas. A los últimos todavía los tenemos de percheros.")
 	await decir("abelardo", "Soy el tío Abelardo. Trescientos años colgado y nadie me ha puesto recto.")
-	await decir("abelardo", "Aquí nadie se ríe desde 1726. Haced reír a la familia y se abrirán las puertas. Si no… siempre faltan percheros.")
+	await decir("abelardo", "Aquí nadie se ríe desde 1726. Hagan reír a la familia y se abrirán las puertas. Si no… siempre faltan percheros.")
 	if partida.pizza.lleva == 0:
-		soltar("abelardo", "¿Y esa pizza de la mesa? Yo no he pedido nada. Llevadla, que gotea.")
+		soltar("abelardo", "¿Y esa pizza de la mesa? Yo no he pedido nada. Llévenla, que gotea.")
 	else:
 		await decir("abelardo", "¿Y esa pizza? Yo no he pedido nada. Y firmar el recibo, menos.")
 	for i in 60:
@@ -342,7 +342,7 @@ func presentar() -> void:
 	if partida.pizza.lleva == 0:
 		partida.pizza.dar(partida.jugadores().pick_random().id)
 	await decir("abelardo", "%s la lleva. Hay una sola: se pasa, se lanza y se enfría. Como los matrimonios." % partida.nombre_de(partida.pizza.lleva))
-	await decir("abelardo", "Y ahora, modales. Haced lo que yo diga, y deprisa.")
+	await decir("abelardo", "Y ahora, modales. Hagan lo que yo diga, y deprisa.")
 
 
 # ---------- La lección de modales ----------
@@ -432,7 +432,7 @@ func al_reir() -> void:
 func celebrar() -> void:
 	await esperar(2.2)
 	await decir("abelardo", "Ja. Je. Eso no ha sido risa: ha sido polvo.")
-	await decir("abelardo", "La primera puerta la abre la cortesía. Las demás, el ridículo. Pasad, pasad.")
+	await decir("abelardo", "La primera puerta la abre la cortesía. Las demás, el ridículo. Pasen, pasen.")
 
 
 func premios() -> Array:

@@ -395,7 +395,7 @@ func _devolver_pizza() -> void:
 		if cuenta("abandonos", alguien.id) > cuenta("abandonos", peor.id):
 			peor = alguien
 	pizza.dar(peor.id)
-	await reto.decir("abelardo", ["Os dejabais la pizza. Toma, %s, y que no se repita.", "Una pizza sola en el pasillo. En mi época la abandonada era la suegra. Tuya, %s.", "%s, la pizza. Es lo único que se os pidió."].pick_random() % peor.nombre())
+	await reto.decir("abelardo", ["Se dejaban la pizza. Toma, %s, y que no se repita.", "Una pizza sola en el pasillo. En mi época la abandonada era la suegra. Tuya, %s.", "%s, la pizza. Es lo único que se les pidió."].pick_random() % peor.nombre())
 
 
 @rpc("authority", "call_local", "reliable")

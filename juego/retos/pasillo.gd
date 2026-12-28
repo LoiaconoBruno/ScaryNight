@@ -15,7 +15,7 @@ const COSAS := {
 }
 const MENTIRAS := ["un cojín", "una pluma", "un globo", "una servilleta", "un pañuelo", "un canapé", "una mariposa", "un beso"]
 const EXAGERA := ["¡VA EL PIANO DE COLA!", "¡VA EL ARMARIO CON MI ABUELA DENTRO!", "¡VA LA CASA ENTERA!"]
-const PIQUES := ["¡Mamáaa, los vivos me están esquivando!", "¿Eso ha dolido? Decidme que ha dolido.", "Llevo castigado desde 1743. Tengo mucho entrenamiento.", "¡Ese era de la vajilla buena!"]
+const PIQUES := ["¡Mamáaa, los vivos me están esquivando!", "¿Eso ha dolido? Díganme que ha dolido.", "Llevo castigado desde 1743. Tengo mucho entrenamiento.", "¡Ese era de la vajilla buena!"]
 const MADRE := ["¡Trasto! ¡Como hayas tocado el piano, bajo!", "¡Trasto! ¿Has hecho los deberes de latín?", "¡Trasto, que esas visitas son para cenar! ¡Digo, para la cena!"]
 
 var _filas: Array[Dictionary] = []
@@ -98,7 +98,7 @@ func sitio(puesto: int) -> Vector3:
 
 func presentar() -> void:
 	await esperar(1.0)
-	await decir("abelardo", "Este es Trasto, un sobrino. Cuando lance algo bajo, saltad. Si vuela, agachaos. Si es un armario, buscad el hueco.")
+	await decir("abelardo", "Este es Trasto, un sobrino. Cuando lance algo bajo, salten. Si vuela, agáchense. Si es un armario, busquen el hueco.")
 	await decir("trasto", "¡Son los muebles de mi madre! ¡Y yo aviso, eh! ¡Que soy un profesional!")
 	todos("viento", 1.0)
 	await decir("abelardo", "Consejo: que no muera nadie. Mancha mucho la alfombra.")
@@ -145,8 +145,8 @@ func dirigir() -> void:
 
 func celebrar() -> void:
 	await esperar(2.6)
-	await decir("trasto", "¡Que le ha dado en toda la…! ¡Ay, que me desmonto! ¡Pasad, pasad, que viene mi madre!")
-	await decir("trasto", "¿Firmar una pizza? Ni loco. Lo último que firmé fue el boletín de notas, y ya veis: desde 1743.")
+	await decir("trasto", "¡Que le ha dado en toda la…! ¡Ay, que me desmonto! ¡Pasen, pasen, que viene mi madre!")
+	await decir("trasto", "¿Firmar una pizza? Ni loco. Lo último que firmé fue el boletín de notas, y ya ven: desde 1743.")
 	todos("madre")
 	await decir("mama", "¡TRASTO! ¿QUIÉN HA MOVIDO EL PIANO?")
 

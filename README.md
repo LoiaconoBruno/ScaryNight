@@ -8,6 +8,8 @@ Juego web gratuito de terror cómico, en primera persona, para 1 a 4 amigos. Cad
 
 ## Jugar en tu ordenador
 
+En un Mac, haz doble clic en `Jugar ScaryNight.command`: prepara el juego si hay cambios, abre la mansión y el navegador. También se puede hacer a mano.
+
 Hacen falta [Godot 4.8](https://godotengine.org/download) con sus plantillas de exportación para web y [Node](https://nodejs.org) 24. La primera vez, y después de cada cambio, se prepara la versión para el navegador:
 
 ```bash
@@ -30,7 +32,7 @@ Y se entra en <http://127.0.0.1:8140>. Escribe tu nombre en «Te llamas». Con �
 | Clic | Lanzar la pizza |
 | Flechas | Cantar y bailar |
 | F | Encender la linterna |
-| M | Cantar con el micrófono, en la cocina |
+| M | Encender o apagar el micrófono para cantar, en la cocina |
 | Intro | Empezar la noche y pasar la frase que están diciendo. Solo quien creó la partida |
 | P | Pausa y ajustes. Quien creó la partida tiene ahí «Saltar esta sala» |
 

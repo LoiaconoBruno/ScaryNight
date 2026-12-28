@@ -23,12 +23,12 @@ const TRASTOS := [
 const ACTOS := ["busca", "busca", "cubos", "busca", "cubos"]
 const PUNTOS := 20.0
 const FALSOS := {"beto": "Betto", "vane": "Banne", "pura": "Doña Purra", "ramirez": "Rramírez"}
-const SUSTO := ["¡AAAH! ¡UNA PERSONA! ¡Con cara y todo!", "¡No me hagáis nada! ¡Tengo peluches a mi cargo!", "¡Casi me da algo! ¡Y mira que ya soy el algo!"]
+const SUSTO := ["¡AAAH! ¡UNA PERSONA! ¡Con cara y todo!", "¡No me hagan nada! ¡Tengo peluches a mi cargo!", "¡Casi me da algo! ¡Y mira que ya soy el algo!"]
 const DISIMULA := [
 	"Hola, compañeros de piernas.", "Qué bien se respira con… ¿los codos?", "Me encanta tener solo dos ojos.",
-	"Yo también pago cosas. Con dinero. De persona.", "¿Habéis visto qué suelo? Muy de suelo.",
+	"Yo también pago cosas. Con dinero. De persona.", "¿Han visto qué suelo? Muy de suelo.",
 ]
-const PILLADO := ["¿En qué lo habéis notado? ¡Si lo tenía ensayado!", "¡Era el cubo! ¡Seguro que ha sido el cubo!"]
+const PILLADO := ["¿En qué lo han notado? ¡Si lo tenía ensayado!", "¡Era el cubo! ¡Seguro que ha sido el cubo!"]
 
 var _puntos: Array[Usable] = []
 var _acto := ""
@@ -151,8 +151,8 @@ func _noche(blanca: Material) -> void:
 
 func presentar() -> void:
 	await esperar(1.0)
-	await decir("abelardo", "Chist. Aquí vive Paquito, el monstruo de debajo de la cama. Os tiene pánico.")
-	await decir("abelardo", "Buscadlo con la linterna y mirad en los muebles con la E. La pizza, en la otra mano, como los camareros.")
+	await decir("abelardo", "Chist. Aquí vive Paquito, el monstruo de debajo de la cama. Les tiene pánico.")
+	await decir("abelardo", "Búsquenlo con la linterna y miren en los muebles con la E. La pizza, en la otra mano, como los camareros.")
 	soltar("paquito", "No hay nadie. Soy… una manta. Las mantas no hablan. Adiós.")
 	await esperar(3.4)
 
@@ -190,7 +190,7 @@ func _buscar() -> void:
 
 
 func _descubrir() -> void:
-	await decir("abelardo", "Un momento. ¿No sois uno de más? Paquito se ha disfrazado de visita.")
+	await decir("abelardo", "Un momento. ¿No son uno de más? Paquito se ha disfrazado de visita.")
 	if not jugando():
 		return
 	_hallado = false
@@ -205,7 +205,7 @@ func _descubrir() -> void:
 		donde[alguien.id] = sitios.pop_back()
 	todos("cubos", [quienes, sitios.slice(0, quienes.size()), donde])
 	await esperar(2.2)
-	soltar("abelardo", "Señalad con la E al que sobra. Si os equivocáis, el inocente va al armario.")
+	soltar("abelardo", "Señalen con la E al que sobra. Si se equivocan, el inocente va al armario.")
 	var espera := 0.0
 	while jugando() and not _hallado:
 		await esperar(0.25)
@@ -270,7 +270,7 @@ func _poco(puntos: float) -> void:
 
 func celebrar() -> void:
 	await esperar(2.2)
-	await decir("paquito", "Je. Jeje. ¡JAJAJA! ¡Pero si sois más tontos que yo! ¡Ya no me dais miedo!")
+	await decir("paquito", "Je. Jeje. ¡JAJAJA! ¡Pero si son más tontos que yo! ¡Ya no me dan miedo!")
 	await decir("paquito", "¿La pizza? Mía no es. Yo solo ceno calcetines. Izquierdos.")
 
 

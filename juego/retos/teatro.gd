@@ -237,10 +237,10 @@ func presentar() -> void:
 	await esperar(1.2)
 	await decir("abelardo", "El gran teatro. La Condesa guarda la llave de la calle y no se ha reído jamás. Ni en su bautizo.")
 	todos("plano", "cara")
-	await decir("condesa", "Impresionadme.")
+	await decir("condesa", "Impresiónenme.")
 	todos("plano", "")
-	await decir("abelardo", "Concurso de talentos: se canta, se baila y se esquiva. Cuando oigáis «¡Cambio!», toca otra cosa.")
-	await decir("abelardo", "Consejo: no hagáis lo de la reverencia. Os hemos visto.")
+	await decir("abelardo", "Concurso de talentos: se canta, se baila y se esquiva. Cuando oigan «¡Cambio!», toca otra cosa.")
+	await decir("abelardo", "Consejo: no hagan lo de la reverencia. Los hemos visto.")
 
 
 # Quien creó la partida puede saltarse la sala a mitad de la función. Desde ese momento, lo que
@@ -347,9 +347,9 @@ func _veredicto(acto: int) -> void:
 			await _di("remedios", "¡Esto no hay quien lo salve! ¡Familia, al escenario!")
 			await _di("evaristo", "¡Yo pongo los brazos! ¿Alguien ha visto mis brazos?")
 		1:
-			await _di("condesa", "Ahora sois más. Y es peor.")
+			await _di("condesa", "Ahora son más. Y es peor.")
 			_cuenta("plano", "familia")
-			await _di("colmillo", "¡Dejadme a mí! ¡BUUU! …¿Nada? ¿Ni un poquito?")
+			await _di("colmillo", "¡Déjenme a mí! ¡BUUU! …¿Nada? ¿Ni un poquito?")
 			await _di("paquito", "¿Y si nos escondemos? A mí se me da bien.")
 		2:
 			await _di("condesa", "Se acabó. Abelardo, saca las perchas.")
@@ -357,7 +357,7 @@ func _veredicto(acto: int) -> void:
 
 func _esperar_la_pizza() -> void:
 	_cuenta("rendirse")
-	await _di("abelardo", "Bueno. Ha sido un placer. Id eligiendo percha.")
+	await _di("abelardo", "Bueno. Ha sido un placer. Vayan eligiendo percha.")
 	var espera := 0.0
 	while jugando() and _ofrecida_por == 0:
 		await _aguarda(0.5)
@@ -365,7 +365,7 @@ func _esperar_la_pizza() -> void:
 		if partida.pizza.lleva == 0 and fmod(espera, 8.0) == 0.0:
 			partida.pizza.dar(partida.jugadores().pick_random().id)
 		if is_equal_approx(espera, 6.0):
-			_suelta("abelardo", "Y llevaos esa pizza, que huele a derrota. O dádsela a alguien. Yo qué sé.")
+			_suelta("abelardo", "Y llévense esa pizza, que huele a derrota. O dénsela a alguien. Yo qué sé.")
 		elif fmod(espera, 14.0) == 0.0:
 			_suelta("abelardo", "La Condesa no ha cenado. Lleva sin cenar desde 1726. Lo digo por decir.")
 
@@ -415,7 +415,7 @@ func celebrar() -> void:
 	await decir("condesa", "Trae ese recibo, que lo firmo. Propina no hay.", 3.4)
 	await esperar(1.6)
 	todos("calle")
-	await decir("abelardo", "Se ha roto la maldición. La puerta está abierta. Ya podéis iros… Bueno, si queréis. Que tampoco hay prisa.")
+	await decir("abelardo", "Se ha roto la maldición. La puerta está abierta. Ya pueden irse… Bueno, si quieren. Que tampoco hay prisa.")
 
 
 func premios() -> Array:
@@ -432,7 +432,7 @@ func terminar() -> void:
 	await esperar(1.2)
 	todos("posad")
 	await esperar(1.0) # aunque se pase la frase, da tiempo a que todos lleguen a su sitio
-	await decir("abelardo", "Quietos ahí. Una foto para el recibidor. Decid «patata». O «socorro», lo que os salga.")
+	await decir("abelardo", "Quietos ahí. Una foto para el recibidor. Digan «patata». O «socorro», lo que les salga.")
 	todos("foto")
 	await esperar(5.2)
 	todos("telefono")
@@ -1090,7 +1090,7 @@ func _fin(titulos: Array) -> void:
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 8)
 	caja.add_child(_centrado("ScaryNight", 76, Estilo.PIZZA, 1.5))
-	caja.add_child(_centrado("Habéis salido. Esta vez." if partida.jugadores().size() > 1 else "Has salido. Esta vez.", 26, Estilo.HUESO, 0.5))
+	caja.add_child(_centrado("Han salido. Esta vez." if partida.jugadores().size() > 1 else "Has salido. Esta vez.", 26, Estilo.HUESO, 0.5))
 	if titulos:
 		caja.add_child(HSeparator.new())
 	for titulo: Array in titulos:

@@ -7,12 +7,12 @@ extends Reto
 ## El jugador 1 lleva las cuentas. El malo juzga en su pantalla a quién alcanza.
 
 const MONSTRUOS: Array[Dictionary] = [
-	{"id": "trasto", "nombre": "Trasto", "poder": "Apagón", "que": "Deja la casa a oscuras. Solo ves tú.", "espera": 27.0, "dura": 7.0, "luz": Color("8fb8ff"), "manga": Color("5a55b8"), "piel": Color("7f86e0"), "sale": "Ahí va Trasto. No rompáis nada: ya se encarga él."},
+	{"id": "trasto", "nombre": "Trasto", "poder": "Apagón", "que": "Deja la casa a oscuras. Solo ves tú.", "espera": 27.0, "dura": 7.0, "luz": Color("8fb8ff"), "manga": Color("5a55b8"), "piel": Color("7f86e0"), "sale": "Ahí va Trasto. No rompan nada: ya se encarga él."},
 	{"id": "remedios", "nombre": "Remedios", "poder": "Sapo", "que": "Convierte en sapo a quien tengas delante.", "espera": 20.0, "dura": 5.0, "luz": Color("b0ff6a"), "manga": Color("5b3d8c"), "piel": Color("a9d667"), "sale": "Remedios ha salido. Viene con hambre y con cazo."},
 	{"id": "evaristo", "nombre": "Don Evaristo", "poder": "Temazo", "que": "Quien esté cerca y te vea se pone a bailar.", "espera": 25.0, "dura": 3.2, "luz": Color("9fd4ff"), "manga": Color("6f8fc4"), "piel": Color("bcd8f5"), "sale": "Don Evaristo viene bailando. Es peor que si viniera corriendo."},
 	{"id": "colmillo", "nombre": "Conde Colmillo", "poder": "Murciélago", "que": "Vuelas muy deprisa, pero sin manos.", "espera": 18.0, "dura": 3.6, "luz": Color("ff7a8f"), "manga": Color("2b2140"), "piel": Color("cfc6ea"), "sale": "El conde tiene sed. Agua ha dicho que no quiere."},
 	{"id": "paquito", "nombre": "Paquito", "poder": "Escondite", "que": "Desapareces. Menos las zapatillas.", "espera": 24.0, "dura": 6.5, "luz": Color("c79bff"), "manga": Color("7a5fc0"), "piel": Color("cdb8f5"), "sale": "Paquito quiere jugar al escondite. Ya ha contado hasta tres mil."},
-	{"id": "condesa", "nombre": "La Condesa", "poder": "Gallo", "que": "Un grito, y ves a todos a través de las paredes.", "espera": 22.0, "dura": 4.5, "luz": Color("ffd0f0"), "manga": Color("c8b4e8"), "piel": Color("f0e4ff"), "sale": "La Condesa ha calentado la voz. Tapaos algo."},
+	{"id": "condesa", "nombre": "La Condesa", "poder": "Gallo", "que": "Un grito, y ves a todos a través de las paredes.", "espera": 22.0, "dura": 4.5, "luz": Color("ffd0f0"), "manga": Color("c8b4e8"), "piel": Color("f0e4ff"), "sale": "La Condesa ha calentado la voz. Tápense algo."},
 ]
 const PARA_ESCONDERSE := 22.0
 ## Según cuántas visitas haya: lo que tarda en helarse la pizza y sus porciones.
@@ -271,7 +271,7 @@ func _invernadero() -> void:
 	deco.poner("fantasmita", Vector3(-4.3, 2.3, -10.4), 60, 1.1)
 	deco.poner("aplique", Vector3(5.38, 2.0, -8.4), -90, 1.15)
 	deco.poner("aplique", Vector3(5.38, 2.0, -3.2), -90, 1.15)
-	deco.rotulo("Las plantas tienen hambre.\nNo os paréis.", Vector3(5.37, 2.9, -8.4), -90, 0.15, Color("d8ffb0"), 2.0)
+	deco.rotulo("Las plantas tienen hambre.\nNo se paren.", Vector3(5.37, 2.9, -8.4), -90, 0.15, Color("d8ffb0"), 2.0)
 	deco.niebla(Vector3(0, 0, -5.8), Vector2(10.4, 11.2), Color("7fd8b0"), 0.22, 1)
 	Casa.llama(zona, Vector3(0, 3.2, -5.8), Color("b8ffc8"), 2.3, 8.0)
 	Casa.luz(zona, Vector3(-4.2, 2.2, -5.8), Color("8fb4ff"), 1.5, 6.0)
@@ -445,8 +445,8 @@ func presentar() -> void:
 	sitios.shuffle()
 	todos("reparto", [malo, sitios.slice(0, PORCIONES[visitas]), PARA_ESCONDERSE])
 	await esperar(1.6)
-	await decir("abelardo", "Hoy el monstruo es de los vuestros: se está vistiendo ahí detrás. Yo que vosotros me escondía.")
-	await decir("abelardo", "Cuando salga, aparecerá la pizza en %d porciones, por toda el ala. Juntadlas y se abrirán las dos salidas." % PORCIONES[visitas])
+	await decir("abelardo", "Hoy el monstruo es uno de ustedes: se está vistiendo ahí detrás. Yo que ustedes me escondía.")
+	await decir("abelardo", "Cuando salga, aparecerá la pizza en %d porciones, por toda el ala. Júntenlas y se abrirán las dos salidas." % PORCIONES[visitas])
 	while _quedan > 0.0 and partida.jugador(malo):
 		await esperar(0.1)
 	if cual < 0:
@@ -509,7 +509,7 @@ func celebrar() -> void:
 	elif not _salvados.is_empty():
 		await decir("abelardo", "Unos se van y otros me sujetan el sombrero. Así es la amistad.")
 	elif _colgados.size() < _visitas().size():
-		await decir("abelardo", "Helada. Pues os quedáis a desayunar. Hay pizza.")
+		await decir("abelardo", "Helada. Pues se quedan a desayunar. Hay pizza.")
 	else:
 		await decir("abelardo", "Trescientos años esperando, y por fin tengo guardarropa.")
 	await esperar(3.5)
@@ -528,7 +528,7 @@ func al_avisar(id: int, clave: String, datos: Variant) -> void:
 				todos("porcion", [datos, id])
 				if _porciones.is_empty():
 					todos("salida", maxf(_quedan, PROPINA))
-					soltar("abelardo", "La última. Se abren la salida del fondo y la de artistas. Corred, desagradecidos.")
+					soltar("abelardo", "La última. Se abren la salida del fondo y la de artistas. Corran, desagradecidos.")
 		"atrapa":
 			var presa := partida.jugador(datos)
 			var cazador := partida.jugador(malo)
@@ -1119,7 +1119,7 @@ func _desaparecer(quien: Jugador, segundos: float) -> void:
 		quien.manos.visible = false
 		partida.marcador.poner_nota("No te ve nadie. Las zapatillas, sí.", 3.0)
 	else:
-		partida.marcador.poner_nota("¿Dónde se ha metido Paquito? Mirad al suelo.", 4.0)
+		partida.marcador.poner_nota("¿Dónde se ha metido Paquito? Miren al suelo.", 4.0)
 
 
 func _apagon(segundos: float) -> void:
@@ -1207,7 +1207,7 @@ func _pintar_panel() -> void:
 	_rueda.total = _total
 	_rueda.llevan = _total - _porciones.size() if _corre else 0
 	_rueda.queue_redraw()
-	_cuantas.text = ("¡Que no salgan! Ni por el fondo ni por la de artistas" if soy_malo() else "¡Salid! Por el fondo o por la de artistas") if _abierta else "%d de %d porciones" % [_rueda.llevan, _total]
+	_cuantas.text = ("¡Que no salgan! Ni por el fondo ni por la de artistas" if soy_malo() else "¡Salgan! Por el fondo o por la de artistas") if _abierta else "%d de %d porciones" % [_rueda.llevan, _total]
 	for viejo in _amigos.get_children():
 		viejo.queue_free()
 	for alguien in _visitas():
@@ -1254,7 +1254,7 @@ func _process(delta: float) -> void:
 		if _corre:
 			partida.marcador.poner_pizza(lerpf(5.0, 71.0, _quedan / _tope), "Se hiela en %d:%02d" % [int(_quedan) / 60, int(_quedan) % 60])
 		else:
-			partida.marcador.poner_cuenta("" if _quedan <= 0.0 else ("Te toca salir en %d" if soy_malo() else "Sale a por vosotros en %d") % ceili(_quedan))
+			partida.marcador.poner_cuenta("" if _quedan <= 0.0 else ("Te toca salir en %d" if soy_malo() else "Sale a buscarlos en %d") % ceili(_quedan))
 	if _corre and partida.marcador and _quedan > 0.0:
 		partida.marcador.poner_cuenta("")
 	if _pasarela and _foco:
